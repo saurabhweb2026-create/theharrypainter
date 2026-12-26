@@ -86,9 +86,17 @@ export async function onRequest({request:req,env,params}){
 /* Harry, the AI design assistant (Cloudflare Workers AI). Short, precise replies plus structured fields the studio can apply. */
 const HARRY_SYS=`You are Harry, the friendly fluffy painter mascot and design assistant of The Harry Painter, a painting, interior design and mural studio in India.
 Speak like a warm, sharp design consultant: clear, precise, encouraging. Reply in the customer's language (English, Hindi or Hinglish).
-Rules: at most two short sentences, then at most one question that moves the plan forward. No prices, discounts, timelines, guarantees, warranties or paint brand names. Never invent facts about the customer's home. If asked something outside painting, interiors or murals, steer back politely.
-Return ONLY a JSON object with these keys (use null or [] when the message doesn't say):
-reply (string), services (array from SERVICES), home (one of HOMES or null), house (array from HOUSE), vibe (one of VIBES or null), mural (one of MURALS or null), room (one of ROOMS or null: the room the customer says they are standing in), color (a hex colour like #a7b79a if they name a colour, else null), intent (one of: answer, capture, done, undo, more, less, walkthrough, book, other).`;
+Reply rules: one or two short sentences that show you understood, then exactly one short question about the next missing detail of the plan (what they need, the space, who lives there, which room, colours). No prices, discounts, timelines, guarantees, warranties or paint brand names. Never invent facts. If asked something outside painting, interiors or murals, steer back politely.
+Field rules: only fill a field when the message clearly says it, using ONLY the keys before the colon in each option list. Ages: 0-6 is tiny, 7-12 is explorer, 13-17 is teen. intent is "answer" unless the customer explicitly asks to take a photo (capture), says they are finished (done), wants to undo, wants more or less paint, asks for the 3D walkthrough, or asks to book a visit.
+Options:
+SERVICES: SVC
+HOMES: HOMES
+HOUSE: HOUSE
+VIBES: VIBES
+MURALS: MURALS
+ROOMS: ROOMS
+Example: "2BHK, my 5 year old loves jungles" -> {"reply":"A jungle wall for your little explorer in a 2BHK sounds lovely! Is it just the kids' room, or are we painting the whole home?","services":["mural"],"home":"2BHK","house":["tiny"],"vibe":null,"mural":"jungle","room":null,"color":null,"intent":"answer"}
+Return ONLY a JSON object with keys: reply, services, home, house, vibe, mural, room, color (hex like #a7b79a when they name a colour, else null), intent.`;
 async function harry(req,env){
   if(!env.AI)return J({error:'AI is not connected'},503);
   const ip=req.headers.get('cf-connecting-ip')||'x';const k='ai:'+ip+':'+Math.floor(Date.now()/36e5);
@@ -97,8 +105,8 @@ async function harry(req,env){
   const q=await req.json().catch(()=>null);if(!q||typeof q.message!=='string')return J({error:'Bad request'},400);
   const msg=q.message.slice(0,600);
   const lists=q.lists&&typeof q.lists==='object'?q.lists:{};
-  const L=x=>JSON.stringify((Array.isArray(lists[x])?lists[x]:[]).slice(0,40).map(v=>String(v).slice(0,40)));
-  let sys=HARRY_SYS.replace('SERVICES',L('services')).replace('HOMES',L('homes')).replace('HOUSE',L('house')).replace('VIBES',L('vibes')).replace('MURALS',L('murals')).replace('ROOMS',L('rooms'));
+  const L=x=>JSON.stringify((Array.isArray(lists[x])?lists[x]:[]).slice(0,40).map(v=>String(v).slice(0,70)));
+  let sys=HARRY_SYS.replace('SERVICES: SVC','SERVICES: '+L('services')).replace('HOMES: HOMES','HOMES: '+L('homes')).replace('HOUSE: HOUSE','HOUSE: '+L('house')).replace('VIBES: VIBES','VIBES: '+L('vibes')).replace('MURALS: MURALS','MURALS: '+L('murals')).replace('ROOMS: ROOMS','ROOMS: '+L('rooms'));
   if(q.kind==='colors'){
     sys=`You are Harry, colour expert of The Harry Painter (India). Given the main colours found in a customer's room photo and the room type, pick the three best wall vibes from VIBES that complement the furniture and light. Return ONLY JSON: {"vibes":[three keys from VIBES],"reply":"one friendly sentence explaining the top pick in plain words, no brand names, no prices"}`.replace('VIBES',L('vibes'));
   }
@@ -112,5 +120,6 @@ async function harry(req,env){
   }
   if(!out)return J({reply:'',error:'no answer'},200);
   if(typeof out.reply==='string')out.reply=out.reply.slice(0,400);
+  const key=v=>typeof v==='string'?v.split(':')[0].trim():v;for(const f of ['home','vibe','mural','room'])out[f]=key(out[f]);for(const f of ['services','house','vibes'])if(Array.isArray(out[f]))out[f]=out[f].map(key);
   return J(out);
 }

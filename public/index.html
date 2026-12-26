@@ -1386,7 +1386,7 @@ voiceUI();if(!SRec)Q('#micBtn').title='Voice input works in Chrome, Edge and Saf
 }
 
 /* real AI: Harry understands free text through the site's own AI endpoint */
-const AI_LISTS=()=>({services:SERVICES.map(x=>x[0]),homes:Object.keys(HOMES),house:HOUSE.map(x=>x[0]),vibes:VIBES.map(v=>v.k),murals:MURALS.map(m=>m[0]),rooms:ROOMWORDS.map(x=>x[1]).filter((v,i,a)=>a.indexOf(v)===i)});
+const AI_LISTS=()=>({services:SERVICES.map(x=>x[0]+': '+x[1]),homes:Object.keys(HOMES),house:HOUSE.map(x=>x[0]+': '+x[1]),vibes:VIBES.map(v=>v.k+': '+v.n+' ('+v.age+')'),murals:MURALS.map(m=>m[0]+': '+m[1]),rooms:[...new Set(ROOMWORDS.map(x=>x[1]+': '+x[2]))]});
 function planSummary(){return [S.services.length?'services '+S.services.join('/'):'',S.home?'home '+S.home:'',S.house.length?'household '+S.house.join('/'):'',S.mode?'mode '+S.mode:'',S.rooms.map(r=>`${r.n}${r.vibe?' '+r.vibe:''}${r.feat?' '+r.feat:''}`).join(', ')].filter(Boolean).join('; ')}
 let aiBusy=false;
 async function askAI(text){
