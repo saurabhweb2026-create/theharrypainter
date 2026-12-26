@@ -108,103 +108,104 @@ nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;te
 </div></header>
 <div id="site">
 <style>
-.prun{position:relative;height:320vh;background:#ddd8d2}
-.prun .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.prun .bg,.prun .bgp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.prun .bgp{clip-path:inset(0 100% 0 0)}
-.prun .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,12,28,.35),rgba(20,12,28,0) 30%,rgba(20,12,28,0) 70%,rgba(20,12,28,.35))}
-.prun .logo{position:absolute;left:50%;width:min(84vw,1120px);transform:translateX(-50%);clip-path:inset(0 100% 0 0);filter:drop-shadow(0 2px 1px rgba(0,0,0,.18))}
-.prun .harry{position:absolute;bottom:2vh;height:min(60vh,92vw);width:auto;will-change:transform,left;filter:drop-shadow(0 24px 24px rgba(0,0,0,.35));pointer-events:none}
-.prun .hint{white-space:nowrap;position:absolute;left:50%;bottom:5vh;transform:translateX(-50%);background:rgba(255,255,255,.92);color:#1b2440;border-radius:999px;padding:10px 18px;font:600 14px Fredoka,sans-serif;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
-.prun .hint i{width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;animation:nudge 1.4s infinite}
-@keyframes nudge{50%{transform:translateY(4px) rotate(45deg)}}
-.prun .copy{position:absolute;left:0;right:0;top:9vh;text-align:center;padding:0 20px;opacity:0;transform:translateY(20px);color:#fff;text-shadow:0 2px 18px rgba(20,12,28,.45)}
-.prun .copy h1{font-size:clamp(34px,5vw,64px);line-height:1.04;letter-spacing:-.01em;margin:0 auto 14px;max-width:14em;font-weight:800}
-.prun .copy p{font-size:clamp(16px,1.6vw,19px);max-width:34em;margin:0 auto 22px}
-.prun .copy .btn{text-shadow:none;padding:15px 28px;font-size:16px}
-.prun .copy .btn.ghost{background:rgba(255,255,255,.92);color:#1b2440;box-shadow:none}
-.prun .cap{position:absolute;right:14px;bottom:10px;font-size:11px;color:rgba(255,255,255,.75)}
-@media(prefers-reduced-motion:reduce){.prun{height:100vh}.prun .bgp,.prun .logo{clip-path:none}.prun .copy{opacity:1;transform:none}.prun .hint{display:none}}
-</style>
-<section class="prun" id="paintRun" aria-label="Harry paints The Harry Painter on a real wall">
-  <div class="pin">
-    <img class="bg" src="img/hero-wall.jpg" alt="An empty dining room with plain grey walls and a wooden floor">
-    <canvas class="bgp" id="prPaint" aria-hidden="true"></canvas>
-    <div class="shade"></div>
-    <img class="logo" id="prLogo" src="img/logo-paint.webp" alt="The Harry Painter, painted on the wall">
-    <div class="copy" id="prCopy">
-      <h1>Walls painted around the people who live in them</h1>
-      <p>Painting, interiors and hand-painted murals for flats, villas and offices. Show Harry your home with your phone camera and see every room in your colours first.</p>
-      <div class="hcta" style="justify-content:center;margin:0"><a class="btn" href="studio.html" data-go>Talk to Harry</a><a class="btn ghost" href="#top">Try a colour</a></div>
-    </div>
-    <img class="harry" id="prHarry" src="img/mascot.webp" alt="">
-    <div class="hint" id="prHint"><i></i>Scroll to watch Harry paint</div>
-  </div>
-</section>
-<style>
-.hero{background:var(--bg);position:relative;overflow:hidden}
-.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center;padding-top:64px;padding-bottom:72px}
-.hcopy .hh{font-size:clamp(32px,4.2vw,54px);line-height:1.03;letter-spacing:-.01em;margin:0 0 22px;font-weight:800;max-width:11.5em}
-.lede{font-size:clamp(17px,1.6vw,19px);max-width:31em;margin:0;color:var(--muted)}
-.hcta{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 0}
-.hcta .btn{padding:15px 28px;font-size:16px}
-.btn.plum{background:var(--plum)}
-.starts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:26px 0 0}
-.starts .note{margin-right:4px}
-.starts button{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);padding:8px 16px;min-height:38px;font-size:14px}
-.starts button:hover{box-shadow:inset 0 0 0 2px var(--ink)}
-.hfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:36px 0 0;padding:22px 0 0;border-top:1px solid var(--line)}
-.hfacts div{font-size:14px;color:var(--muted);line-height:1.4}.hfacts b{display:block;color:var(--ink);font:700 15px Fredoka,sans-serif;margin-bottom:2px}
+.vhero{position:relative;background:#e9e3da;overflow:hidden}
+.vhero .vbox{position:relative;width:100%;height:min(86vh,56.25vw);min-height:420px}
+.vhero video,.vhero .vposter{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vhero .vshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,28,52,.72) 0%,rgba(20,28,52,.35) 38%,rgba(20,28,52,0) 62%);opacity:0;transition:opacity .9s}
+.vhero.done .vshade{opacity:1}
+.vh-copy{position:absolute;left:0;right:0;bottom:0;top:0;display:flex;flex-direction:column;justify-content:center;padding:0 max(20px,calc((100vw - 1240px)/2 + 20px));color:#fff;opacity:0;transform:translateY(16px);transition:opacity .8s .15s,transform .8s .15s;pointer-events:none}
+.vhero.done .vh-copy{opacity:1;transform:none;pointer-events:auto}
+.vh-copy h1{font-size:clamp(34px,4.6vw,62px);line-height:1.04;letter-spacing:-.01em;margin:0 0 14px;max-width:11em;font-weight:700;text-shadow:0 2px 20px rgba(0,0,0,.25)}
+.vh-copy p{font-size:clamp(16px,1.5vw,19px);max-width:30em;margin:0 0 24px;opacity:.95}
+.vh-copy .hcta{display:flex;gap:12px;flex-wrap:wrap}
+.btn.light{background:#fff;color:var(--plum);box-shadow:none}
+.vh-ctl{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}
+.vh-ctl button{background:rgba(255,255,255,.92);color:var(--plum);padding:8px 14px;min-height:38px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.vh-badge{position:absolute;left:16px;bottom:16px;background:rgba(255,255,255,.92);color:var(--plum);border-radius:999px;padding:7px 14px;font:600 13px Fredoka,sans-serif;transition:opacity .5s}
+.vhero.done .vh-badge{opacity:0}
+@media(max-width:760px){.vhero .vbox{height:auto;aspect-ratio:16/10;min-height:0}.vh-copy{position:static;opacity:1;transform:none;color:var(--ink);padding:22px 20px 6px;pointer-events:auto}.vh-copy h1{text-shadow:none;font-size:32px}.vhero .vshade{display:none}.vh-ctl{bottom:auto;top:calc(min(100vw*.625,100vh) - 54px)}}
+.ask{background:var(--bg);position:relative;z-index:2}
+.askbox{max-width:880px;margin:-34px auto 0;background:var(--card);border-radius:24px;box-shadow:0 20px 50px rgba(28,47,94,.18),0 0 0 1px var(--line);padding:16px 16px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.askbox>img{width:64px;height:64px;border-radius:50%}
+.askbox form{display:flex;gap:8px;align-items:center}
+.askbox input{flex:1;border-radius:999px;padding:13px 18px;font-size:16px}
+.askbox .tries{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.askbox .tries button{background:var(--soft);color:var(--ink);padding:7px 14px;min-height:34px;font-size:13.5px;box-shadow:none}
+.askbox label{margin:0}
+.askbox b{display:block;font:600 17px Fredoka,sans-serif;margin-bottom:6px}
+@media(max-width:760px){.askbox{margin:14px 16px 0;grid-template-columns:minmax(0,1fr)}.askbox>img{display:none}}
+.trust{padding:34px 0 10px}
+.trust .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.trust div{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--muted);line-height:1.4}
+.trust div b{display:block;color:var(--ink);font:600 16px Fredoka,sans-serif;margin-bottom:2px}
+.trust i{flex:none;width:38px;height:38px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-style:normal;font:700 15px Fredoka,sans-serif;color:var(--coral)}
+@media(max-width:860px){.trust .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.meet{padding:80px 0}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center}
+.meet h2{font-size:clamp(30px,3.6vw,46px);margin-bottom:14px}
+.meet .lede{font-size:18px;color:var(--muted);margin:0 0 22px;max-width:30em}
+.feats{display:grid;gap:12px;margin:0 0 26px}
+.feats div{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.feats div i{flex:none;width:36px;height:36px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font:700 16px Fredoka,sans-serif;font-style:normal}
+.feats b{display:block;font:600 17px Fredoka,sans-serif}.feats p{margin:2px 0 0;font-size:14.5px;color:var(--muted)}
 .livewall{position:relative;margin:0}
-.lwimg{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:3/2;background:var(--line);box-shadow:0 30px 60px -20px rgba(43,27,61,.35)}
+.lwimg{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:3/2;background:var(--line);box-shadow:0 30px 60px -20px rgba(28,47,94,.35)}
 .lwimg canvas,.lwimg img{width:100%;height:100%;object-fit:cover;display:block}
-.lwbar{position:absolute;left:16px;right:16px;bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,255,255,.94);color:#1b2440;border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);flex-wrap:wrap}
-.lwbar span{font:600 14px Fredoka,sans-serif}.lwbar small{display:block;font:400 12px Nunito,sans-serif;color:#655b6e}
+.lwbar{position:absolute;left:150px;right:16px;bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,255,255,.95);color:#1b2440;border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);flex-wrap:wrap}
+.lwbar span{font:600 14px Fredoka,sans-serif}.lwbar small{display:block;font:400 12px Nunito,sans-serif;color:#5d6479}
 .lwsw{display:flex;gap:8px}
 .lwsw button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
 .lwsw button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px #1b2440}
 .lwsw .orig{background:conic-gradient(#eee 0 50%,#bbb 0)}
-.mascot{position:absolute;left:-74px;bottom:-46px;width:min(40%,250px);pointer-events:none;filter:drop-shadow(0 18px 22px rgba(43,27,61,.28))}
-.livewall .lwbar{left:150px}
+.mascot{position:absolute;left:-74px;bottom:-46px;width:min(40%,250px);filter:drop-shadow(0 18px 22px rgba(28,47,94,.28))}
 .mascot img{width:100%;height:auto;display:block}
-@media(max-width:960px){.hgrid{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:36px;padding-bottom:48px}.mascot{left:-10px;bottom:-28px;width:30%}.livewall .lwbar{left:26%}}
-@media(max-width:560px){.lwbar{position:static;margin-top:12px;box-shadow:0 0 0 1px var(--line);background:var(--card);color:var(--ink)}.lwbar small{color:var(--muted)}.lwsw button{width:32px;height:32px}.hfacts{grid-template-columns:minmax(0,1fr);gap:14px}.mascot{bottom:auto;top:-40px;left:auto;right:-6px;width:34%}.livewall .lwbar{left:auto}}
-.hphotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-bottom:64px}
-.hphotos figure{margin:0;position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/5}
-.hphotos img{width:100%;height:100%;object-fit:cover;display:block}
-.hphotos figcaption{position:absolute;left:10px;bottom:10px;background:#fff;color:#1b2440;font:600 13px Fredoka,sans-serif;padding:5px 11px;border-radius:8px}
-@media(max-width:760px){.hphotos{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.promise{background:var(--plum);color:#fff}
-.promise .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;padding-top:22px;padding-bottom:22px}
-.promise div{display:flex;align-items:center;gap:12px;font:600 15px/1.3 Fredoka,sans-serif}
-.promise i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--orange)}
+@media(max-width:960px){.hgrid{grid-template-columns:minmax(0,1fr);gap:40px}.meet{padding:56px 0}.mascot{left:-10px;bottom:-28px;width:30%}.lwbar{left:26%}}
+@media(max-width:560px){.lwbar{position:static;margin-top:12px;box-shadow:0 0 0 1px var(--line);background:var(--card);color:var(--ink)}.lwbar small{color:var(--muted)}.mascot{bottom:auto;top:-40px;left:auto;right:-6px;width:34%}}
 </style>
-<section class="hero" id="top"><div class="wrap hgrid">
-  <div class="hcopy">
-    <h2 class="hh">Try any colour on a real wall</h2>
-    <p class="lede">Tap a colour and the side wall in this real bedroom repaints itself, light and shadow kept. Harry does the same with photos of your own rooms.</p>
-    <div class="hcta"><a class="btn" href="studio.html" data-go>Talk to Harry</a><a class="btn ghost" href="#services">See what we do</a></div>
-    <div class="starts" id="starts"><span class="note">Or start with</span>
-      <button data-quick="kidsmural">Kids' room mural</button><button data-quick="2bhk">2BHK repaint</button><button data-quick="office">Office</button><button data-quick="villa">Villa</button>
+<section class="vhero" id="top" aria-label="Harry paints a wall">
+  <div class="vbox">
+    <img class="vposter" src="flow/start.jpg" alt="">
+    <video id="heroVid" muted playsinline preload="auto" poster="flow/start.jpg" aria-label="Harry, our mascot, rolls sage paint across a real wall and paints The Harry Painter"><source src="img/harry-paints.mp4" type="video/mp4"></video>
+    <div class="vshade"></div>
+    <div class="vh-badge" id="vhBadge">Harry is painting…</div>
+    <div class="vh-copy">
+      <h1>Walls painted around the people who live in them</h1>
+      <p>Painting, interiors and hand-painted murals for flats, villas and offices. Show Harry your rooms and see every wall in your colours before a brush touches it.</p>
+      <div class="hcta"><a class="btn" href="studio.html" data-go>Talk to Harry</a><a class="btn light" href="#visit">Book a free site visit</a></div>
     </div>
-    <div class="hfacts"><div><b>Free site visit</b>We photograph every wall</div><div><b>Approve on your walls</b>Options on photos of your rooms</div><div><b>One team</b>Paint, decor and murals</div></div>
+    <div class="vh-ctl"><button id="vhReplay" type="button">Watch again</button></div>
+  </div>
+</section>
+<section class="ask" aria-label="Ask Harry"><div class="askbox">
+  <img src="img/mascot-avatar.jpg" alt="">
+  <div><b>Ask Harry anything about your walls</b>
+    <form id="askForm"><label class="sr" for="askIn">Your question for Harry</label><input id="askIn" placeholder="e.g. Calm colours for a 2BHK with a toddler" autocomplete="off"><button type="submit">Ask</button></form></div>
+  <div class="tries" id="askTries"><span class="note">Try</span><button type="button">Jungle mural for my 6-year-old</button><button type="button">Repaint my 3BHK before Diwali</button><button type="button">Office walls in our brand colours</button></div>
+</div></section>
+<section class="trust" aria-label="What you get"><div class="wrap">
+  <div><i>1</i><span><b>Free site visit</b>We measure and photograph every wall</span></div>
+  <div><i>2</i><span><b>Approve on your walls</b>Options shown on photos of your rooms</span></div>
+  <div><i>3</i><span><b>One team</b>Paint, interiors and murals together</span></div>
+  <div><i>4</i><span><b>Kid-safe finishes</b>Washable, low-odour paints for little hands</span></div>
+</div></section>
+<section class="meet" id="harry"><div class="wrap hgrid">
+  <div>
+    <h2>Meet Harry, your design assistant</h2>
+    <p class="lede">Harry plans your home with you, room by room, in plain English or Hindi. No forms, no guesswork.</p>
+    <div class="feats">
+      <div><i>1</i><span><b>Talk or type</b><p>Tell Harry who lives there and the feel you want. He asks one clear question at a time.</p></span></div>
+      <div><i>2</i><span><b>Photograph your rooms</b><p>Use your phone camera. Harry finds the walls and paints them in the colours you pick.</p></span></div>
+      <div><i>3</i><span><b>Walk through in 3D</b><p>Step through your painted home, then book a free visit with one tap.</p></span></div>
+    </div>
+    <div class="hcta" style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="studio.html" data-go>Start with Harry</a></div>
+    <div class="starts" id="starts" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px"><span class="note">Or start with</span>
+      <button class="small ghost" data-quick="kidsmural">Kids' room mural</button><button class="small ghost" data-quick="2bhk">2BHK repaint</button><button class="small ghost" data-quick="office">Office</button><button class="small ghost" data-quick="villa">Villa</button></div>
   </div>
   <figure class="livewall" id="liveWall">
     <div class="lwimg"><img id="lwImg" src="img/master.jpg" alt="Bedroom with a green panelled wall and a plain side wall that you can repaint"></div>
     <figcaption class="lwbar"><span>Try a colour on this wall<small>Painted live, light and shadow kept</small></span><div class="lwsw" id="lwSw" role="group" aria-label="Wall colour"></div></figcaption>
     <div class="mascot" id="mascotSlot" hidden><img alt="Harry, The Harry Painter's mascot"></div>
   </figure>
-</div>
-<div class="wrap"><div class="hphotos">
-    <figure><img src="img/mural.jpg" alt="Hand-painted geometric mural in bold colours" loading="lazy"><figcaption>Murals</figcaption></figure>
-    <figure><img src="img/nursery.jpg" alt="Nursery with hand-painted tree stencils" loading="lazy"><figcaption>Kids' rooms</figcaption></figure>
-    <figure><img src="img/kitchen.jpg" alt="Kitchen with a textured olive wallpaper wall" loading="lazy"><figcaption>Textures</figcaption></figure>
-    <figure><img src="img/villa.jpg" alt="Villa exterior" loading="lazy"><figcaption>Villas</figcaption></figure>
-</div></div></section>
-<section class="promise" aria-label="What you get"><div class="wrap">
-  <div><i></i>See every room painted before we start</div>
-  <div><i></i>Painting, interiors and murals from one team</div>
-  <div><i></i>Kid-safe, washable finishes for little hands</div>
 </div></section>
 
 
@@ -290,6 +291,62 @@ nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;te
   <div class="steps" id="steps"></div>
 </div></section>
 
+
+<style>
+.est2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.est2 form,.est2 .out{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.est2 .pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 16px}
+.est2 .pk label{margin:0;border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;font-weight:400;font-size:13px;color:var(--muted);line-height:1.35}
+.est2 .pk label b{display:block;color:var(--ink);font:600 16px Fredoka,sans-serif}
+.est2 .pk input{position:absolute;opacity:0;pointer-events:none}
+.est2 .pk label:has(input:checked){border-color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}
+.est2 .out{display:flex;flex-direction:column;justify-content:center;background:var(--plum);color:#fff;border:0}
+.est2 .out .big{font:700 clamp(30px,4vw,44px) Fredoka,sans-serif;margin:6px 0}
+.est2 .out p{margin:0;opacity:.85;font-size:14px}
+@media(max-width:860px){.est2{grid-template-columns:minmax(0,1fr)}.est2 .pk{grid-template-columns:minmax(0,1fr)}}
+.cities{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.cities span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font:600 15px Fredoka,sans-serif}
+.visit{background:var(--soft)}
+.vgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;align-items:center}
+.vgrid img{width:100%;max-width:360px;display:block;margin:0 auto}
+.vform{background:var(--card);border-radius:22px;padding:26px;box-shadow:0 20px 50px rgba(28,47,94,.12);display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.vform .full{grid-column:1/-1}
+@media(max-width:860px){.vgrid{grid-template-columns:minmax(0,1fr)}.vgrid img{max-width:220px}.vform{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="estimate"><div class="wrap">
+  <h2>What will it cost?</h2>
+  <p>A quick, indicative range for painting. Your exact quote comes after the free site visit.</p>
+  <div class="est2">
+    <form id="estForm">
+      <label>Your space<select id="eHome"><option>1RK</option><option>1BHK</option><option selected>2BHK</option><option>3BHK</option><option>Villa / 4BHK+</option><option>Office</option></select></label>
+      <div class="pk" role="radiogroup" aria-label="Finish">
+        <label><input type="radio" name="pk" value="fresh" checked><b>Fresh coat</b>Prep and two coats of washable paint</label>
+        <label><input type="radio" name="pk" value="premium"><b>Premium</b>Fresh coat plus one feature wall per room</label>
+        <label><input type="radio" name="pk" value="signature"><b>Signature</b>Premium plus a hand-painted mural or texture</label>
+      </div>
+      <label><input type="checkbox" id="eDesign" style="width:auto;min-height:0;margin-right:8px">Add an interior design plan</label>
+    </form>
+    <div class="out" aria-live="polite"><p id="eFor">Indicative range for a 2BHK</p><div class="big" id="eOut">…</div><p>Includes materials and labour. Confirmed after the free site visit.</p><div style="margin-top:18px"><a class="btn light" href="studio.html" data-go>Plan it with Harry</a></div></div>
+  </div>
+</div></section>
+<section class="band" id="cities" style="padding-top:0"><div class="wrap">
+  <h2>Painting homes across India</h2>
+  <p>Our teams work in these cities. Not listed? Ask Harry and we'll check.</p>
+  <div class="cities" id="cityList"></div>
+</div></section>
+<section class="band visit" id="visit"><div class="wrap vgrid">
+  <img src="img/mascot.webp" alt="Harry with his roller and paint bucket" loading="lazy">
+  <form class="vform" id="visitForm" novalidate>
+    <h2 class="full" style="font-size:clamp(26px,3vw,36px);margin:0 0 6px">Book a free site visit</h2>
+    <p class="full muted" style="margin:0 0 16px">A Harry Painter professional measures, photographs every wall and brings shade cards and mural ideas.</p>
+    <label>Name<input id="vName" autocomplete="name"></label>
+    <label>Phone<input id="vPhone" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></label>
+    <label>City<select id="vCity"></select></label>
+    <label>Preferred date<input type="date" id="vDate"></label>
+    <div class="full"><button type="submit" id="vSend">Book my free visit</button></div>
+    <p class="full note" id="vMsg" role="status" style="margin:10px 0 0"></p>
+  </form>
+</div></section>
 <style>
 footer{background:var(--plum);color:#fff;padding:40px 0}
 footer .wrap{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap}
@@ -830,7 +887,10 @@ function localParse(t){
   return out;
 }
 async function handleSay(text){
-  const done=command(text);
+  const short=text.trim().split(/\s+/).length<=4;
+  let done=short?command(text):null;
+  if(!done&&onLive()){const r=await askAI(text);if(r){renderChat();Q('#clog').insertAdjacentHTML('beforeend',me_(text)+bot(`<p style="margin:0">${esc(r)}</p>`));Q('#clog').scrollTop=1e9;speakTxt(r);return}}
+  if(!done&&!short)done=command(text);
   if(done){renderChat();Q('#clog').insertAdjacentHTML('beforeend',me_(text)+bot(`<p style="margin:0">${esc(done)}</p>`));Q('#clog').scrollTop=1e9;speakTxt(done);return}
   S.notes.push(text);
   let p=localParse(text),reply='';
@@ -936,7 +996,7 @@ function initSite(){
   document.addEventListener('click',e=>{if(!e.target.closest('#mainNav,#menuBtn'))closeNav()})}
   // a fresh visit to the studio from the 'Talk to Harry' buttons keeps any design in progress
   document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(a&&!IS_STUDIO){saveS()}});
-  loadMascot();harryHero();harryGuide();paintRun();
+  loadMascot();harryHero();harryGuide();paintRun();heroVideo();askHarry();estimator();cityList();visitForm();studioQuery();
   Q('#lpEmp').innerHTML=EMP.map(e=>`<option value="${e.id}">${e.n} · ${e.id}</option>`).join('');
   if(!onLive())Q('#lpPassL').hidden=true;
   Q('#hLogo').innerHTML='<img src="img/logo-paint-sm.webp" alt="The Harry Painter">';Q('#fLogo').innerHTML='<img src="img/logo-paint-sm.webp" alt="The Harry Painter">';
@@ -1121,8 +1181,10 @@ function photoFlow(L){
     const sug=suggest(r.t,r.n);
     L.push(bot(`<p style="margin:0">Which colour mix should the ${esc(r.n.toLowerCase())} have? Pick a vibe, or say a colour like "sage green".</p>`));
     if(!r.vibe||editing==='room:'+r.id){
-      const order=[sug,...VIBES.map(v=>v.k).filter(k=>k!==sug)];
-      L.push(bot(`<div class="vcards">${order.map(k=>{const v=VIB(k);return `<button class="vcard" data-vibe="${esc(r.id)}|${k}" aria-pressed="${r.vibe===k}"><img src="img/${v.img}.jpg" alt="" loading="lazy"><b>${esc(v.n)}</b>${k===sug?'<em>Suggested for this room</em>':''}<span>${v.c.map(x=>`<i style="background:${x[0]}"></i>`).join('')}</span></button>`}).join('')}</div><label class="ownc">Or any colour <input type="color" data-owncol="${esc(r.id)}" value="#a9b89a"></label>`));
+      colourAdvice(r);const adv=r.advice&&typeof r.advice==='object'?r.advice:null;const picks=adv?adv.vibes:[];
+      if(adv&&adv.reply)L.push(bot(`<p style="margin:0"><b>From your photo:</b> ${esc(adv.reply)}</p>`));
+      const order=[...new Set([...picks,sug,...VIBES.map(v=>v.k)])];
+      L.push(bot(`<div class="vcards">${order.map(k=>{const v=VIB(k);return `<button class="vcard" data-vibe="${esc(r.id)}|${k}" aria-pressed="${r.vibe===k}"><img src="img/${v.img}.jpg" alt="" loading="lazy"><b>${esc(v.n)}</b>${picks.includes(k)?'<em>Harry\'s pick for your photo</em>':k===sug?'<em>Suggested for this room</em>':''}<span>${v.c.map(x=>`<i style="background:${x[0]}"></i>`).join('')}</span></button>`}).join('')}</div><label class="ownc">Or any colour <input type="color" data-owncol="${esc(r.id)}" value="#a9b89a"></label>`));
       paint(L,r.id);return true;
     }
     syncHex(r);
@@ -1305,6 +1367,44 @@ Q('#spkBtn').onclick=()=>{VO.speak=!VO.speak;ls.set('hp_speak',VO.speak);voiceUI
 voiceUI();if(!SRec)Q('#micBtn').title='Voice input works in Chrome, Edge and Safari';
 }
 
+/* real AI: Harry understands free text through the site's own AI endpoint */
+const AI_LISTS=()=>({services:SERVICES.map(x=>x[0]),homes:Object.keys(HOMES),house:HOUSE.map(x=>x[0]),vibes:VIBES.map(v=>v.k),murals:MURALS.map(m=>m[0]),rooms:ROOMWORDS.map(x=>x[1]).filter((v,i,a)=>a.indexOf(v)===i)});
+function planSummary(){return [S.services.length?'services '+S.services.join('/'):'',S.home?'home '+S.home:'',S.house.length?'household '+S.house.join('/'):'',S.mode?'mode '+S.mode:'',S.rooms.map(r=>`${r.n}${r.vibe?' '+r.vibe:''}${r.feat?' '+r.feat:''}`).join(', ')].filter(Boolean).join('; ')}
+let aiBusy=false;
+async function askAI(text){
+  if(aiBusy)return null;aiBusy=true;
+  Q('#clog').insertAdjacentHTML('beforeend',me_(text)+bot('<span class="typing"><i></i><i></i><i></i></span>'));Q('#clog').scrollTop=1e9;
+  try{
+    const r=await fetch('/api/harry',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:text,step:stepOf(),plan:planSummary(),lists:AI_LISTS()})});
+    if(!r.ok)return null;const j=await r.json();if(!j||typeof j!=='object')return null;
+    const st=stepOf();const p={};
+    if(Array.isArray(j.services)&&j.services.length)p.services=j.services;if(j.home)p.home=j.home;if(Array.isArray(j.house)&&j.house.length)p.house=j.house;if(j.vibe)p.vibe=j.vibe;if(j.mural)p.mural=j.mural;
+    if(Object.keys(p).length&&st==='setup')applyParse(p);
+    const cur=roomBy(S.cur);
+    if(st==='pickroom'&&j.room){const rw=ROOMWORDS.find(x=>x[1]===j.room);if(rw)visitRoom(rw[1],rw[2])}
+    if(st==='vibe'&&cur){if(j.vibe&&VIBES.some(v=>v.k===j.vibe)){cur.vibe=j.vibe;cur.fi=0;cur.custom=null}else if(/^#[0-9a-f]{6}$/i.test(j.color||'')){cur.vibe=suggest(cur.t,cur.n);cur.custom=j.color}}
+    if(st==='paint'&&cur&&/^#[0-9a-f]{6}$/i.test(j.color||'')){cur.custom=j.color;syncHex(cur);ED.hex=j.color}
+    if(st==='mode'&&j.intent==='capture')S.mode='photo';
+    if(st==='feat'&&cur&&j.mural){cur.feat='mural';cur.mural=j.mural}
+    const words={capture:'click',done:'done',undo:'undo',more:'more',less:'less',walkthrough:'walkthrough',book:'book'};
+    if(words[j.intent]&&!['setup','mode'].includes(st))command(words[j.intent]);
+    saveS();
+    return typeof j.reply==='string'&&j.reply.trim()?j.reply.trim():null;
+  }catch{return null}finally{aiBusy=false}
+}
+/* colour expert: reads the main colours in a room photo and suggests vibes that suit them */
+function photoColours(img){const c=document.createElement('canvas');c.width=48;c.height=36;const g=c.getContext('2d');g.drawImage(img,0,0,48,36);const d=g.getImageData(0,0,48,36).data;const b=new Map();
+  for(let i=0;i<d.length;i+=4){const k=[d[i]>>5,d[i+1]>>5,d[i+2]>>5].join();b.set(k,(b.get(k)||0)+1)}
+  return [...b.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k])=>'#'+k.split(',').map(v=>((+v<<5)+16).toString(16).padStart(2,'0')).join(''))}
+async function colourAdvice(r){
+  if(!onLive()||r.advice||!(r.photos||[]).length)return;r.advice='…';
+  try{const e=await photo(r.photos[0].id);if(!e)return;const cols=photoColours(e.img);
+    const res=await fetch('/api/harry',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'colors',message:`Room: ${r.n}. Main colours in the photo: ${cols.join(', ')}`,lists:AI_LISTS()})});
+    const j=await res.json();const vs=(j.vibes||[]).filter(k=>VIBES.some(v=>v.k===k)).slice(0,3);
+    r.advice={vibes:vs,reply:typeof j.reply==='string'?j.reply.slice(0,300):''};saveS();if(stepOf()==='vibe'&&S.cur===r.id)renderChat();
+  }catch{r.advice=null}
+}
+
 /* ---------- Harry, the mascot: a guide on every page ---------- */
 const HRM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const HTIPS={
@@ -1321,17 +1421,14 @@ function harryGuide(){
   self.harrySay=show;
   fab.onclick=()=>{if(!bub.hidden){bub.hidden=true;fab.setAttribute('aria-expanded','false');return}closed=false;show("Hi, I'm Harry! Show me your home with your phone camera and I'll paint every wall for you.",true)};
   bub.addEventListener('click',e=>{if(e.target.closest('[data-hclose]')){closed=true;bub.hidden=true;fab.setAttribute('aria-expanded','false')}});
-  const pr=Q('#paintRun');const g=Q('#harryGuide');
-  if(pr){const sync=()=>{const r=pr.getBoundingClientRect();const inIntro=r.bottom>innerHeight*0.6;g.style.opacity=inIntro?'0':'1';g.style.pointerEvents=inIntro?'none':''};addEventListener('scroll',sync,{passive:true});sync()}
-  // a new tip as each section scrolls into view
-  const seen=new Set();const io=new IntersectionObserver(es=>es.forEach(e=>{const id=e.target.id;if(e.isIntersecting&&HSECT[id]&&!seen.has(id)){seen.add(id);show(HSECT[id])}}),{threshold:.45});
+  const io={observe(){}};
   Object.keys(HSECT).forEach(id=>{const el=document.getElementById(id);el&&io.observe(el)});
 }
 /* hero Harry leans towards the pointer and repaints the wall when tapped */
 function harryHero(){
   const slot=Q('#mascotSlot'),lw=Q('#liveWall');if(!slot||!lw)return;
   slot.style.pointerEvents='auto';slot.setAttribute('role','button');slot.tabIndex=0;slot.setAttribute('aria-label','Harry. Tap to try the next colour');
-  if(!HRM())Q('.hero').addEventListener('pointermove',e=>{const r=slot.getBoundingClientRect();const dx=(e.clientX-(r.left+r.width/2))/innerWidth,dy=(e.clientY-(r.top+r.height/2))/innerHeight;slot.style.transform=`perspective(700px) rotateY(${(dx*22).toFixed(1)}deg) rotateX(${(-dy*12).toFixed(1)}deg)`});
+  if(!HRM())(Q('#harry')||document).addEventListener('pointermove',e=>{const r=slot.getBoundingClientRect();const dx=(e.clientX-(r.left+r.width/2))/innerWidth,dy=(e.clientY-(r.top+r.height/2))/innerHeight;slot.style.transform=`perspective(700px) rotateY(${(dx*22).toFixed(1)}deg) rotateX(${(-dy*12).toFixed(1)}deg)`});
   const next=()=>{const bs=[...Q('#lwSw').querySelectorAll('button')];const i=bs.findIndex(b=>b.getAttribute('aria-pressed')==='true');const n=bs[(i+1)%bs.length===0?1:(i+1)%bs.length];n.click()};
   slot.onclick=next;slot.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}};
   Q('#lwSw').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;slot.classList.remove('hop');void slot.offsetWidth;slot.classList.add('hop');
@@ -1408,6 +1505,51 @@ async function mountReal(el,r){
   const i=new Image();i.alt=`${r.n}${r.vibe?', painted in '+VIB(r.vibe).c[Math.min(4,r.fi||0)][1]:''}`;i.src=u;el.innerHTML='';el.appendChild(i);
 }
 const realThumb=r=>`<img src="${esc(PAINTC.get(phOf(r)+(r.vibe?VIB(r.vibe).c[Math.min(4,r.fi||0)][0]:''))||'img/'+phOf(r)+'.jpg')}" alt="" loading="lazy">`;
+/* ---------- landing: Harry's painting video, Ask Harry, estimator, cities, free visit ---------- */
+function heroVideo(){
+  const box=Q('#top.vhero');if(!box)return;const v=Q('#heroVid'),rp=Q('#vhReplay'),poster=box.querySelector('.vposter');
+  const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const finish=()=>{box.classList.add('done')};
+  const play=()=>{box.classList.remove('done');try{v.currentTime=0}catch{}v.play().then(()=>{poster.style.opacity='0'}).catch(finish)};
+  v.addEventListener('ended',finish);v.addEventListener('error',()=>{poster.src='flow/end.jpg';finish()},true);
+  v.querySelector('source').addEventListener('error',()=>{poster.src='flow/end.jpg';finish()});
+  rp.onclick=play;
+  if(RM){poster.src='flow/end.jpg';finish();return}
+  v.addEventListener('canplay',()=>{if(v.paused&&!box.classList.contains('done'))play()},{once:true});
+  setTimeout(()=>{if(v.paused&&!box.classList.contains('done'))play()},400);
+  setTimeout(()=>{if(!box.classList.contains('done')&&(v.readyState<2))finish()},6000);
+}
+function askHarry(){
+  const f=Q('#askForm');if(!f)return;
+  const go=t=>{t=(t||'').trim();if(!t)return;saveS();location.href='studio.html?q='+encodeURIComponent(t.slice(0,300))};
+  f.onsubmit=e=>{e.preventDefault();go(Q('#askIn').value)};
+  Q('#askTries').onclick=e=>{const b=e.target.closest('button');if(b)go(b.textContent)};
+}
+function estimator(){
+  const f=Q('#estForm');if(!f)return;
+  const RATE={fresh:22,premium:22,signature:22};
+  const calc=()=>{const home=Q('#eHome').value,pk=f.querySelector('input[name=pk]:checked').value,des=Q('#eDesign').checked;
+    const rooms=(HOMES[home]||[]);let t=0;
+    for(const [k] of rooms){const sq=RT[k]?.sq||300;t+=sq*RATE[pk];if(pk!=='fresh')t+=sq*.3*45;if(pk==='signature'&&['kids','teen','living','master','reception'].includes(k))t+=18000;if(des&&['living','master','bed','kids','teen','dining','reception','meeting'].includes(k))t+=35000}
+    const lo=Math.round(t*.85/500)*500,hi=Math.round(t*1.2/500)*500;
+    Q('#eFor').textContent=`Indicative range for ${home==='Office'?'an office':'a '+home}`;Q('#eOut').textContent=`${inr(lo)} – ${inr(hi)}`};
+  f.addEventListener('input',calc);f.addEventListener('change',calc);calc();
+}
+function cityList(){const c=Q('#cityList');if(c)c.innerHTML=CITIES.filter(x=>x!=='Other').map(x=>`<span>${esc(x)}</span>`).join('');
+  const s=Q('#vCity');if(s)s.innerHTML=CITIES.map(x=>`<option>${esc(x)}</option>`).join('');const d=Q('#vDate');if(d)d.min=today()}
+function visitForm(){
+  const f=Q('#visitForm');if(!f)return;
+  f.onsubmit=async e=>{e.preventDefault();const name=Q('#vName').value.trim(),phone=digits(Q('#vPhone').value),msg=Q('#vMsg');
+    if(!name||phone.length<10){msg.textContent='Please add your name and a 10-digit mobile number.';return}
+    const btn=Q('#vSend');btn.disabled=true;btn.textContent='Booking…';
+    const l={id:uid(),created:Date.now(),name,phone,city:Q('#vCity').value,ptype:'',svc:'Free site visit',vibe:null,rooms:'',date:Q('#vDate').value||'',notes:'Booked from the home page',status:'new',pro:null,walls:[],tour:null,inspo:[],log:[],plan:null};
+    logIt(l,'Booked a free site visit from the home page');await saveLead(l);setMe({role:'cust',n:name,phone});
+    btn.textContent='Booked';msg.innerHTML=`Thanks ${esc(name)}! We'll call you to fix a time. <a href="#account">Open my account</a>`;harryCheer&&harryCheer('See you soon!')};
+}
+function studioQuery(){
+  if(!IS_STUDIO)return;const q=new URLSearchParams(location.search).get('q');if(!q)return;
+  history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>{studioActive=true;handleSay(q.slice(0,300))},400);
+}
 
 /* ---------- data layer: claude.ai db, the live site's API, or this browser ---------- */
 let DB=null, AS=null, leads=new Map(), dbState='loading';

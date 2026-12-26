@@ -781,7 +781,10 @@ function localParse(t){
   return out;
 }
 async function handleSay(text){
-  const done=command(text);
+  const short=text.trim().split(/\s+/).length<=4;
+  let done=short?command(text):null;
+  if(!done&&onLive()){const r=await askAI(text);if(r){renderChat();Q('#clog').insertAdjacentHTML('beforeend',me_(text)+bot(`<p style="margin:0">${esc(r)}</p>`));Q('#clog').scrollTop=1e9;speakTxt(r);return}}
+  if(!done&&!short)done=command(text);
   if(done){renderChat();Q('#clog').insertAdjacentHTML('beforeend',me_(text)+bot(`<p style="margin:0">${esc(done)}</p>`));Q('#clog').scrollTop=1e9;speakTxt(done);return}
   S.notes.push(text);
   let p=localParse(text),reply='';
@@ -887,7 +890,7 @@ function initSite(){
   document.addEventListener('click',e=>{if(!e.target.closest('#mainNav,#menuBtn'))closeNav()})}
   // a fresh visit to the studio from the 'Talk to Harry' buttons keeps any design in progress
   document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(a&&!IS_STUDIO){saveS()}});
-  loadMascot();harryHero();harryGuide();paintRun();
+  loadMascot();harryHero();harryGuide();paintRun();heroVideo();askHarry();estimator();cityList();visitForm();studioQuery();
   Q('#lpEmp').innerHTML=EMP.map(e=>`<option value="${e.id}">${e.n} · ${e.id}</option>`).join('');
   if(!onLive())Q('#lpPassL').hidden=true;
   Q('#hLogo').innerHTML='<img src="img/logo-paint-sm.webp" alt="The Harry Painter">';Q('#fLogo').innerHTML='<img src="img/logo-paint-sm.webp" alt="The Harry Painter">';
@@ -1072,8 +1075,10 @@ function photoFlow(L){
     const sug=suggest(r.t,r.n);
     L.push(bot(`<p style="margin:0">Which colour mix should the ${esc(r.n.toLowerCase())} have? Pick a vibe, or say a colour like "sage green".</p>`));
     if(!r.vibe||editing==='room:'+r.id){
-      const order=[sug,...VIBES.map(v=>v.k).filter(k=>k!==sug)];
-      L.push(bot(`<div class="vcards">${order.map(k=>{const v=VIB(k);return `<button class="vcard" data-vibe="${esc(r.id)}|${k}" aria-pressed="${r.vibe===k}"><img src="img/${v.img}.jpg" alt="" loading="lazy"><b>${esc(v.n)}</b>${k===sug?'<em>Suggested for this room</em>':''}<span>${v.c.map(x=>`<i style="background:${x[0]}"></i>`).join('')}</span></button>`}).join('')}</div><label class="ownc">Or any colour <input type="color" data-owncol="${esc(r.id)}" value="#a9b89a"></label>`));
+      colourAdvice(r);const adv=r.advice&&typeof r.advice==='object'?r.advice:null;const picks=adv?adv.vibes:[];
+      if(adv&&adv.reply)L.push(bot(`<p style="margin:0"><b>From your photo:</b> ${esc(adv.reply)}</p>`));
+      const order=[...new Set([...picks,sug,...VIBES.map(v=>v.k)])];
+      L.push(bot(`<div class="vcards">${order.map(k=>{const v=VIB(k);return `<button class="vcard" data-vibe="${esc(r.id)}|${k}" aria-pressed="${r.vibe===k}"><img src="img/${v.img}.jpg" alt="" loading="lazy"><b>${esc(v.n)}</b>${picks.includes(k)?'<em>Harry\'s pick for your photo</em>':k===sug?'<em>Suggested for this room</em>':''}<span>${v.c.map(x=>`<i style="background:${x[0]}"></i>`).join('')}</span></button>`}).join('')}</div><label class="ownc">Or any colour <input type="color" data-owncol="${esc(r.id)}" value="#a9b89a"></label>`));
       paint(L,r.id);return true;
     }
     syncHex(r);
@@ -1256,6 +1261,44 @@ Q('#spkBtn').onclick=()=>{VO.speak=!VO.speak;ls.set('hp_speak',VO.speak);voiceUI
 voiceUI();if(!SRec)Q('#micBtn').title='Voice input works in Chrome, Edge and Safari';
 }
 
+/* real AI: Harry understands free text through the site's own AI endpoint */
+const AI_LISTS=()=>({services:SERVICES.map(x=>x[0]),homes:Object.keys(HOMES),house:HOUSE.map(x=>x[0]),vibes:VIBES.map(v=>v.k),murals:MURALS.map(m=>m[0]),rooms:ROOMWORDS.map(x=>x[1]).filter((v,i,a)=>a.indexOf(v)===i)});
+function planSummary(){return [S.services.length?'services '+S.services.join('/'):'',S.home?'home '+S.home:'',S.house.length?'household '+S.house.join('/'):'',S.mode?'mode '+S.mode:'',S.rooms.map(r=>`${r.n}${r.vibe?' '+r.vibe:''}${r.feat?' '+r.feat:''}`).join(', ')].filter(Boolean).join('; ')}
+let aiBusy=false;
+async function askAI(text){
+  if(aiBusy)return null;aiBusy=true;
+  Q('#clog').insertAdjacentHTML('beforeend',me_(text)+bot('<span class="typing"><i></i><i></i><i></i></span>'));Q('#clog').scrollTop=1e9;
+  try{
+    const r=await fetch('/api/harry',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:text,step:stepOf(),plan:planSummary(),lists:AI_LISTS()})});
+    if(!r.ok)return null;const j=await r.json();if(!j||typeof j!=='object')return null;
+    const st=stepOf();const p={};
+    if(Array.isArray(j.services)&&j.services.length)p.services=j.services;if(j.home)p.home=j.home;if(Array.isArray(j.house)&&j.house.length)p.house=j.house;if(j.vibe)p.vibe=j.vibe;if(j.mural)p.mural=j.mural;
+    if(Object.keys(p).length&&st==='setup')applyParse(p);
+    const cur=roomBy(S.cur);
+    if(st==='pickroom'&&j.room){const rw=ROOMWORDS.find(x=>x[1]===j.room);if(rw)visitRoom(rw[1],rw[2])}
+    if(st==='vibe'&&cur){if(j.vibe&&VIBES.some(v=>v.k===j.vibe)){cur.vibe=j.vibe;cur.fi=0;cur.custom=null}else if(/^#[0-9a-f]{6}$/i.test(j.color||'')){cur.vibe=suggest(cur.t,cur.n);cur.custom=j.color}}
+    if(st==='paint'&&cur&&/^#[0-9a-f]{6}$/i.test(j.color||'')){cur.custom=j.color;syncHex(cur);ED.hex=j.color}
+    if(st==='mode'&&j.intent==='capture')S.mode='photo';
+    if(st==='feat'&&cur&&j.mural){cur.feat='mural';cur.mural=j.mural}
+    const words={capture:'click',done:'done',undo:'undo',more:'more',less:'less',walkthrough:'walkthrough',book:'book'};
+    if(words[j.intent]&&!['setup','mode'].includes(st))command(words[j.intent]);
+    saveS();
+    return typeof j.reply==='string'&&j.reply.trim()?j.reply.trim():null;
+  }catch{return null}finally{aiBusy=false}
+}
+/* colour expert: reads the main colours in a room photo and suggests vibes that suit them */
+function photoColours(img){const c=document.createElement('canvas');c.width=48;c.height=36;const g=c.getContext('2d');g.drawImage(img,0,0,48,36);const d=g.getImageData(0,0,48,36).data;const b=new Map();
+  for(let i=0;i<d.length;i+=4){const k=[d[i]>>5,d[i+1]>>5,d[i+2]>>5].join();b.set(k,(b.get(k)||0)+1)}
+  return [...b.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k])=>'#'+k.split(',').map(v=>((+v<<5)+16).toString(16).padStart(2,'0')).join(''))}
+async function colourAdvice(r){
+  if(!onLive()||r.advice||!(r.photos||[]).length)return;r.advice='…';
+  try{const e=await photo(r.photos[0].id);if(!e)return;const cols=photoColours(e.img);
+    const res=await fetch('/api/harry',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'colors',message:`Room: ${r.n}. Main colours in the photo: ${cols.join(', ')}`,lists:AI_LISTS()})});
+    const j=await res.json();const vs=(j.vibes||[]).filter(k=>VIBES.some(v=>v.k===k)).slice(0,3);
+    r.advice={vibes:vs,reply:typeof j.reply==='string'?j.reply.slice(0,300):''};saveS();if(stepOf()==='vibe'&&S.cur===r.id)renderChat();
+  }catch{r.advice=null}
+}
+
 /* ---------- Harry, the mascot: a guide on every page ---------- */
 const HRM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const HTIPS={
@@ -1272,17 +1315,14 @@ function harryGuide(){
   self.harrySay=show;
   fab.onclick=()=>{if(!bub.hidden){bub.hidden=true;fab.setAttribute('aria-expanded','false');return}closed=false;show("Hi, I'm Harry! Show me your home with your phone camera and I'll paint every wall for you.",true)};
   bub.addEventListener('click',e=>{if(e.target.closest('[data-hclose]')){closed=true;bub.hidden=true;fab.setAttribute('aria-expanded','false')}});
-  const pr=Q('#paintRun');const g=Q('#harryGuide');
-  if(pr){const sync=()=>{const r=pr.getBoundingClientRect();const inIntro=r.bottom>innerHeight*0.6;g.style.opacity=inIntro?'0':'1';g.style.pointerEvents=inIntro?'none':''};addEventListener('scroll',sync,{passive:true});sync()}
-  // a new tip as each section scrolls into view
-  const seen=new Set();const io=new IntersectionObserver(es=>es.forEach(e=>{const id=e.target.id;if(e.isIntersecting&&HSECT[id]&&!seen.has(id)){seen.add(id);show(HSECT[id])}}),{threshold:.45});
+  const io={observe(){}};
   Object.keys(HSECT).forEach(id=>{const el=document.getElementById(id);el&&io.observe(el)});
 }
 /* hero Harry leans towards the pointer and repaints the wall when tapped */
 function harryHero(){
   const slot=Q('#mascotSlot'),lw=Q('#liveWall');if(!slot||!lw)return;
   slot.style.pointerEvents='auto';slot.setAttribute('role','button');slot.tabIndex=0;slot.setAttribute('aria-label','Harry. Tap to try the next colour');
-  if(!HRM())Q('.hero').addEventListener('pointermove',e=>{const r=slot.getBoundingClientRect();const dx=(e.clientX-(r.left+r.width/2))/innerWidth,dy=(e.clientY-(r.top+r.height/2))/innerHeight;slot.style.transform=`perspective(700px) rotateY(${(dx*22).toFixed(1)}deg) rotateX(${(-dy*12).toFixed(1)}deg)`});
+  if(!HRM())(Q('#harry')||document).addEventListener('pointermove',e=>{const r=slot.getBoundingClientRect();const dx=(e.clientX-(r.left+r.width/2))/innerWidth,dy=(e.clientY-(r.top+r.height/2))/innerHeight;slot.style.transform=`perspective(700px) rotateY(${(dx*22).toFixed(1)}deg) rotateX(${(-dy*12).toFixed(1)}deg)`});
   const next=()=>{const bs=[...Q('#lwSw').querySelectorAll('button')];const i=bs.findIndex(b=>b.getAttribute('aria-pressed')==='true');const n=bs[(i+1)%bs.length===0?1:(i+1)%bs.length];n.click()};
   slot.onclick=next;slot.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}};
   Q('#lwSw').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;slot.classList.remove('hop');void slot.offsetWidth;slot.classList.add('hop');
@@ -1359,6 +1399,51 @@ async function mountReal(el,r){
   const i=new Image();i.alt=`${r.n}${r.vibe?', painted in '+VIB(r.vibe).c[Math.min(4,r.fi||0)][1]:''}`;i.src=u;el.innerHTML='';el.appendChild(i);
 }
 const realThumb=r=>`<img src="${esc(PAINTC.get(phOf(r)+(r.vibe?VIB(r.vibe).c[Math.min(4,r.fi||0)][0]:''))||'img/'+phOf(r)+'.jpg')}" alt="" loading="lazy">`;
+/* ---------- landing: Harry's painting video, Ask Harry, estimator, cities, free visit ---------- */
+function heroVideo(){
+  const box=Q('#top.vhero');if(!box)return;const v=Q('#heroVid'),rp=Q('#vhReplay'),poster=box.querySelector('.vposter');
+  const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const finish=()=>{box.classList.add('done')};
+  const play=()=>{box.classList.remove('done');try{v.currentTime=0}catch{}v.play().then(()=>{poster.style.opacity='0'}).catch(finish)};
+  v.addEventListener('ended',finish);v.addEventListener('error',()=>{poster.src='flow/end.jpg';finish()},true);
+  v.querySelector('source').addEventListener('error',()=>{poster.src='flow/end.jpg';finish()});
+  rp.onclick=play;
+  if(RM){poster.src='flow/end.jpg';finish();return}
+  v.addEventListener('canplay',()=>{if(v.paused&&!box.classList.contains('done'))play()},{once:true});
+  setTimeout(()=>{if(v.paused&&!box.classList.contains('done'))play()},400);
+  setTimeout(()=>{if(!box.classList.contains('done')&&(v.readyState<2))finish()},6000);
+}
+function askHarry(){
+  const f=Q('#askForm');if(!f)return;
+  const go=t=>{t=(t||'').trim();if(!t)return;saveS();location.href='studio.html?q='+encodeURIComponent(t.slice(0,300))};
+  f.onsubmit=e=>{e.preventDefault();go(Q('#askIn').value)};
+  Q('#askTries').onclick=e=>{const b=e.target.closest('button');if(b)go(b.textContent)};
+}
+function estimator(){
+  const f=Q('#estForm');if(!f)return;
+  const RATE={fresh:22,premium:22,signature:22};
+  const calc=()=>{const home=Q('#eHome').value,pk=f.querySelector('input[name=pk]:checked').value,des=Q('#eDesign').checked;
+    const rooms=(HOMES[home]||[]);let t=0;
+    for(const [k] of rooms){const sq=RT[k]?.sq||300;t+=sq*RATE[pk];if(pk!=='fresh')t+=sq*.3*45;if(pk==='signature'&&['kids','teen','living','master','reception'].includes(k))t+=18000;if(des&&['living','master','bed','kids','teen','dining','reception','meeting'].includes(k))t+=35000}
+    const lo=Math.round(t*.85/500)*500,hi=Math.round(t*1.2/500)*500;
+    Q('#eFor').textContent=`Indicative range for ${home==='Office'?'an office':'a '+home}`;Q('#eOut').textContent=`${inr(lo)} – ${inr(hi)}`};
+  f.addEventListener('input',calc);f.addEventListener('change',calc);calc();
+}
+function cityList(){const c=Q('#cityList');if(c)c.innerHTML=CITIES.filter(x=>x!=='Other').map(x=>`<span>${esc(x)}</span>`).join('');
+  const s=Q('#vCity');if(s)s.innerHTML=CITIES.map(x=>`<option>${esc(x)}</option>`).join('');const d=Q('#vDate');if(d)d.min=today()}
+function visitForm(){
+  const f=Q('#visitForm');if(!f)return;
+  f.onsubmit=async e=>{e.preventDefault();const name=Q('#vName').value.trim(),phone=digits(Q('#vPhone').value),msg=Q('#vMsg');
+    if(!name||phone.length<10){msg.textContent='Please add your name and a 10-digit mobile number.';return}
+    const btn=Q('#vSend');btn.disabled=true;btn.textContent='Booking…';
+    const l={id:uid(),created:Date.now(),name,phone,city:Q('#vCity').value,ptype:'',svc:'Free site visit',vibe:null,rooms:'',date:Q('#vDate').value||'',notes:'Booked from the home page',status:'new',pro:null,walls:[],tour:null,inspo:[],log:[],plan:null};
+    logIt(l,'Booked a free site visit from the home page');await saveLead(l);setMe({role:'cust',n:name,phone});
+    btn.textContent='Booked';msg.innerHTML=`Thanks ${esc(name)}! We'll call you to fix a time. <a href="#account">Open my account</a>`;harryCheer&&harryCheer('See you soon!')};
+}
+function studioQuery(){
+  if(!IS_STUDIO)return;const q=new URLSearchParams(location.search).get('q');if(!q)return;
+  history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>{studioActive=true;handleSay(q.slice(0,300))},400);
+}
 
 /* ---------- data layer: claude.ai db, the live site's API, or this browser ---------- */
 let DB=null, AS=null, leads=new Map(), dbState='loading';
