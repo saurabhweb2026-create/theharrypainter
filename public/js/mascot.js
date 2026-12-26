@@ -153,7 +153,7 @@ export async function mountHero(el){
   const vfov=THREE.MathUtils.degToRad(30);let fullD=10,trackD=10,narrow=false;
   const distFor=w=>w/(2*Math.tan(vfov/2)*cam.aspect);
   const size=()=>{const w=el.clientWidth||800,h=el.clientHeight||360;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
-    const hNeed=3.4/(2*Math.tan(vfov/2));fullD=Math.max(distFor(10.2),hNeed)+1.1;trackD=Math.max(Math.min(fullD,distFor(5.2)+1.1),hNeed+1.1);narrow=fullD>trackD+0.5};
+    const hNeed=3.4/(2*Math.tan(vfov/2));fullD=Math.max(distFor(11),hNeed)+1.1;trackD=Math.max(Math.min(fullD,distFor(5.2)+1.1),hNeed+1.1);narrow=cam.aspect<1.6&&fullD>trackD+0.5};
   let camX=0,camD=null;
   const placeCam=(t,x)=>{let tx=0,td=fullD;if(narrow&&!still){if(t<T1+0.6){const half=(trackD-1.1)*Math.tan(vfov/2)*cam.aspect;tx=THREE.MathUtils.clamp(x+0.6,-5+half,5-half);td=trackD}else{tx=0;td=fullD}}
     if(camD===null){camX=tx;camD=td}camX+=(tx-camX)*0.08;camD+=(td-camD)*0.05;cam.position.set(camX,1.6,camD);cam.lookAt(camX,1.55,0)};
