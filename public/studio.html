@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fffaf1,#141a2b);--ink:light-dark(#1b2440,#eef2fb);--card:light-dark(#ffffff,#1c2438);--line:light-dark(#efe4d2,#2f3a55);--muted:light-dark(#5d6479,#aab3c8);--soft:light-dark(#fdf3e2,#182036);--plum:#1c2f5e;--coral:#2a63c4;--orange:#f2802a;--teal:#2fb3a6;--sun:#f6c344;--mint:#2fbf8f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fffaf1;--ink:#1b2440;--card:#ffffff;--line:#efe4d2;--muted:#5d6479;--soft:#fdf3e2;--plum:#1c2f5e;--coral:#2a63c4;--orange:#f2802a;--teal:#2fb3a6;--sun:#f6c344;--mint:#2fbf8f}
+
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.15;margin:0 0 .4em}
@@ -180,8 +180,29 @@ body.studiopage{background:var(--soft)}
 .icob svg{width:22px;height:22px;fill:currentColor}
 .icob.ghosti{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
 .icob.ghosti[aria-pressed=false] .w{opacity:.25}
-.icob.ghosti[aria-pressed=true]{color:var(--plum);background:light-dark(#efe8f6,#3a2c4b)}
+.icob.ghosti[aria-pressed=true]{color:var(--plum);background:#efe8f6}
 #micBtn.on{background:var(--coral);animation:pulse 1.2s infinite}
+.vbar{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);background:#eef4ff}
+.vbar img{width:40px;height:40px;border-radius:50%}
+.vbar>div{flex:1;min-width:0}.vbar b{display:block;font:600 16px Fredoka,sans-serif;color:var(--plum)}
+.vbar .lv{display:block;height:6px;border-radius:3px;background:#d6e2f7;overflow:hidden;margin-top:6px}
+.vbar .lv i{display:block;height:100%;background:var(--coral);transform:scaleX(0);transform-origin:left;transition:transform .08s}
+.vbar[data-st=thinking] .lv i,.vbar[data-st=hearing] .lv i{transform:scaleX(1);background:linear-gradient(90deg,#d6e2f7,var(--coral),#d6e2f7);background-size:200% 100%;animation:vthink 1s linear infinite}
+.vbar[data-st=speaking] img{animation:talk .35s ease-in-out infinite alternate}
+@keyframes vthink{to{background-position:-200% 0}}
+.steps4{display:flex;gap:6px;list-style:none;margin:0;padding:0;flex-wrap:wrap;width:100%}
+.steps4 li{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted);padding:6px 8px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps4 li span{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font-size:12px}
+.steps4 li.now{color:var(--plum);box-shadow:inset 0 0 0 2px var(--coral)}.steps4 li.now span{background:var(--coral);color:#fff}
+.steps4 li.done{color:var(--ink);cursor:pointer}.steps4 li.done span{background:var(--teal);color:#fff}
+@media(max-width:620px){.steps4 li{font-size:0;justify-content:center;padding:6px}.steps4 li span{font-size:12px}.steps4 li.now{font-size:13px;flex:3 1 0}}
+.sbar{background:var(--plum)!important;box-shadow:none!important;color:#fff}
+.sbar .stitle,.sbar .stitle b{color:#fff}.sbar .stitle span{color:rgba(255,255,255,.72)}.sbar .back{color:#fff}
+.studiopage .est{display:none}
+@media(max-width:900px){.studiopage .canvas.empty{display:none}}
+@media(max-width:600px){.sbar #outBtn{display:none}.sbar .stitle b{display:none}.sbar #who a.btn{padding:6px 10px}}
+.sbar .ghost,.sbar a.btn.ghost{color:#fff!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)!important;background:transparent!important}
+.optl{display:inline;font-weight:400;color:var(--muted);font-size:13px}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #2a63c488}70%{box-shadow:0 0 0 12px #2a63c400}100%{box-shadow:0 0 0 0 #2a63c400}}
 .camw{margin-top:4px}
 .camview{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3}
@@ -241,6 +262,7 @@ body.studiopage{background:var(--soft)}
     <div class="chat" id="chat">
       <div class="cplan" id="cplan" aria-label="Your plan so far"></div>
       <div class="clog" id="clog" aria-live="polite"></div>
+      <div class="vbar" id="vbar" hidden aria-live="polite"><img src="img/mascot-avatar.jpg" alt=""><div><b>Listening… just speak</b><span class="lv"><i></i></span></div><button type="button" class="small ghost" id="vStop">Stop</button></div>
       <form class="composer" id="composer">
         <button type="button" class="icob" id="micBtn" aria-label="Speak to Harry" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         <input id="say" placeholder="Type or tap the mic, e.g. I'm in the kitchen" aria-label="Talk to Harry in your own words" autocomplete="off">
@@ -284,9 +306,6 @@ body.studiopage{background:var(--soft)}
 .wv .np{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:700;text-align:center;padding:12px}
 .wall{border-top:2px solid var(--line);padding-top:18px;margin-top:18px}
 .opts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.opt{display:flex;align-items:center;gap:8px;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);padding:6px 12px 6px 6px;min-height:40px;font-size:14px}
-.opt[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--coral)}
-.opt s{width:26px;height:26px;border-radius:8px;display:inline-block;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .shades{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
 .shades button{width:36px;height:36px;padding:0;min-height:36px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .shades button[aria-pressed=true]{outline:3px solid var(--coral);outline-offset:2px}
@@ -308,23 +327,36 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;
 dialog{border:0;border-radius:24px;padding:0;max-width:440px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(23,17,31,.6)}
 dialog .in{padding:24px}
+.lhead{display:flex;gap:12px;align-items:center;margin-bottom:14px}.lhead img{width:52px;height:52px;border-radius:50%;flex:none}.lhead h3{margin:0}
+.optl{display:inline;font-weight:400;color:var(--muted);font-size:13px}
+.lerr{color:#b3261e;font-weight:700;min-height:1.2em;margin:4px 0 10px;font-size:14px}
+.linkb{background:none;box-shadow:none;color:var(--coral);padding:0;min-height:0;font-weight:700;text-decoration:underline}
+.acc{padding:24px}.acc h3{margin-top:0}
+.asteps{list-style:none;padding:0;margin:18px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;counter-reset:a}
+.asteps li{counter-increment:a;border-top:6px solid var(--line);padding-top:8px;font-size:14px;color:var(--muted);font-weight:700}
+.asteps li.on{border-color:var(--teal);color:var(--ink)}
+.asteps li::before{content:counter(a)". "}
+@media(max-width:620px){.asteps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.aplan{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.aplan div{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.aplan img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}.aplan b,.aplan span{display:block;padding:6px 10px 0;font-size:14px}.aplan span{padding-bottom:10px;color:var(--muted)}
+.aplan i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 </style>
-<dialog id="dlg"><div class="in">
-  <div class="tabs" role="tablist"><button id="tCust" aria-selected="true">Customer</button><button id="tPro" aria-selected="false">Professional</button></div>
-  <form id="fCust">
-    <h3>Customer login</h3>
-    <label>Name<input id="lcName" autocomplete="name"></label>
-    <label>Phone used when booking<input id="lcPhone" inputmode="tel" autocomplete="tel"></label>
-    <div class="bar"><button type="submit">Continue</button><button type="button" class="ghost cancel">Cancel</button></div>
-  </form>
-  <form id="fPro" hidden>
-    <h3>Professional login</h3>
-    <label>Employee<select id="lpEmp"></select></label>
-    <label id="lpPassL">Staff password<input id="lpPass" type="password" autocomplete="current-password"></label>
-    <div class="bar"><button type="submit">Open portal</button><button type="button" class="ghost cancel">Cancel</button></div>
-  </form>
-  <p class="note" style="margin-bottom:0">Customers see bookings made on this device. Staff sign in with the team password.</p>
-</div></dialog>
+<dialog id="dlg" aria-labelledby="lTitle"><form class="in" id="loginForm" novalidate>
+  <div class="lhead"><img src="img/mascot-avatar.jpg" alt=""><div><h3 id="lTitle">Log in to save your design</h3><p class="note" style="margin:2px 0 0">Our design executive will call you on this number.</p></div></div>
+  <div id="lStep1">
+    <label>Your name<input id="lName" autocomplete="name"></label>
+    <label>Mobile number<input id="lPhone" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></label>
+    <label>Email <span class="optl">(optional)</span><input id="lEmail" type="email" autocomplete="email" placeholder="We email you a login code"></label>
+  </div>
+  <div id="lStep2" hidden>
+    <p style="margin:0 0 10px">We sent a 6-digit code to <b id="lTo"></b>. It works for 10 minutes.</p>
+    <label>Code<input id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>
+    <button type="button" class="linkb" id="lBack">Change my details</button>
+  </div>
+  <p class="lerr" id="lErr" role="alert"></p>
+  <div class="bar"><button type="submit" id="lGo">Continue</button><button type="button" class="ghost" id="lCancel">Cancel</button></div>
+</form></dialog>
 
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 
@@ -448,11 +480,14 @@ const FEAT_N=Object.fromEntries(FEATS);
 const FEAT_ADD={plain:0,limewash:45,panels:140,stripes:22,wallpaper:90,mural:0};
 const MURALS=[['jungle','Jungle'],['space','Space and planets'],['ocean','Under the sea'],['clouds','Clouds and stars'],['rainbow','Rainbow arch'],['mandala','Mandala'],['botanical','Botanical'],['skyline','City and town scenes'],['abstract','Bold abstract'],['custom','My own design']];
 const MUR_N=Object.fromEntries(MURALS);
-const BUDGETS=['Under ₹50,000','₹50,000 – 1.5 lakh','₹1.5 – 3 lakh','₹3 – 6 lakh','Above ₹6 lakh','Not sure yet'];
 
 const S0=()=>({mode:null,visit:[],cur:null,photoDone:false,services:[],svcDone:false,home:null,house:[],houseDone:false,rooms:[],roomsDone:false,focus:null,story:'',storyState:'',contact:{},booked:null,notes:[]});
-let S=Object.assign(S0(),ls.get('hp_studio')||{});
-const saveS=()=>ls.set('hp_studio',{...S,storyState:S.storyState==='loading'?'':S.storyState});
+let S=S0();
+try{const h=sessionStorage.getItem('hp_handoff');if(h){sessionStorage.removeItem('hp_handoff');Object.assign(S,JSON.parse(h))}}catch{}
+try{localStorage.removeItem('hp_studio')}catch{}
+let saveT=null;
+const saveS=()=>{if(!IS_STUDIO){try{sessionStorage.setItem('hp_handoff',JSON.stringify(S))}catch{}return}
+  if(!custIn()||!onLive())return;clearTimeout(saveT);saveT=setTimeout(()=>{api('me/chat',{method:'PUT',body:JSON.stringify({...S,storyState:''})}).catch(()=>{})},900)};
 
 function suggest(type,name){
   const h=S.house, office=S.home==='Office';
@@ -642,7 +677,7 @@ function renderChat(){
   // 3 household
   if(S.home!=='Office'){
     L.push(bot(`<p style="margin:0">Who lives here? Rooms should fit the people in them, so pick everyone.</p>`));
-    if(!S.houseDone||editing==='house'){L.push(bot(`<div class="chips">${HOUSE.map(([k,n])=>chip(k,n,S.house.includes(k),'data-house')).join('')}</div><div class="chips"><button class="small" data-next="house" ${S.house.length?'':'disabled'}>Continue</button></div>`));return paint(L)}
+    if(!S.houseDone||editing==='house'){L.push(bot(`<div class="chips">${HOUSE.map(([k,n])=>chip(k,n,S.house.includes(k),'data-house')).join('')}</div><div class="chips"><button class="small" data-next="house">${S.house.length?'Continue':'Skip'}</button></div>`));return paint(L)}
     L.push(me_(S.house.length?S.house.map(k=>HOUSE.find(h=>h[0]===k)[1]).join(', '):'Skipped for now','house'));
   }
   // 4 rooms
@@ -668,13 +703,14 @@ function renderChat(){
     }
     L.push(me_(VIB(r.vibe).n,'room:'+r.id));
     L.push(bot(`<p style="margin:0">Painted. Now the feature wall behind the ${r.t==='living'||r.t==='reception'?'sofa':r.t==='kitchen'?'counter':'bed'}: how should it be finished?</p>`));
+    if(!r.feat&&!S.services.some(k=>k==='mural'||k==='texture'||k==='full')){r.feat='plain'}
     if(!r.feat){
       const order=S.services.includes('mural')||['kids','teen'].includes(r.t)?FEATS.slice().sort((a,b)=>(b[0]==='mural')-(a[0]==='mural')):FEATS;
       const left=S.rooms.filter(x=>!x.vibe).length;
       L.push(bot(`<div class="chips">${order.map(([k,n])=>chip(r.id+'|'+k,n,false,'data-feat')).join('')}</div>${left?`<div class="chips"><button class="small ghost" data-same="${esc(r.id)}">Same vibe for the other ${left} room${left>1?'s':''}</button></div>`:''}`));
       return paint(L,r.id);
     }
-    L.push(me_(FEAT_N[r.feat],'feat:'+r.id));
+    if(r.feat!=='plain'||S.services.some(k=>k==='mural'||k==='texture'||k==='full'))L.push(me_(FEAT_N[r.feat],'feat:'+r.id));
     if(r.feat==='mural'){
       L.push(bot(`<p style="margin:0">Every mural tells a story. Which one?</p>`));
       if(!r.mural){L.push(bot(`<div class="chips">${MURALS.map(([k,n])=>chip(r.id+'|'+k,n,false,'data-mural')).join('')}</div>`));return paint(L,r.id)}
@@ -682,37 +718,28 @@ function renderChat(){
       if(r.mural==='custom'&&!r.img){L.push(bot(`<p style="margin:0">Upload your design or a photo you love and we'll place it on the wall.</p><label style="margin:10px 0 0">Image<input type="file" accept="image/*" data-upl="${esc(r.id)}"></label><div class="chips"><button class="small ghost" data-skipimg="${esc(r.id)}">I'll share it later</button></div>`));return paint(L,r.id)}
     }
   }
-  // 6 story
-  const vibes=[...new Set(S.rooms.map(r=>VIB(r.vibe).n))];
-  L.push(bot(`<p style="margin:0">Your ${esc(homeTxt)} is painted. Tap any room in the preview to look again, or change an answer above.</p>`));
-  L.push(bot(`<p style="margin:0 0 6px"><b>The story of your ${esc(homeTxt)}</b></p><div class="story" id="storyBox">${S.story?esc(S.story):S.storyState==='loading'?'<span class="typing"><i></i><i></i><i></i></span>':''}</div>${S.story||S.storyState==='loading'?'':'<div class="chips"><button class="small" data-story>Write my home story</button></div>'}`));
-  // 7 booking
+  // 4 free call back
   if(S.booked){
-    L.push(bot(`<p style="margin:0">Booked. A Harry Painter professional will call you to fix the site visit, then photograph every wall and bring these ideas onto your real walls.</p><div class="chips"><a class="btn small" href="#account">Open my account</a><button class="small ghost" data-restart>Design another space</button></div>`));
+    L.push(bot(`<p style="margin:0"><b>Done!</b> Our design executive will call you on <b>${esc(me?.phone||S.contact.phone||'')}</b> to plan your free site visit. Your design is saved${custIn()?' in your account':''}.</p><div class="chips">${custIn()?'<a class="btn small" href="./#account">See my request</a>':''}<button class="small ghost" data-restart>Design another space</button></div>`));
     return paint(L,S.focus);
   }
   const ct=S.contact;
-  L.push(bot(`<p style="margin:0">Want us to make it real? Tell us where to visit and we'll bring shade cards, textures and mural sketches.</p>
+  L.push(bot(`<p style="margin:0">Your ${esc(homeTxt)} is painted. Want us to make it real? Ask for a free call back and our design executive will plan a free site visit with you.</p>
   <form class="bookf" id="sBook" novalidate>
-    <label>Name<input data-ct="name" value="${esc(ct.name||'')}" autocomplete="name"></label>
-    <label>Phone<input data-ct="phone" value="${esc(ct.phone||'')}" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></label>
+    ${custIn()?`<p class="full note" style="margin:0 0 6px">We'll call <b>${esc(me.name)}</b> on <b>${esc(me.phone)}</b>.</p>`:`
+    <label>Your name<input data-ct="name" value="${esc(ct.name||'')}" autocomplete="name"></label>
+    <label>Mobile number<input data-ct="phone" value="${esc(ct.phone||'')}" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></label>
+    <label class="full">Email <span class="optl">(optional)</span><input data-ct="email" type="email" value="${esc(ct.email||'')}" autocomplete="email"></label>`}
     <label>City<select data-ct="city">${CITIES.map(c=>`<option ${ct.city===c?'selected':''}>${c}</option>`).join('')}</select></label>
-    <label>Visit date<input type="date" data-ct="date" min="${today()}" value="${esc(ct.date||'')}"></label>
-    <label class="full">Budget<select data-ct="budget">${BUDGETS.map(b=>`<option ${ct.budget===b?'selected':''}>${b}</option>`).join('')}</select></label>
-    <label class="full">Anything else?<textarea data-ct="notes" rows="2" placeholder="Timelines, colours you love, things to avoid">${esc(ct.notes||'')}</textarea></label>
-    <div class="full"><button type="submit">Book my site visit</button></div>
+    <label>Best day for a visit <span class="optl">(optional)</span><input type="date" data-ct="date" min="${today()}" value="${esc(ct.date||'')}"></label>
+    <div class="full"><button type="submit">Get my free call back</button></div>
   </form>`));
   paint(L,S.focus);
 }
+function stepNo(){if(!S.svcDone)return 1;if(!S.home||(S.home!=='Office'&&!S.houseDone))return 2;if(!S.mode||S.rooms.some(r=>!r.vibe||!r.feat)||(S.mode==='photo'&&!S.photoDone))return 3;return 4}
 function planChips(){
-  const c=[];const hn=HOUSE.reduce((o,[k,n])=>(o[k]=n,o),{});
-  if(S.svcDone&&S.services.length)c.push(['svc',S.services.map(k=>SVC_N[k]).join(', ')]);
-  if(S.home)c.push(['home',S.home]);
-  if(S.houseDone&&S.house.length)c.push(['house',S.house.map(k=>hn[k]).join(', ')]);
-  if(S.roomsDone)c.push(['rooms',S.rooms.length+' room'+(S.rooms.length>1?'s':'')]);
-  if(S.mode)c.push(['mode',S.mode==='photo'?'Your photos':'Sample rooms']);
-  const done=S.rooms.filter(r=>r.vibe).length;if(done)c.push(['', done+' painted']);
-  return c.length?`<span class="t">Your plan</span>`+c.map(([k,t])=>k?`<button data-edit="${k}" title="Change">${esc(t)}</button>`:`<span class="note">${esc(t)}</span>`).join(''):'';
+  const n=stepNo(),names=['What you need','Your space','Colours','Free call back'];
+  return `<ol class="steps4" aria-label="Step ${n} of 4">${names.map((t,i)=>`<li class="${i+1<n?'done':i+1===n?'now':''}"${i+1<n?` data-edit="${['svc','home','mode'][i]}"`:''}><span>${i+1}</span>${t}</li>`).join('')}</ol>`;
 }
 function paint(L,focus){
   const log=Q('#clog');const keep=8;const extra=L.length-keep;
@@ -752,16 +779,8 @@ function drawCanvas(force){
   const v=r.vibe?VIB(r.vibe):null;
   Q('#vphoto').innerHTML=v?`<img src="img/${v.img}.jpg" alt="${esc(v.alt)}"><figcaption>A real room in the ${esc(v.n)} vibe</figcaption>`:`<img src="img/${RT[r.t]?.ph||'living'}.jpg" alt=""><figcaption>Pick a vibe and this room gets painted</figcaption>`;
   Q('#cpanel').innerHTML=v?`<b>${esc(v.n)}</b><p class="note" style="margin:2px 0 6px">${esc(v.d)}</p><p class="note" style="margin:0">Tap a colour for the feature wall</p><div class="pal">${v.c.map(([h,n],i)=>`<button data-fi="${i}" style="background:${h}" title="${esc(n)}" aria-label="${esc(n)}" aria-pressed="${(r.fi||0)===i}"></button>`).join('')}</div><p class="note" style="margin:0">Feature wall: <b>${esc(v.c[r.fi||0][1])}</b></p>`:(S.rooms.length?`<p class="muted" style="margin:0">Pick a vibe for the ${esc(r.n.toLowerCase())} in the chat and it gets painted here.</p>`:`<p class="muted" style="margin:0">Your rooms appear here as soon as you tell us about your space.</p>`);
-  const e=estimateRange();
-  Q('#est').innerHTML=e?`<span class="note">Indicative estimate for ${S.rooms.filter(x=>x.vibe).length} room${S.rooms.filter(x=>x.vibe).length>1?'s':''}<br>Confirmed after the free site visit</span><b>${inr(e[0])} – ${inr(e[1])}</b>`:`<span class="note">Your estimate builds up as rooms get painted.</span>`;
+  const es=Q('#est');if(es)es.innerHTML=`<span class="note">Like it? Ask for a free call back. Our executive plans everything with you.</span>`;
 }
-function estimateRange(){
-  const done=S.rooms.filter(r=>r.vibe);if(!done.length)return null;
-  let t=0;const design=S.services.includes('design')||S.services.includes('full');
-  for(const r of done){const sq=RT[r.t]?.sq||400;t+=sq*24;const fw=sq*.3;t+=fw*(FEAT_ADD[r.feat]||0);if(r.feat==='mural')t+=['kids','teen'].includes(r.t)?18000:26000;if(design&&['living','master','bed','kids','teen','dining','reception','meeting'].includes(r.t))t+=35000}
-  return [Math.round(t*.85/500)*500,Math.round(t*1.2/500)*500];
-}
-
 /* ---------- story ---------- */
 function planText(){return S.rooms.map(r=>`${r.n}: ${VIB(r.vibe).n} vibe, feature wall in ${VIB(r.vibe).c[r.fi||0][1]}, ${r.feat==='mural'?MUR_N[r.mural]+' mural':FEAT_N[r.feat]}`).join('\n')}
 function fallbackStory(){
@@ -803,9 +822,9 @@ function localParse(t){
 async function handleSay(text){
   const short=text.trim().split(/\s+/).length<=4;
   let done=short?command(text):null;
-  if(!done&&onLive()){const r=await askAI(text);if(r){renderChat();Q('#clog').insertAdjacentHTML('beforeend',me_(text)+bot(`<p style="margin:0">${esc(r)}</p>`));Q('#clog').scrollTop=1e9;speakTxt(r);return}}
+  if(!done&&onLive()){const r=await askAI(text);if(r){renderChat();Q('#clog').insertAdjacentHTML('beforeend',me_(text)+bot(`<p style="margin:0">${esc(r)}</p>`));Q('#clog').scrollTop=1e9;speakTxt(r);return r}}
   if(!done&&!short)done=command(text);
-  if(done){renderChat();Q('#clog').insertAdjacentHTML('beforeend',me_(text)+bot(`<p style="margin:0">${esc(done)}</p>`));Q('#clog').scrollTop=1e9;speakTxt(done);return}
+  if(done){renderChat();Q('#clog').insertAdjacentHTML('beforeend',me_(text)+bot(`<p style="margin:0">${esc(done)}</p>`));Q('#clog').scrollTop=1e9;speakTxt(done);return done}
   S.notes.push(text);
   let p=localParse(text),reply='';
   let sample=null;try{sample=await self.claude?.use?.('sample')}catch{}
@@ -822,6 +841,7 @@ Return JSON with keys: services (array from ["paint","design","mural","texture",
   if(!reply)reply='Thanks! Pick from the options below and I will take it from there.';
   renderChat();
   if(reply)Q('#clog').insertAdjacentHTML('beforeend',bot(`<p style="margin:0">${esc(reply)}</p>`));
+  return reply;
 }
 function applyParse(p){
   const okS=SERVICES.map(x=>x[0]);
@@ -878,28 +898,37 @@ Q('#clog').addEventListener('change',async e=>{
 Q('#clog').addEventListener('input',e=>{const k=e.target.dataset.ct;if(k){S.contact[k]=e.target.value;saveS()}});
 Q('#clog').addEventListener('submit',async e=>{
   if(e.target.id!=='sBook')return;e.preventDefault();
-  const ct=S.contact,phone=digits(ct.phone);
-  if(!(ct.name||'').trim()||phone.length<10){toast('Please add your name and a 10-digit phone number');return}
-  const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Booking…';
-  const main=S.rooms.find(r=>r.t==='living')||S.rooms[0];
-  let ph={out:{},inspo:[]};if(S.mode==='photo'){try{ph=await planPhotos()}catch{toast('Some photos could not be uploaded')}}
-  const plan={mode:S.mode||'sample',home:S.home,services:S.services,house:S.house,budget:ct.budget||'',estimate:estimateRange(),story:S.story||'',rooms:S.rooms.map(r=>({id:r.id,t:r.t,n:r.n,vibe:r.vibe,feat:r.feat,mural:r.mural,fi:r.fi||0,hex:r.hex||null,photos:ph.out[r.id]||[],img:r.img&&(r.img.id||r.img.url)?(r.img.id?{id:r.img.id}:{url:r.img.url}):null}))};
-  const l={id:uid(),created:Date.now(),name:ct.name.trim(),phone,city:ct.city||CITIES[0],ptype:S.home==='Office'?'Office / commercial':S.home,svc:S.services.map(k=>SVC_N[k]).join(', '),vibe:main.vibe,rooms:S.rooms.map(r=>r.n).join(', '),date:ct.date||'',notes:[ct.notes,...S.notes].filter(Boolean).join(' | '),status:'new',pro:null,walls:[],tour:null,inspo:[...(S.uploads||[]),...ph.inspo],log:[],plan};
-  logIt(l,'Designed '+S.rooms.length+' rooms in the studio and booked a site visit');
-  await saveLead(l);
-  setMe({role:'cust',n:l.name,phone});
-  S.booked=l.id;renderChat();harryCheer('Booked! See you at the site visit.',S.rooms.map(r=>r.hex).filter(Boolean));
+  const ct=S.contact;const btn=e.target.querySelector('button[type=submit]');
+  if(!custIn()){
+    if(!(ct.name||'').trim()){toast('Please add your name');return}
+    if(digits(ct.phone).length<10){toast('Please add your 10-digit mobile number');return}
+  }
+  btn.disabled=true;btn.textContent='Sending…';
+  try{
+    if(!custIn()&&onLive()){const r=await custLogin({name:ct.name.trim(),phone:ct.phone,email:(ct.email||'').trim(),city:ct.city||'',source:'studio'});if(!r||!r.token){btn.disabled=false;btn.textContent='Get my free call back';return}}
+    let ph={out:{}};if(S.mode==='photo'&&onLive()){try{ph=await planPhotos()}catch{toast('Some photos could not be uploaded')}}
+    const plan={mode:S.mode||'sample',home:S.home,services:S.services.map(k=>SVC_N[k]),house:S.house.map(k=>(HOUSE.find(h=>h[0]===k)||[,k])[1]),notes:S.notes.slice(-10),
+      rooms:S.rooms.map(r=>({n:r.n,vibe:r.vibe,vibeName:VIB(r.vibe).n,feat:r.feat,mural:r.mural?MUR_N[r.mural]:null,hex:r.hex||null,colour:r.custom?'Own colour':VIB(r.vibe).c[r.fi||0][1],photos:ph.out[r.id]||[],img:r.img&&r.img.url?{url:r.img.url}:null}))};
+    if(onLive())await api('me/lead',{method:'PUT',body:JSON.stringify({plan,city:ct.city||'',date:ct.date||'',note:S.notes.join(' | ').slice(0,1400),source:'studio'})}).then(j=>{AUTH.lead=j.lead});
+    S.booked=Date.now();saveS();renderChat();harryCheer('See you soon!',S.rooms.map(r=>r.hex).filter(Boolean));
+  }catch(x){toast(x.message||'Could not send. Please try again.');btn.disabled=false;btn.textContent='Get my free call back'}
 });
 Q('#rtabs').addEventListener('click',e=>{const b=e.target.closest('[data-focus]');if(!b)return;S.focus=b.dataset.focus;drawCanvas();saveS()});
 Q('#cpanel').addEventListener('click',e=>{const b=e.target.closest('[data-fi]');if(!b)return;const r=roomBy(S.focus);if(!r)return;r.fi=+b.dataset.fi;drawCanvas();saveS()});
 Q('#composer').addEventListener('submit',e=>{e.preventDefault();const t=Q('#say').value.trim();if(!t)return;Q('#say').value='';studioActive=true;handleSay(t)});
 Q('#clog').addEventListener('pointerdown',()=>studioActive=true);
+/* logged-in customers get their saved design back; guests always start fresh */
+const loadChat=c=>{if(!c||typeof c!=='object')return false;camStop&&camStop();S=Object.assign(S0(),c);editing=null;lastSig='';return true};
+document.addEventListener('hp:ready',e=>{const r=e.detail;if(r&&r.chat&&!S.svcDone&&loadChat(r.chat))renderChat();else renderChat()});
+document.addEventListener('hp:login',e=>{const r=e.detail;if(r.chat&&!S.svcDone)loadChat(r.chat);saveS();renderChat()});
+document.addEventListener('hp:logout',()=>{camStop&&camStop();S=S0();editing=null;lastSig='';IDB.clear&&IDB.clear();renderChat()});
 
 }
 function startStudio(svc){
   if(svc&&!S.services.includes(svc))S.services.push(svc);
   editing=null;
   if(!IS_STUDIO){saveS();location.href='studio.html';return}
+
   studioActive=true;renderChat();
 }
 
@@ -913,9 +942,7 @@ function initSite(){
   document.addEventListener('click',e=>{if(!e.target.closest('#mainNav,#menuBtn'))closeNav()})}
   // a fresh visit to the studio from the 'Talk to Harry' buttons keeps any design in progress
   document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(a&&!IS_STUDIO){saveS()}});
-  loadMascot();harryHero();harryGuide();paintRun();heroVideo();askHarry();estimator();cityList();visitForm();studioQuery();
-  Q('#lpEmp').innerHTML=EMP.map(e=>`<option value="${e.id}">${e.n} · ${e.id}</option>`).join('');
-  if(!onLive())Q('#lpPassL').hidden=true;
+  loadMascot();harryHero();harryGuide();paintRun();heroVideo();askHarry();cityList();visitForm();studioQuery();
   Q('#hLogo').innerHTML='<img src="img/logo-paint-sm.webp" alt="The Harry Painter">';Q('#fLogo').innerHTML='<img src="img/logo-paint-sm.webp" alt="The Harry Painter">';
   const big=Q('#bigLogo');if(big){const rp=()=>replay(big,'b'+Date.now());big.onclick=rp;big.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rp()}}}
   const seed=(what,home,who)=>{S=S0();S.services=[what];S.svcDone=true;S.home=home;if(home==='Office'){S.houseDone=true}else if(who){S.house=[who];S.houseDone=true}if(S.houseDone)buildRooms();lastSig='';startStudio()};
@@ -943,7 +970,7 @@ function initSite(){
     startStudio('mural')};
   Q('#vGal').innerHTML=VIBES.map(v=>`<article><img src="img/${v.img}.jpg" alt="${esc(v.alt)}" loading="lazy"><div class="t"><h3>${esc(v.n)}</h3><p class="note" style="margin:0">${esc(v.age)}</p><div class="sw">${v.c.map(x=>`<i style="background:${x[0]}" title="${esc(x[1])}"></i>`).join('')}</div><button class="small ghost" data-vg="${v.k}">Design with this vibe</button></div></article>`).join('');
   Q('#vGal').onclick=e=>{const b=e.target.closest('[data-vg]');if(!b)return;S.prefVibe=b.dataset.vg;const r=S.rooms.find(x=>!x.vibe);startStudio()};
-  Q('#steps').innerHTML=[['mascot-poster','Tell Harry','Chat or talk with Harry about your space, your family and the feel you want.'],['explorer','See it painted','Photograph your rooms and watch each wall get painted as you pick colours.'],['painter','Book a visit','A professional visits, photographs every wall and records a home tour.'],['master','Approve on your walls','Options come back on photos of your real walls. Pick one per wall.'],['roller','We paint and decorate','Prep, paint, murals and decor on schedule, with cleanup.'],['living','Handover','A final walk-through so every room matches what you approved.']].map(([img,h,p],i)=>`<div><img src="img/${img}.jpg" alt="" loading="lazy"><b>${i+1}</b><strong>${h}</strong><p>${p}</p></div>`).join('');
+  Q('#steps').innerHTML=[['mascot-poster','Tell Harry','Chat or talk with Harry about your home, your family and the feel you want.'],['explorer','See it painted','Photograph your rooms and watch your walls change colour as you pick.'],['painter','Free call back','Our design executive calls you and plans a free site visit.'],['roller','We paint','One team for prep, paint, murals and decor, with cleanup at the end.']].map(([img,h,p],i)=>`<div><img src="img/${img}.jpg" alt="" loading="lazy"><b>${i+1}</b><strong>${h}</strong><p>${p}</p></div>`).join('');
   if(IS_STUDIO)renderChat();
 }
 
@@ -964,13 +991,6 @@ function liveWall(){
   if(img.complete&&img.naturalWidth)paintIt();else img.addEventListener('load',paintIt,{once:true});
 }
 
-/* ---------- plan view for the portal and account ---------- */
-function planHtml(l){
-  const p=l.plan;if(!p||!Array.isArray(p.rooms)||!p.rooms.length)return '';
-  return `<div class="card" style="margin:0 0 20px"><h3>Design plan from the studio</h3><p class="note" style="margin:0 0 12px">${esc(p.home||'')}${p.budget?' · Budget '+esc(p.budget):''}${p.estimate?` · Indicative ${inr(p.estimate[0])} – ${inr(p.estimate[1])}`:''}</p>
-  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">${p.rooms.map(r=>{const v=VIB(r.vibe);return `<div style="border:1px solid var(--line);border-radius:12px;overflow:hidden">${(r.photos||[]).length?'':`<img src="img/${phOf(r)}.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;display:block">`}${(r.photos||[]).length?`<div class="planph">${r.photos.map(p=>`<a href="${esc(src(p.preview)||src(p.photo))}" target="_blank" rel="noopener"><img src="${esc(src(p.preview)||src(p.photo))}" alt="${esc(r.n+', '+(p.wall||''))}" loading="lazy"></a>`).join('')}</div>`:''}<div style="padding:8px 10px;font-size:13px"><b>${esc(r.n)}</b><br>${esc(v.n)} · ${esc(v.c[Math.min(4,Math.max(0,r.fi|0))][1])}<br>${esc(r.feat==='mural'?(MUR_N[r.mural]||'')+' mural':FEAT_N[r.feat]||'')}</div></div>`}).join('')}</div>
-  ${p.story?`<details style="margin-top:12px"><summary><b>Home story</b></summary><p style="white-space:pre-wrap">${esc(p.story)}</p></details>`:''}</div>`;
-}
 
 /* ---------- assistant: camera, voice, photo painting and the 3D walkthrough, all inside the chat ---------- */
 const WALLS=['The wall you face','Right wall','Wall behind you','Left wall'];
@@ -985,7 +1005,9 @@ const IDB={p:null,
   db(){if(!this.p)this.p=new Promise(res=>{try{const r=indexedDB.open('hp_photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch{res(null)}});return this.p},
   async put(k,v){const d=await this.db();if(!d)return;try{d.transaction('p','readwrite').objectStore('p').put(v,k)}catch{}},
   async get(k){const d=await this.db();if(!d)return null;return new Promise(res=>{try{const q=d.transaction('p').objectStore('p').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch{res(null)}})},
-  async del(k){const d=await this.db();if(!d)return;try{d.transaction('p','readwrite').objectStore('p').delete(k)}catch{}}};
+  async del(k){const d=await this.db();if(!d)return;try{d.transaction('p','readwrite').objectStore('p').delete(k)}catch{}},
+  async clear(){const d=await this.db();if(!d)return;try{d.transaction('p','readwrite').objectStore('p').clear()}catch{}}};
+if(!ls.get('hp_auth'))IDB.clear(); // guests start with no old photos
 const imgOf=blob=>new Promise((res,rej)=>{const u=URL.createObjectURL(blob);const i=new Image();i.onload=()=>res({img:i,url:u});i.onerror=rej;i.src=u});
 async function photo(id){
   if(PH.has(id))return PH.get(id);
@@ -1160,22 +1182,86 @@ async function openTour(){
   T.open(rooms,{title:`Your ${home}`,guide:'img/mascot-avatar.jpg',lines:done.map((r,i)=>i===0?`Welcome in! This is your ${r.n.toLowerCase()} in ${r.custom?'your colour':VIB(r.vibe).c[r.fi||0][1]}.`:`Here's the ${r.n.toLowerCase()}${r.feat==='mural'&&r.mural?', with your '+MUR_N[r.mural].toLowerCase()+' mural to come':''}.`),onRoom:t=>speakTxt(t),onClose:()=>{const b=Q('[data-tour]');b&&b.focus()}});
 }
 
-/* voice */
+/* voice: a hands-free conversation. Tap the mic once and Harry listens, answers out loud and listens again. */
 const SRec=self.SpeechRecognition||self.webkitSpeechRecognition;
-const VO={rec:null,on:false,speak:!!ls.get('hp_speak'),last:''};
-function voiceUI(){const m=Q('#micBtn'),s=Q('#spkBtn');if(m){m.classList.toggle('on',VO.on);m.setAttribute('aria-pressed',VO.on);m.setAttribute('aria-label',VO.on?'Stop listening':'Speak to Harry')}if(s){s.setAttribute('aria-pressed',VO.speak);s.title=VO.speak?'Harry reads questions aloud':'Harry is quiet'}}
-function micToggle(){
-  if(!SRec){toast('Voice works in Chrome, Edge and Safari. You can type here instead.');return}
-  if(VO.on&&VO.rec){VO.rec.stop();return}
-  try{speechSynthesis&&speechSynthesis.cancel()}catch{}
-  const rec=new SRec();VO.rec=rec;rec.lang='en-IN';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;let fin='';
-  rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=t}Q('#say').value=t};
-  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Allow the microphone to talk to Harry');else if(e.error==='no-speech')toast("I didn't hear anything. Tap the mic and try again.")};
-  rec.onend=()=>{VO.on=false;voiceUI();harryState('');const t=(fin||Q('#say').value).trim();if(t){Q('#say').value='';studioActive=true;handleSay(t)}};
-  try{rec.start();VO.on=true;voiceUI();harryState('listening')}catch{toast('The microphone is busy. Try again.')}
+const canRec=()=>!!(self.MediaRecorder&&navigator.mediaDevices?.getUserMedia);
+const VO={on:false,speak:ls.get('hp_speak')!==false,last:'',state:'',misses:0,stream:null,ac:null,mr:null,rec:null,node:null};
+const VLBL={listening:'Listening… just speak',hearing:'Got it…',thinking:'Harry is thinking…',speaking:'Harry is talking'};
+function voiceUI(){const m=Q('#micBtn'),s=Q('#spkBtn');if(m){m.classList.toggle('on',VO.on);m.setAttribute('aria-pressed',VO.on);m.setAttribute('aria-label',VO.on?'Stop talking with Harry':'Talk with Harry')}if(s){s.setAttribute('aria-pressed',VO.speak);s.title=VO.speak?'Harry speaks his answers':'Harry is quiet'}
+  const v=Q('#vbar');if(v){v.hidden=!VO.on;v.dataset.st=VO.state||'';const t=v.querySelector('b');if(t)t.textContent=VLBL[VO.state]||'Tap the mic to talk'}}
+function vState(st){VO.state=st;harryState(st==='listening'||st==='hearing'?'listening':st==='speaking'?'talking':'');voiceUI()}
+function audioCtx(){if(!VO.ac){const C=self.AudioContext||self.webkitAudioContext;if(C)VO.ac=new C()}if(VO.ac&&VO.ac.state==='suspended')VO.ac.resume().catch(()=>{});return VO.ac}
+async function micToggle(){
+  if(VO.on){stopVoice();return}
+  if(!canRec()&&!SRec){toast('Voice needs Chrome, Edge or Safari. You can type here instead.');return}
+  audioCtx();try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{} // unlock sound inside the tap
+  VO.on=true;VO.speak=true;ls.set('hp_speak',true);VO.misses=0;studioActive=true;
+  if(!VO.greeted){VO.greeted=true;await speak(lastBotText()||"Hi, I'm Harry. Tell me about your home.")}
+  listenLoop();
 }
-function speakTxt(t){if(!VO.speak||!('speechSynthesis' in self)||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-IN';const v=speechSynthesis.getVoices().find(x=>/en-IN/i.test(x.lang))||speechSynthesis.getVoices().find(x=>/^en/i.test(x.lang));if(v)u.voice=v;u.rate=1.02;u.onstart=()=>harryState('talking');u.onend=u.onerror=()=>harryState('');speechSynthesis.speak(u)}catch{}}
-function speakLast(){const ps=[...Q('#clog').querySelectorAll('.msg.bot p')];const p=ps[ps.length-1];if(!p)return;const t=p.textContent.trim();if(t===VO.last)return;VO.last=t;speakTxt(t)}
+function stopVoice(){VO.on=false;try{VO.rec&&VO.rec.abort()}catch{}try{VO.mr&&VO.mr.state!=='inactive'&&VO.mr.stop()}catch{}stopTalk();if(VO.stream){VO.stream.getTracks().forEach(t=>t.stop());VO.stream=null}vState('')}
+const lastBotText=()=>{const ps=[...Q('#clog').querySelectorAll('.msg.bot p')];const p=ps[ps.length-1];return p?p.textContent.replace(/\s+/g,' ').trim():''};
+async function listenLoop(){
+  while(VO.on){
+    vState('listening');let t='';
+    try{t=await hear()}catch(e){if(e==='denied'){toast('Please allow the microphone to talk with Harry');stopVoice();return}}
+    if(!VO.on)return;
+    t=(t||'').trim();if(/^(thank you|thanks for watching|you|bye)\.?!?$/i.test(t))t='';
+    if(!t){VO.misses++;if(VO.misses>=2){stopVoice();toast('Tap the mic whenever you want to talk again');return}continue}
+    VO.misses=0;vState('thinking');Q('#say').value='';
+    let said='';try{said=await handleSay(t)}catch{}
+    if(!VO.on)return;
+    await speak(said||lastBotText());
+  }
+}
+function hear(){return onLive()&&canRec()?hearCloud().catch(e=>{if(e==='denied')throw e;return SRec?hearBrowser():''}):SRec?hearBrowser():Promise.resolve('')}
+/* record until the person stops talking, then Whisper (Workers AI) writes it down: English, Hindi and Hinglish */
+async function hearCloud(){
+  let s;try{s=VO.stream&&VO.stream.active?VO.stream:await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch{throw 'denied'}
+  VO.stream=s;const ac=audioCtx();
+  return new Promise((res,rej)=>{
+    const node=ac.createMediaStreamSource(s),an=ac.createAnalyser();an.fftSize=1024;node.connect(an);const buf=new Float32Array(an.fftSize);
+    const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
+    const mr=new MediaRecorder(s,mime?{mimeType:mime}:undefined);VO.mr=mr;const chunks=[];mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    const t0=performance.now();let spoke=false,lastLoud=0,floor=0.008,iv;
+    const lvl=Q('#vbar i');
+    mr.onstop=async()=>{clearInterval(iv);try{node.disconnect()}catch{}if(lvl)lvl.style.transform='scaleX(0)';
+      if(!VO.on||!spoke)return res('');vState('hearing');
+      try{const blob=new Blob(chunks,{type:mr.mimeType||'audio/webm'});const r=await fetch('/api/stt',{method:'POST',headers:{'content-type':blob.type},body:blob});const j=await r.json();res(String(j.text||''))}catch{rej('net')}};
+    mr.start(200);
+    iv=setInterval(()=>{if(!VO.on){mr.state!=='inactive'&&mr.stop();return}
+      an.getFloatTimeDomainData(buf);let e=0;for(let i=0;i<buf.length;i++)e+=buf[i]*buf[i];const rms=Math.sqrt(e/buf.length),now=performance.now();
+      if(lvl)lvl.style.transform=`scaleX(${Math.min(1,rms*12)})`;
+      if(now-t0<350){floor=Math.min(0.04,Math.max(floor,rms));return}
+      const thr=Math.max(0.018,floor*2);
+      if(rms>thr){spoke=true;lastLoud=now}
+      if((!spoke&&now-t0>8000)||(spoke&&now-lastLoud>1300)||now-t0>25000)mr.state!=='inactive'&&mr.stop();
+    },70);
+  });
+}
+/* fallback: the browser's own speech recognition */
+function hearBrowser(){return new Promise(res=>{
+  const rec=new SRec();VO.rec=rec;rec.lang='en-IN';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;let fin='',cur='';
+  rec.onresult=e=>{cur='';for(let i=0;i<e.results.length;i++){cur+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=cur}Q('#say').value=cur};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('Please allow the microphone to talk with Harry');stopVoice()}};
+  rec.onend=()=>res((fin||cur).trim());
+  try{rec.start()}catch{res('')}
+})}
+/* Harry's voice: natural speech from Workers AI, with the browser's voice as a fallback (and for Hindi) */
+function stopTalk(){try{speechSynthesis.cancel()}catch{}try{VO.node&&VO.node.stop()}catch{}VO.node=null}
+async function speak(t){
+  t=String(t||'').replace(/\s+/g,' ').trim();if(!t||!VO.speak)return;stopTalk();VO.last=t;vState('speaking');
+  const hindi=/[\u0900-\u097F]/.test(t)||/\b(aap|hai|kya|nahi|kamra|rang|chahiye|mera|apka|aapka)\b/i.test(t);
+  let done=false;
+  if(onLive()&&!hindi){try{
+    const r=await fetch('/api/tts',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:t.slice(0,480)})});
+    if(r.ok&&/audio/.test(r.headers.get('content-type')||'')){const ac=audioCtx();const ab=await ac.decodeAudioData(await r.arrayBuffer());
+      await new Promise(res=>{const n=ac.createBufferSource();n.buffer=ab;n.connect(ac.destination);VO.node=n;n.onended=res;n.start()});done=true}}catch{}}
+  if(!done&&'speechSynthesis' in self)await new Promise(res=>{try{const u=new SpeechSynthesisUtterance(t);u.lang=hindi?'hi-IN':'en-IN';const vs=speechSynthesis.getVoices();const v=vs.find(x=>(hindi?/hi[-_]IN/i:/en[-_]IN/i).test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(v)u.voice=v;u.rate=1.02;u.onend=u.onerror=res;speechSynthesis.speak(u);setTimeout(res,Math.min(40000,t.length*95+2500))}catch{res()}});
+  VO.node=null;if(VO.state==='speaking')vState(VO.on?'listening':'');
+}
+function speakTxt(t){if(VO.on||!VO.speak||!t)return;speak(t)} // in a conversation the loop does the talking
+function speakLast(){if(VO.on)return;const t=lastBotText();if(!t||t===VO.last)return;speak(t)}
 
 /* understanding what was said, depending on where the chat is */
 function stepOf(){
@@ -1294,8 +1380,9 @@ async function planPhotos(){
 }
 
 if(IS_STUDIO){Q('#micBtn').onclick=micToggle;
-Q('#spkBtn').onclick=()=>{VO.speak=!VO.speak;ls.set('hp_speak',VO.speak);voiceUI();if(VO.speak){VO.last='';speakLast()}else{try{speechSynthesis.cancel()}catch{}}};
-voiceUI();if(!SRec)Q('#micBtn').title='Voice input works in Chrome, Edge and Safari';
+Q('#spkBtn').onclick=()=>{VO.speak=!VO.speak;ls.set('hp_speak',VO.speak);voiceUI();if(VO.speak){VO.last='';audioCtx();speakLast()}else stopTalk()};
+Q('#vStop').onclick=stopVoice;
+voiceUI();
 }
 
 /* real AI: Harry understands free text through the site's own AI endpoint */
@@ -1461,318 +1548,127 @@ function askHarry(){
   f.onsubmit=e=>{e.preventDefault();go(Q('#askIn').value)};
   Q('#askTries').onclick=e=>{const b=e.target.closest('button');if(b)go(b.textContent)};
 }
-function estimator(){
-  const f=Q('#estForm');if(!f)return;
-  const RATE={fresh:22,premium:22,signature:22};
-  const calc=()=>{const home=Q('#eHome').value,pk=f.querySelector('input[name=pk]:checked').value,des=Q('#eDesign').checked;
-    const rooms=(HOMES[home]||[]);let t=0;
-    for(const [k] of rooms){const sq=RT[k]?.sq||300;t+=sq*RATE[pk];if(pk!=='fresh')t+=sq*.3*45;if(pk==='signature'&&['kids','teen','living','master','reception'].includes(k))t+=18000;if(des&&['living','master','bed','kids','teen','dining','reception','meeting'].includes(k))t+=35000}
-    const lo=Math.round(t*.85/500)*500,hi=Math.round(t*1.2/500)*500;
-    Q('#eFor').textContent=`Indicative range for ${home==='Office'?'an office':'a '+home}`;Q('#eOut').textContent=`${inr(lo)} – ${inr(hi)}`};
-  f.addEventListener('input',calc);f.addEventListener('change',calc);calc();
-}
 function cityList(){const c=Q('#cityList');if(c)c.innerHTML=CITIES.filter(x=>x!=='Other').map(x=>`<span>${esc(x)}</span>`).join('');
   const s=Q('#vCity');if(s)s.innerHTML=CITIES.map(x=>`<option>${esc(x)}</option>`).join('');const d=Q('#vDate');if(d)d.min=today()}
 function visitForm(){
   const f=Q('#visitForm');if(!f)return;
-  f.onsubmit=async e=>{e.preventDefault();const name=Q('#vName').value.trim(),phone=digits(Q('#vPhone').value),msg=Q('#vMsg');
-    if(!name||phone.length<10){msg.textContent='Please add your name and a 10-digit mobile number.';return}
-    const btn=Q('#vSend');btn.disabled=true;btn.textContent='Booking…';
-    const l={id:uid(),created:Date.now(),name,phone,city:Q('#vCity').value,ptype:'',svc:'Free site visit',vibe:null,rooms:'',date:Q('#vDate').value||'',notes:'Booked from the home page',status:'new',pro:null,walls:[],tour:null,inspo:[],log:[],plan:null};
-    logIt(l,'Booked a free site visit from the home page');await saveLead(l);setMe({role:'cust',n:name,phone});
-    btn.textContent='Booked';msg.innerHTML=`Thanks ${esc(name)}! We'll call you to fix a time. <a href="#account">Open my account</a>`;harryCheer&&harryCheer('See you soon!')};
+  if(me){Q('#vName').value=me.name;Q('#vPhone').value=me.phone;Q('#vEmail').value=me.email||''}
+  document.addEventListener('hp:ready',()=>{if(me){Q('#vName').value=me.name;Q('#vPhone').value=me.phone;Q('#vEmail').value=me.email||''}});
+  f.onsubmit=async e=>{e.preventDefault();const name=Q('#vName').value.trim(),phone=Q('#vPhone').value,email=Q('#vEmail').value.trim(),msg=Q('#vMsg');
+    if(!name||digits(phone).length<10){msg.textContent='Please add your name and your 10-digit mobile number.';return}
+    const btn=Q('#vSend');btn.disabled=true;btn.textContent='Sending…';msg.textContent='';
+    try{
+      if(!custIn()&&onLive()){const r=await custLogin({name,phone,email,city:Q('#vCity').value,source:'visit'});if(!r||!r.token){btn.disabled=false;btn.textContent='Get my free call back';return}}
+      if(onLive()){const j=await api('me/lead',{method:'PUT',body:JSON.stringify({city:Q('#vCity').value,date:Q('#vDate').value||'',source:'visit'})});AUTH.lead=j.lead}
+      btn.textContent='Request sent';msg.innerHTML=`Thanks ${esc(name.split(' ')[0])}! Our design executive will call you on ${esc(digits(phone))} soon. <a href="#account">See my request</a>`;harryCheer&&harryCheer('See you soon!');
+    }catch(x){msg.textContent=x.message||'Could not send. Please try again.';btn.disabled=false;btn.textContent='Get my free call back'}};
 }
 function studioQuery(){
   if(!IS_STUDIO)return;const q=new URLSearchParams(location.search).get('q');if(!q)return;
   history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>{studioActive=true;handleSay(q.slice(0,300))},400);
 }
 
-/* ---------- data layer: claude.ai db, the live site's API, or this browser ---------- */
-let DB=null, AS=null, leads=new Map(), dbState='loading';
-const LOCAL_KEY='hp_leads_local';
+/* ---------- data layer: the live site's API ---------- */
 const onLive=()=>!self.claude?.use&&/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname)||/[?&]api=1/.test(location.search);
-const staffTok=()=>ls.get('hp_staff')||'';
-const custToks=()=>ls.get('hp_tokens')||[];
-function useLocal(){dbState='local';const a=ls.get(LOCAL_KEY)||[];leads=new Map(a.map(l=>[l.id,l]));route()}
+const AUTH={tok:ls.get('hp_auth')||'',me:null,lead:null,chat:null};
 async function api(path,opt={}){
-  const h={...(opt.headers||{})};if(staffTok())h['x-staff']=staffTok();if(custToks().length)h['x-tokens']=custToks().join(',');
+  const h={...(opt.headers||{})};if(AUTH.tok)h.authorization='Bearer '+AUTH.tok;
   if(opt.body&&!(opt.body instanceof Blob))h['content-type']='application/json';
   const r=await fetch('/api/'+path,{...opt,headers:h});
-  if(!r.ok){const t=await r.text().catch(()=>'');const e=new Error(t||('HTTP '+r.status));e.status=r.status;throw e}
-  return r.headers.get('content-type')?.includes('json')?r.json():r.text();
-}
-let pollT;
-async function loadApi(){
-  try{
-    const arr=me?.role==='pro'&&staffTok()?await api('leads'):custToks().length?await api('my'):[];
-    leads=new Map(arr.map(l=>[l.id,l]));dbState='api';route();
-  }catch(e){if(e.status===401&&me?.role==='pro'){ls.set('hp_staff','');toast('Please log in again')}dbState='api';route()}
-  clearTimeout(pollT);pollT=setTimeout(loadApi,20000);
-}
-async function initData(){
-  if(onLive()){dbState='api';return loadApi()}
-  const c=self.claude;
-  if(!c?.use){useLocal();return}
-  c.use('assets').then(a=>{AS=a}).catch(()=>{});
-  let timer=setTimeout(()=>{if(dbState==='loading')useLocal()},10000);
-  try{DB=await c.use('db')}catch{DB=null}
-  if(!DB){clearTimeout(timer);useLocal();return}
-  DB.collection('leads').onSnapshot(snap=>{
-    clearTimeout(timer);dbState='shared';
-    leads=new Map(snap.docs.map(d=>[d.id,d.data()]));route();
-  },err=>{clearTimeout(timer);console.warn(err);useLocal()});
-}
-async function saveLead(l){
-  const isNew=!leads.has(l.id);
-  l.updated=Date.now();leads.set(l.id,l);route();
-  if(dbState==='shared'){try{await DB.doc('leads/'+l.id).set(l)}catch(e){toast('Could not save. Check your connection and try again.')}}
-  else if(dbState==='api'){
-    try{
-      if(isNew){const r=await api('leads',{method:'POST',body:JSON.stringify(l)});if(r&&r.token)ls.set('hp_tokens',[...new Set([...custToks(),r.token])])}
-      else await api('leads/'+encodeURIComponent(l.id),{method:'PUT',body:JSON.stringify(l)});
-    }catch(e){toast('Could not save. Check your connection and try again.')}
-  }
-  else ls.set(LOCAL_KEY,[...leads.values()]);
+  const j=r.headers.get('content-type')?.includes('json')?await r.json().catch(()=>({})):await r.text();
+  if(!r.ok){const e=new Error(j?.error||('HTTP '+r.status));e.status=r.status;throw e}
+  return j;
 }
 async function upload(file){
-  if(dbState==='api'){try{const r=await api('upload?type='+encodeURIComponent(file.type),{method:'POST',body:file});return {url:'/api/file/'+r.key,type:file.type}}catch(e){toast('Upload failed. Try a smaller file.')}}
-  if(AS){try{const r=await AS.upload(file);return {id:r.id,type:file.type}}catch(e){toast(e?.message||'Upload failed')}}
-  return {url:URL.createObjectURL(file),type:file.type,local:true};
+  if(!onLive())return {url:URL.createObjectURL(file),type:file.type,local:true};
+  try{const r=await api('upload?type='+encodeURIComponent(file.type),{method:'POST',body:file});return {url:r.url,type:file.type}}
+  catch(e){toast('Upload failed. Try a smaller file.');return null}
 }
-const src=m=>{if(!m)return '';if(m.id)return '/_blob/'+encodeURIComponent(m.id);const u=String(m.url||'');return /^\/api\/file\/[A-Za-z0-9._-]+$/.test(u)||u.startsWith('blob:')?u:''};
-const clone=o=>JSON.parse(JSON.stringify(o));
-const logIt=(l,msg)=>{(l.log=l.log||[]).push({t:Date.now(),by:me?.n||'Customer',msg})};
+const src=m=>{if(!m)return '';const u=String(m.url||'');return /^\/api\/file\/[A-Za-z0-9._-]+$/.test(u)||u.startsWith('blob:')?u:''};
 
-/* ---------- session ---------- */
-let me=ls.get('hp_me');
-function setMe(m){me=m;ls.set('hp_me',m);drawWho()}
+/* ---------- customer session ---------- */
+let me=null;
+const custIn=()=>!!(AUTH.tok&&me&&me.role==='cust');
+function applyLogin(r){AUTH.tok=r.token;ls.set('hp_auth',r.token);me=r.me;AUTH.me=r.me;AUTH.lead=r.lead||null;drawWho();document.dispatchEvent(new CustomEvent('hp:login',{detail:r}))}
+async function initData(){
+  if(!AUTH.tok||!onLive()){me=null;drawWho();document.dispatchEvent(new CustomEvent('hp:ready',{detail:null}));route();return}
+  try{const r=await api('me');if(r.me.role!=='cust')throw 0;me=r.me;AUTH.me=r.me;AUTH.lead=r.lead;AUTH.chat=r.chat;drawWho();document.dispatchEvent(new CustomEvent('hp:ready',{detail:r}))}
+  catch(e){AUTH.tok='';ls.set('hp_auth','');me=null;drawWho();document.dispatchEvent(new CustomEvent('hp:ready',{detail:null}))}
+  route();
+}
+async function logout(){try{await api('logout',{method:'POST'})}catch{}AUTH.tok='';ls.set('hp_auth','');me=null;AUTH.lead=null;drawWho();document.dispatchEvent(new Event('hp:logout'));if(location.hash==='#account')location.hash='top';route()}
 function drawWho(){
-  const w=Q('#who');
+  const w=Q('#who');if(!w)return;
   if(!me){w.innerHTML='<button class="ghost small" id="loginBtn">Log in</button>';Q('#mainNav .mOut')?.remove();return}
-  w.innerHTML=`<a class="btn small" href="${me.role==='pro'?'#portal':'#account'}">${me.role==='pro'?'Portal':'My account'}</a><button class="ghost small" id="outBtn">Log out</button>`;
-  const nv=Q('#mainNav');if(nv&&!nv.querySelector('.mOut')){const x=document.createElement('button');x.className='mOut';x.textContent='Log out';x.onclick=()=>Q('#outBtn')?.click();nv.appendChild(x)}
+  w.innerHTML=`<a class="btn small ghost" href="${IS_STUDIO?'./':''}#account" title="My requests">Hi, ${esc(me.name.split(' ')[0])}</a><button class="ghost small" id="outBtn">Log out</button>`;
+  const nv=Q('#mainNav');if(nv&&!nv.querySelector('.mOut')){const x=document.createElement('button');x.className='mOut';x.textContent='Log out';x.onclick=logout;nv.appendChild(x)}
 }
-Q('#who').addEventListener('click',e=>{
-  if(e.target.id==='loginBtn')openLogin('cust');
-  if(e.target.id==='outBtn'){if(me?.role==='pro')ls.set('hp_staff','');setMe(null);location.hash='top';if(dbState==='api')loadApi();route()}
-});
-const dlg=Q('#dlg');
-function openLogin(tab){switchTab(tab);try{dlg.showModal()}catch{dlg.setAttribute('open','')}}
-function switchTab(tab){Q('#tCust').setAttribute('aria-selected',tab==='cust');Q('#tPro').setAttribute('aria-selected',tab==='pro');Q('#fCust').hidden=tab!=='cust';Q('#fPro').hidden=tab!=='pro'}
-Q('#tCust').onclick=()=>switchTab('cust');Q('#tPro').onclick=()=>switchTab('pro');
-QA('.cancel').forEach(b=>b.onclick=()=>dlg.close());
-Q('#custLoginLink').onclick=e=>{e.preventDefault();openLogin('cust')};
-Q('#proLoginLink').onclick=e=>{e.preventDefault();openLogin('pro')};
-Q('#fCust').onsubmit=e=>{e.preventDefault();const n=Q('#lcName').value.trim(),p=digits(Q('#lcPhone').value);
-  if(!n||p.length<10){toast('Enter your name and 10-digit phone');return}
-  setMe({role:'cust',n,phone:p});dlg.close();location.hash='account';route()};
-Q('#fPro').onsubmit=async e=>{e.preventDefault();const emp=EMP.find(x=>x.id===Q('#lpEmp').value);
-  if(dbState==='api'){const pw=Q('#lpPass').value;if(!pw){toast('Enter the staff password');return}
-    try{const r=await api('staff/login',{method:'POST',body:JSON.stringify({password:pw})});ls.set('hp_staff',r.token)}catch(err){toast(err.status===401?'Wrong staff password':'Could not log in right now');return}
-    Q('#lpPass').value=''}
-  setMe({role:'pro',id:emp.id,n:emp.n});dlg.close();location.hash='portal';if(dbState==='api')loadApi();route()};
+Q('#who').addEventListener('click',e=>{if(e.target.id==='loginBtn')openLogin();if(e.target.id==='outBtn')logout()});
 
+/* ---------- login: name and mobile (must), email for a one-time code ---------- */
+const dlg=Q('#dlg');let LG={id:null,resolve:null,fields:null};
+function lStep(n){Q('#lStep1').hidden=n!==1;Q('#lStep2').hidden=n!==2;Q('#lGo').textContent=n===1?'Continue':'Verify and continue';Q('#lErr').textContent=''}
+function openLogin(pre={},title){
+  Q('#lTitle').textContent=title||'Log in to save your design';
+  Q('#lName').value=pre.name||Q('#lName').value;Q('#lPhone').value=pre.phone||Q('#lPhone').value;Q('#lEmail').value=pre.email||Q('#lEmail').value;
+  lStep(1);try{dlg.showModal()}catch{dlg.setAttribute('open','')}setTimeout(()=>(Q('#lName').value?Q('#lPhone'):Q('#lName')).focus(),50);
+  return new Promise(res=>{LG.resolve=res});
+}
+function closeLogin(v){try{dlg.close()}catch{dlg.removeAttribute('open')}const r=LG.resolve;LG.resolve=null;r&&r(v||null)}
+async function loginStart(f){
+  if(!onLive()){const r={token:'',me:{role:'cust',name:f.name,phone:digits(f.phone),email:f.email||'',verified:false},lead:null};me=r.me;drawWho();return r}
+  return api('login/start',{method:'POST',body:JSON.stringify(f)});
+}
+function codeStep(r){LG.id=r.id;Q('#lTo').textContent=r.to;Q('#lCode').value='';lStep(2);setTimeout(()=>Q('#lCode').focus(),50)}
+/* start a login from any form on the page; resolves with the login, or null if they cancel */
+async function custLogin(f){
+  const r=await loginStart(f);
+  if(r.need!=='code'){if(r.token)applyLogin(r);return r}
+  Q('#lTitle').textContent='Check your email';try{dlg.showModal()}catch{dlg.setAttribute('open','')}codeStep(r);
+  return new Promise(res=>{LG.resolve=res});
+}
+Q('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const go=Q('#lGo'),err=Q('#lErr');err.textContent='';go.disabled=true;
+  try{
+    if(!Q('#lStep2').hidden){const r=await api('login/code',{method:'POST',body:JSON.stringify({id:LG.id,code:Q('#lCode').value})});applyLogin(r);closeLogin(r);toast('You are logged in');return}
+    const f={name:Q('#lName').value.trim(),phone:Q('#lPhone').value,email:Q('#lEmail').value.trim(),source:IS_STUDIO?'studio':'login'};
+    if(!f.name){err.textContent='Please enter your name';return}
+    if(digits(f.phone).length<10){err.textContent='Please enter your 10-digit mobile number';return}
+    const r=await loginStart(f);
+    if(r.need==='code'){codeStep(r);return}
+    if(r.token)applyLogin(r);closeLogin(r);toast('You are logged in');
+  }catch(x){err.textContent=x.message||'Could not log in right now. Please try again.'}
+  finally{go.disabled=false}
+});
+Q('#lBack').onclick=()=>lStep(1);
+Q('#lCancel').onclick=()=>closeLogin(null);
+dlg.addEventListener('cancel',e=>{e.preventDefault();closeLogin(null)});
+QA('[data-login]').forEach(a=>a.onclick=e=>{e.preventDefault();openLogin()});
 
 /* ---------- toast ---------- */
 let tt;function toast(m){let t=Q('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1c2f5e;color:#fff;padding:12px 20px;border-radius:14px;z-index:60;font-weight:700;max-width:90vw';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
 
-/* ---------- shared view helpers ---------- */
-function overlay(o){
-  if(!o)return 'display:none';
-  let s=hexOk(o.shade)?`background-color:${o.shade};`:'';
-  if(o.img){const u=src(o.img);if(u)s+=`background-image:url('${u.replace(/'/g,'%27')}');opacity:.8;`}
-  else if(TEX[o.tex])s+=TEX[o.tex].css+';';
-  return s;
-}
-function wallView(w,o){
-  const u=src(w.photo);
-  return `<div class="wv">${u?`<img src="${esc(u)}" alt="${esc(w.label)}">`:`<div class="np">No photo yet</div>`}<i style="${esc(overlay(o))}"></i></div>`;
-}
-function optLabel(o,l){
-  const img=o.img?((l.inspo||[]).find(x=>x.id&&x.id===o.img.id||x.url&&x.url===o.img.url)?.label||'Customer image'):null;
-  return `${esc(shadeName(o.shade))} · ${esc(o.fin)}${img?' · '+esc(img):o.tex&&o.tex!=='none'?' · '+esc(TEX[o.tex]?.n):''}`;
-}
-const rate=o=>(FIN[o.fin]||22)+(o.img?IMG_ADD:(TEX[o.tex]?.add||0));
-const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
-const badge=s=>`<span class="pill st-${esc(s)}">${esc(ST_LBL[s]||s)}</span>`;
 const vibeName=k=>(VIBES.find(v=>v.k===k)||{}).n||'';
-function track(s){const n=STAGE_OF[s]??0;return `<div class="track">${STAGES.map((_,i)=>`<span class="${i<=n?'on':''}"></span>`).join('')}</div><div class="tracklbl">${STAGES.map(x=>`<span>${x}</span>`).join('')}</div>`}
-function estimate(l,useChoice){
-  let rows=[],tot=0;
-  (l.walls||[]).forEach(w=>{const o=useChoice?(w.options||[]).find(x=>x.id===w.pick):(w.options||[])[0];if(!o)return;const sq=+w.sqft||0,a=sq*rate(o);tot+=a;rows.push(`<tr><td>${esc(w.label)}</td><td>${optLabel(o,l)}</td><td class="n">${sq}</td><td class="n">${inr(rate(o))}</td><td class="n">${inr(a)}</td></tr>`)});
-  if(!rows.length)return '<p class="muted">No priced walls yet.</p>';
-  return `<table class="stack"><thead><tr><th>Wall</th><th>Option</th><th class="n">Sq ft</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${rows.join('')}<tr><td></td><td><b>Estimated total</b></td><td></td><td></td><td class="n"><b>${inr(tot)}</b></td></tr></tbody></table><p class="note">Indicative sample rates per sq ft, including material and labour. Replace them with your actual rate card.</p>`;
-}
-const storeNote=()=>dbState==='local'?'<p class="note">Saved in this browser only. Shared saving is available when the page runs as a published artifact and you are signed in.</p>':'';
-
-/* ---------- router ---------- */
+/* ---------- router: the landing page and the customer's own requests ---------- */
 function route(){
   const h=location.hash.slice(1);
-  const app=h==='account'||h==='portal';
-  Q('#site').hidden=app;Q('#app').hidden=!app;drawWho();
+  if(h==='portal'){location.href='/staff';return}
+  const app=h==='account';const site=Q('#site'),ap=Q('#app');if(!site||!ap)return;
+  site.hidden=app;ap.hidden=!app;drawWho();
   if(!app)return;
-  if(!me||(h==='portal'&&me.role!=='pro')||(h==='account'&&me.role!=='cust')){Q('#appIn').innerHTML=`<div class="empty"><img class="hempty" src="img/mascot.webp" alt=""><h3>Please log in</h3><p>${h==='portal'?'The portal is for Harry Painter professionals.':'Log in with the phone number you booked with.'}</p><button id="goLogin">Log in</button></div>`;Q('#goLogin').onclick=()=>openLogin(h==='portal'?'pro':'cust');return}
-  if(dbState==='loading'){Q('#appIn').innerHTML='<div class="empty"><img class="hempty" src="img/mascot.webp" alt="">Loading leads…</div>';return}
-  const keep=document.activeElement?.id, y=scrollY;
-  h==='portal'?drawPortal():drawAccount();
-  if(keep&&document.getElementById(keep))document.getElementById(keep).focus({preventScroll:true});
-  scrollTo(0,y);
+  if(!me){Q('#appIn').innerHTML=`<div class="empty"><img class="hempty" src="img/mascot.webp" alt=""><h3>Log in to see your requests</h3><p>Use the mobile number you gave us.</p><button id="accLogin">Log in</button></div>`;Q('#accLogin').onclick=()=>openLogin();return}
+  drawAccount();
 }
-addEventListener('hashchange',()=>{route();if(['account','portal'].includes(location.hash.slice(1)))scrollTo(0,0)});
-
-/* ---------- employee portal ---------- */
-let pv={tab:'open',lead:null,wall:null,draft:{shade:null,fin:'Matte',tex:'none',img:''}};
-function drawPortal(){
-  const all=[...leads.values()].sort((a,b)=>b.created-a.created);
-  if(pv.lead&&leads.has(pv.lead))return drawWork(leads.get(pv.lead));
-  pv.lead=null;
-  const open=all.filter(l=>l.status==='new'&&!l.pro), mine=all.filter(l=>l.pro?.id===me.id);
-  const list=pv.tab==='open'?open:mine;
-  Q('#appIn').innerHTML=`<div class="apphead"><div><p class="muted" style="margin:0">Professional portal · ${esc(me.n)} (${esc(me.id)})</p><h2>${pv.tab==='open'?'Open leads':'My leads'}</h2></div></div>
-  <div class="tabs"><button data-tab="open" aria-selected="${pv.tab==='open'}">Open leads (${open.length})</button><button data-tab="mine" aria-selected="${pv.tab==='mine'}">My leads (${mine.length})</button></div>
-  ${list.length?`<div class="leads">${list.map(l=>`<div class="card lead"><div class="bar" style="justify-content:space-between"><h3>${esc(l.name)}</h3>${badge(l.status)}</div>
-    <div class="muted">${esc(l.city)} · ${esc(l.ptype)}</div><div>${esc(l.svc)} · <b>${esc(vibeName(l.vibe))}</b></div>
-    ${l.rooms?`<div class="note">${esc(l.rooms)}</div>`:''}<div class="note">Visit: ${esc(l.date||'flexible')}${l.inspo?.length?' · '+l.inspo.length+' inspiration upload(s)':''}</div>
-    <div class="row">${pv.tab==='open'?`<button data-pick="${esc(l.id)}">Pick lead</button>`:`<button data-open="${esc(l.id)}">Open workspace</button>`}</div></div>`).join('')}</div>`
-  :`<div class="empty"><img class="hempty" src="img/mascot.webp" alt="">${pv.tab==='open'?'No open leads right now. New bookings from the website appear here.':'You haven\'t picked any leads yet.'}</div>`}${storeNote()}`;
-  Q('#appIn').onclick=e=>{
-    const t=e.target.closest('button');if(!t)return;
-    if(t.dataset.tab){pv.tab=t.dataset.tab;drawPortal()}
-    if(t.dataset.pick){const l=clone(leads.get(t.dataset.pick));if(l.pro){toast('Another professional already picked this lead');return}l.pro={id:me.id,n:me.n};l.status='picked';logIt(l,'Picked the lead');importPlanWalls(l);pv.lead=l.id;saveLead(l);toast('Lead picked. Capture the site next.')}
-    if(t.dataset.open){pv.lead=t.dataset.open;pv.wall=null;route();scrollTo(0,0)}
-  };
-}
-
-function drawWork(l){
-  const v=VIBES.find(x=>x.k===l.vibe)||VIBES[0];
-  const walls=l.walls||[];
-  if(!pv.wall||!walls.find(w=>w.id===pv.wall))pv.wall=walls[0]?.id||null;
-  const w=walls.find(x=>x.id===pv.wall);
-  const d=pv.draft;
-  const shadeBtns=arr=>arr.map(s=>`<button data-shade="${s.h}" title="${esc(s.n)}" aria-label="${esc(s.n)}" aria-pressed="${d.shade===s.h}" style="background:${s.h}"></button>`).join('');
-  const inspo=l.inspo||[];
-  const canSend=walls.length&&walls.every(x=>(x.options||[]).length);
-  Q('#appIn').innerHTML=`<div class="apphead"><div><button class="ghost small" id="back">← All leads</button><h2 style="margin-top:12px">${esc(l.name)} ${badge(l.status)}</h2>
-   <div class="muted">${esc(l.city)} · ${esc(l.ptype)} · ${esc(l.svc)} · ${esc(v.n)} · Phone ${esc(l.phone)}</div>${l.rooms?`<div class="note">${esc(l.rooms)}</div>`:''}${l.notes?`<div class="note">“${esc(l.notes)}”</div>`:''}</div>
-   <div class="bar"><button id="send" ${canSend&&l.status!=='approved'?'':'disabled'}>${l.status==='proposed'?'Re-send options':'Send options to customer'}</button></div></div>
-  ${planHtml(l)}${l.status==='changes'&&l.changeNote?`<div class="card" style="border-color:var(--coral);margin-bottom:20px"><b>Customer requested changes:</b> ${esc(l.changeNote)}</div>`:''}
-  ${l.status==='approved'?`<div class="card" style="border-color:var(--mint);margin-bottom:20px"><b>Approved by the customer.</b> Their choices are below. Schedule the work.</div>`:''}
-  <div class="ws">
-   <div class="card">
-    <h3>1 · Home tour video</h3>
-    ${l.tour&&src(l.tour)?`<video controls playsinline src="${esc(src(l.tour))}"></video>`:'<p class="muted">Walk through the home and record a short tour.</p>'}
-    <label style="margin-top:12px">${l.tour?'Replace':'Record or upload'} tour<input type="file" id="tourIn" accept="video/*" capture="environment"></label>
-    <h3 style="margin-top:20px">2 · Walls</h3>
-    <div class="opts">${walls.map(x=>`<button class="opt" data-wall="${esc(x.id)}" aria-pressed="${x.id===pv.wall}"><s style="background:${hexOk((x.options||[])[0]?.shade)?x.options[0].shade:'transparent'}"></s>${esc(x.label)} · ${(x.options||[]).length} opt</button>`).join('')||'<span class="muted">No walls captured yet.</span>'}</div>
-    <form id="wallForm" class="card" style="padding:16px;margin-top:10px">
-     <b>Add a wall</b>
-     <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;margin-top:10px">
-      <label>Wall name<input id="wLabel" placeholder="Kid's room – bed wall"></label>
-      <label>Area (sq ft)<input id="wSq" type="number" min="1" inputmode="numeric" placeholder="120"></label>
-     </div>
-     <label>Click or upload wall photo<input type="file" id="wPhoto" accept="image/*" capture="environment"></label>
-     <button type="submit" class="small">Add wall</button>
-    </form>
-    <h3 style="margin-top:20px">Customer uploads</h3>
-    ${inspo.length?`<div class="thumbs">${inspo.map(x=>`<figure><img src="${esc(src(x))}" alt=""><figcaption>${esc(x.label)}${x.note?' – '+esc(x.note):''}</figcaption></figure>`).join('')}</div>`:'<p class="muted">No textures or images from the customer yet.</p>'}
-   </div>
-   <div class="card">
-    <h3>3 · Options for ${w?esc(w.label):'the selected wall'}</h3>
-    ${w?`${wallView(w,(w.options||[]).find(o=>o.id===pv.prev)||(d.shade?{shade:d.shade,fin:d.fin,tex:d.tex,img:d.img?inspo.find(x=>(x.id||x.url)===d.img):null}:(w.options||[])[0]))}
-     <label style="margin-top:12px">Replace photo<input type="file" id="wRe" accept="image/*" capture="environment"></label>
-     <div class="opts">${(w.options||[]).map((o,i)=>`<span class="bar" style="gap:4px"><button class="opt" data-prev="${esc(o.id)}" aria-pressed="${pv.prev===o.id}"><s style="background:${hexOk(o.shade)?o.shade:'#fff'}"></s>${String.fromCharCode(65+i)} · ${optLabel(o,l)}</button><button class="ghost small" data-del="${esc(o.id)}" aria-label="Remove option">×</button></span>`).join('')}</div>
-     <div class="card" style="padding:16px">
-      <b>Build an option</b>
-      <p class="note" style="margin:6px 0 0">${esc(v.n)} palette</p><div class="shades">${shadeBtns(SHADES.filter(s=>s.v===v.k))}</div>
-      <p class="note" style="margin:0">All shades</p><div class="shades">${shadeBtns(SHADES.filter(s=>s.v!==v.k))}</div>
-      <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px">
-       <label>Finish<select id="dFin">${Object.keys(FIN).map(f=>`<option ${f===d.fin?'selected':''}>${f}</option>`).join('')}</select></label>
-       <label>Texture<select id="dTex">${Object.entries(TEX).map(([k,t])=>`<option value="${k}" ${k===d.tex&&!d.img?'selected':''}>${t.n}</option>`).join('')}${inspo.map(x=>`<option value="img:${esc(x.id||x.url)}" ${d.img===(x.id||x.url)?'selected':''}>Customer: ${esc(x.label)}</option>`).join('')}</select></label>
-      </div>
-      <div class="bar"><button class="small" id="addOpt" ${d.shade?'':'disabled'}>Add option</button><button class="ghost small" id="pack">Ready pack: 3 ${esc(v.n)} options on all walls</button></div>
-     </div>`:'<p class="muted">Add a wall with a photo to start building options.</p>'}
-   </div>
-  </div>
-  <div class="card" style="margin-top:20px"><h3>Estimate ${l.status==='approved'?'(customer\'s choices)':'(option A per wall)'}</h3>${estimate(l,l.status==='approved')}</div>
-  <div class="card" style="margin-top:20px"><h3>Activity</h3><ul class="log">${(l.log||[]).slice().reverse().map(x=>`<li>${new Date(x.t).toLocaleString('en-IN')} · ${esc(x.by)}: ${esc(x.msg)}</li>`).join('')}</ul></div>${storeNote()}`;
-
-  const upd=fn=>{const c=clone(leads.get(l.id));fn(c);saveLead(c)};
-  Q('#back').onclick=()=>{pv.lead=null;pv.tab='mine';route()};
-  Q('#tourIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('Uploading tour…');const m=await upload(f);upd(c=>{c.tour=m;logIt(c,'Uploaded home tour video');if(c.status==='picked'&&c.walls?.length)c.status='captured'})};
-  Q('#wallForm').onsubmit=async e=>{e.preventDefault();const label=Q('#wLabel').value.trim()||('Wall '+(walls.length+1));const f=Q('#wPhoto').files[0];let photo=null;if(f){toast('Uploading photo…');photo=await upload(f)}
-    const id=uid();upd(c=>{(c.walls=c.walls||[]).push({id,label,sqft:+Q('#wSq').value||0,photo,options:[],pick:null});logIt(c,'Captured wall: '+label);if(c.status==='picked')c.status='captured'});pv.wall=id};
-  Q('#send').onclick=()=>upd(c=>{c.status='proposed';c.walls.forEach(x=>{if(!x.options.find(o=>o.id===x.pick))x.pick=null});logIt(c,'Sent options to the customer');toast('Options sent to the customer')});
-  if(w){
-    Q('#wRe').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=await upload(f);upd(c=>{c.walls.find(x=>x.id===w.id).photo=m})};
-    Q('#dFin').onchange=e=>{d.fin=e.target.value};
-    Q('#dTex').onchange=e=>{const val=e.target.value;if(val.startsWith('img:')){d.img=val.slice(4);d.tex='none'}else{d.tex=val;d.img=''}pv.prev=null;drawWork(leads.get(l.id))};
-    Q('#addOpt').onclick=()=>{const img=d.img?inspo.find(x=>(x.id||x.url)===d.img):null;
-      upd(c=>{c.walls.find(x=>x.id===w.id).options.push({id:uid(),shade:d.shade,fin:d.fin,tex:img?'none':d.tex,img:img?(img.id?{id:img.id}:{url:img.url}):null})});pv.draft={shade:null,fin:d.fin,tex:'none',img:''};pv.prev=null};
-    Q('#pack').onclick=()=>upd(c=>{c.walls.forEach(x=>{[[0,'Matte','none'],[1,'Washable kids',l.vibe==='grown'?'rustic':'stripes'],[2,'Satin',l.vibe==='teen'?'grid':'dots']].forEach(([i,fin,tex])=>x.options.push({id:uid(),shade:v.c[i][0],fin,tex,img:null}))});logIt(c,'Added ready pack options')});
-  }
-  Q('#appIn').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.wall){pv.wall=b.dataset.wall;pv.prev=null;drawWork(leads.get(l.id))}
-    if(b.dataset.shade){d.shade=b.dataset.shade;pv.prev=null;drawWork(leads.get(l.id))}
-    if(b.dataset.prev){pv.prev=b.dataset.prev;d.shade=null;drawWork(leads.get(l.id))}
-    if(b.dataset.del){upd(c=>{const x=c.walls.find(q=>q.id===w.id);x.options=x.options.filter(o=>o.id!==b.dataset.del)})}
-  };
-}
-
-/* ---------- customer account ---------- */
-let cv={picks:{}};
+addEventListener('hashchange',()=>{route();if(location.hash==='#account')scrollTo(0,0)});
+const ASTEPS=[['new','Request received'],['called','Our executive calls you'],['visit','Free site visit'],['won','Work begins']];
 function drawAccount(){
-  const mine=[...leads.values()].filter(l=>digits(l.phone)===me.phone).sort((a,b)=>b.created-a.created);
-  Q('#appIn').innerHTML=`<div class="apphead"><div><p class="muted" style="margin:0">My account</p><h2>Hi ${esc(me.n)}</h2></div><a class="btn ghost" href="#book">Book another visit</a></div>
-  ${mine.length?mine.map(drawCustLead).join(''):`<div class="empty"><img class="hempty" src="img/mascot.webp" alt=""><h3>No bookings for this phone number yet</h3><p>Book a free site visit and it will show up here.</p><a class="btn" href="#book">Book a visit</a></div>`}${storeNote()}`;
-  mine.forEach(l=>{
-    const r=Q(`[data-lead="${CSS.escape(l.id)}"]`);if(!r)return;
-    const upd=fn=>{const c=clone(leads.get(l.id));fn(c);saveLead(c)};
-    r.querySelector('.inspoForm').onsubmit=async e=>{e.preventDefault();const fm=e.target,f=fm.querySelector('input[type=file]').files[0];if(!f){toast('Choose an image first');return}
-      toast('Uploading…');const m=await upload(f);upd(c=>{(c.inspo=c.inspo||[]).push({...m,label:fm.querySelector('.iLabel').value.trim()||'My texture',note:fm.querySelector('.iNote').value.trim()});logIt(c,'Uploaded a texture or image')});toast('Uploaded. Your painter can now use it as an option.')};
-    r.onclick=e=>{const b=e.target.closest('button');if(!b)return;
-      if(b.dataset.choose){const[wid,oid]=b.dataset.choose.split('|');upd(c=>{c.walls.find(x=>x.id===wid).pick=oid})}
-      if(b.dataset.approve!==undefined){const c=leads.get(l.id);if(!c.walls.every(x=>x.pick)){toast('Choose one option for every wall first');return}upd(c=>{c.status='approved';logIt(c,'Approved options and estimate')});toast('Approved! Your painter will confirm the schedule.')}
-      if(b.dataset.changes!==undefined){const note=r.querySelector('.chNote').value.trim();if(!note){toast('Tell us what to change');return}upd(c=>{c.status='changes';c.changeNote=note;logIt(c,'Requested changes: '+note)});toast('Sent to your painter')}
-    };
-  });
-}
-function drawCustLead(l){
-  const showOpts=['proposed','changes','approved'].includes(l.status);
-  const walls=l.walls||[];
-  return `<div class="card" data-lead="${esc(l.id)}" style="margin-bottom:22px">
-   <div class="bar" style="justify-content:space-between"><h3 style="margin:0">${esc(l.ptype)} · ${esc(l.city)}</h3>${badge(l.status)}</div>
-   <div class="muted">${esc(l.svc)} · ${esc(vibeName(l.vibe))}${l.rooms?' · '+esc(l.rooms):''} · Visit ${esc(l.date||'flexible')}</div>
-   ${track(l.status)}
-   ${planHtml(l)}
-   <p>${l.pro?`Your professional: <b>${esc(l.pro.n)}</b>`:'We\'re assigning a professional to your visit.'}</p>
-   ${showOpts?`<h3 style="margin-top:20px">Your options</h3><p class="muted">Each option is shown on a photo of your own wall. Choose one per wall.</p>
-    ${walls.map(w=>`<div class="wall"><b>${esc(w.label)}</b> <span class="note">${w.sqft?esc(w.sqft)+' sq ft':''}</span>
-      <div class="choice" style="margin-top:10px">${(w.options||[]).map((o,i)=>`<div class="c ${w.pick===o.id?'sel':''}">${wallView(w,o)}<p><b>Option ${String.fromCharCode(65+i)}</b> · ${optLabel(o,l)}<br><span class="note">${inr(rate(o))}/sq ft</span></p>${l.status==='approved'?'':`<button class="small ${w.pick===o.id?'':'ghost'}" data-choose="${esc(w.id)}|${esc(o.id)}">${w.pick===o.id?'Chosen':'Choose'}</button>`}</div>`).join('')}</div></div>`).join('')}
-    <div style="margin-top:20px">${estimate(l,true)}</div>
-    ${l.status==='approved'?'<p><b>You approved this plan.</b> Your painter will confirm dates.</p>':`<div class="bar" style="margin-top:14px"><button data-approve>Approve and proceed</button></div>
-    <label style="margin-top:14px">Want something different?<textarea class="chNote" rows="2" placeholder="e.g. Softer blue on the bed wall, add stars on the ceiling"></textarea></label><button class="ghost small" data-changes>Request changes</button>`}`
-   :`<p class="muted">Once your painter captures the walls, your options will appear here.</p>`}
-   ${l.tour&&src(l.tour)?`<details style="margin-top:16px"><summary><b>Home tour video</b></summary><video controls playsinline src="${esc(src(l.tour))}" style="margin-top:10px"></video></details>`:''}
-   <h3 style="margin-top:22px">Want a texture or image on a wall?</h3>
-   ${(l.inspo||[]).length?`<div class="thumbs" style="margin-bottom:12px">${l.inspo.map(x=>`<figure><img src="${esc(src(x))}" alt=""><figcaption>${esc(x.label)}</figcaption></figure>`).join('')}</div>`:''}
-   <form class="inspoForm grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px;align-items:end">
-    <label>Which wall or room<input class="iLabel" placeholder="Kid's room – bed wall"></label>
-    <label>Note<input class="iNote" placeholder="Use this as wallpaper / mural"></label>
-    <label>Image<input type="file" accept="image/*"></label>
-    <div style="margin-bottom:12px"><button class="small" type="submit">Upload</button></div>
-   </form>
-  </div>`;
-}
-
-
-/* walls the customer photographed in the studio become the starting walls of the professional's workspace */
-function importPlanWalls(l){
-  const rooms=(l.plan&&Array.isArray(l.plan.rooms))?l.plan.rooms:[];let n=0;l.walls=l.walls||[];
-  for(const r of rooms)for(const p of (r.photos||[])){
-    if(!p||!p.photo||l.walls.some(w=>w.fromPlan===((p.photo.id||p.photo.url)||'')))continue;
-    const cols=(p.colors||[]).filter(hexOk);const shade=cols[0]||(hexOk(r.hex)?r.hex:null);
-    l.walls.push({id:uid(),label:`${r.n}, ${String(p.wall||'wall').toLowerCase()}`,sqft:0,photo:p.photo,fromPlan:p.photo.id||p.photo.url||'',options:shade?[{id:uid(),shade,fin:'Matte',tex:'none',img:null}]:[],pick:null});n++}
-  if(n){logIt(l,`Imported ${n} wall photo${n>1?'s':''} the customer painted in the studio`);l.status='captured'}
+  const l=AUTH.lead,p=l?.plan;const n=Math.max(0,ASTEPS.findIndex(s=>s[0]===(l?.status||'new')));
+  Q('#appIn').innerHTML=`<div class="apphead"><div><p class="muted" style="margin:0">My requests</p><h2>Hi ${esc(me.name)}</h2></div><a class="btn" href="studio.html">Open the design studio</a></div>
+  ${l?`<div class="card acc"><h3>${l.request?'Your free call back is booked':'We have your details'}</h3>
+    <p>Our design executive will call you on <b>${esc(me.phone)}</b>${l.date?` to confirm your visit on <b>${esc(l.date)}</b>`:''}. There is nothing to pay to plan with us.</p>
+    <ol class="asteps">${ASTEPS.map((s,i)=>`<li class="${i<=n?'on':''}">${esc(s[1])}</li>`).join('')}</ol>
+    ${p&&Array.isArray(p.rooms)&&p.rooms.length?`<h4>Your design</h4><div class="aplan">${p.rooms.map(r=>{const v=VIBES.find(x=>x.k===r.vibe);const ph=(r.photos||[])[0];return `<div><img src="${esc(ph&&src(ph.preview)||'img/'+(v?.img||'living')+'.jpg')}" alt="" loading="lazy"><b>${esc(r.n)}</b><span>${esc(v?.n||'')}${r.hex?` <i style="background:${esc(r.hex)}"></i>`:''}</span></div>`}).join('')}</div>`:`<p class="note">Design your rooms with Harry and we will bring the ideas to your visit.</p>`}
+    ${me.verified?'':'<p class="note">Your number is not verified yet. Our executive will confirm it on the call.</p>'}
+  </div>`:`<div class="empty"><img class="hempty" src="img/mascot.webp" alt=""><h3>No request yet</h3><p>Plan your rooms with Harry, then ask for a free call back.</p><a class="btn" href="studio.html">Start with Harry</a></div>`}`;
 }
 
 drawWho();initSite();route();initData();

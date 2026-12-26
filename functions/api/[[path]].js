@@ -1,77 +1,190 @@
-// The Harry Painter API: leads (D1), staff sign-in, wall photos and videos (KV)
+// The Harry Painter API: customer login and leads, employee portal, photos (KV), Harry the AI assistant and voice (Workers AI)
 const J=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{'content-type':'application/json','cache-control':'no-store'}});
 const enc=new TextEncoder();
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const rnd=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
-async function hmac(key,msg){const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return hex(await crypto.subtle.sign('HMAC',k,enc.encode(msg)))}
-async function isStaff(req,env){
-  const [exp,sig]=(req.headers.get('x-staff')||'').split('.');
-  if(!env.STAFF_PASSWORD||!exp||!sig||+exp<Date.now())return false;
-  return sig===await hmac(env.STAFF_PASSWORD,'staff:'+exp);
+const sha=async s=>hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));
+const str=(v,n=120)=>typeof v==='string'?v.trim().slice(0,n):'';
+const phoneOf=v=>{const d=String(v||'').replace(/\D/g,'');const t=d.length===12&&d.startsWith('91')?d.slice(2):d.length===11&&d.startsWith('0')?d.slice(1):d;return /^[6-9]\d{9}$/.test(t)?t:''};
+const emailOf=v=>{const e=str(v,120).toLowerCase();return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e)?e:''};
+const mask=e=>e.replace(/^(.)(.*)(@.*)$/,(m,a,b,c)=>a+'•'.repeat(Math.min(6,b.length))+c);
+const MAX_LEAD=300000, MAX_FILE=25*1024*1024, MAX_CHAT=250000, DAY=864e5;
+const STATUS=['new','called','visit','won','lost'];
+
+async function limit(env,key,max,ttl=3600){const n=+(await env.FILES.get('rl:'+key)||0);if(n>=max)return false;await env.FILES.put('rl:'+key,String(n+1),{expirationTtl:ttl});return true}
+const ipOf=req=>req.headers.get('cf-connecting-ip')||'x';
+
+let ready=false;
+async function schema(env){if(ready)return;await env.DB.batch([
+  env.DB.prepare('CREATE TABLE IF NOT EXISTS customers(phone TEXT PRIMARY KEY,name TEXT,email TEXT,verified INTEGER DEFAULT 0,chat TEXT,created INTEGER,updated INTEGER)'),
+  env.DB.prepare('CREATE TABLE IF NOT EXISTS employees(id TEXT PRIMARY KEY,name TEXT,phone TEXT,email TEXT,admin INTEGER DEFAULT 0,active INTEGER DEFAULT 1,created INTEGER)')]);ready=true}
+
+/* email through Cloudflare Email Service: works once CF_EMAIL_TOKEN and CF_ACCOUNT_ID are set (or an EMAIL binding exists) */
+const mailOn=env=>!!(env.EMAIL||(env.CF_EMAIL_TOKEN&&env.CF_ACCOUNT_ID));
+async function sendMail(env,to,subject,text){
+  const from=env.MAIL_FROM||'Harry <hello@theharrypainter.com>';
+  try{
+    if(env.EMAIL){await env.EMAIL.send({to,from,subject,text});return true}
+    if(env.CF_EMAIL_TOKEN&&env.CF_ACCOUNT_ID){
+      const r=await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/email/sending/send`,{method:'POST',headers:{authorization:'Bearer '+env.CF_EMAIL_TOKEN,'content-type':'application/json'},body:JSON.stringify({to,from,subject,text})});
+      const j=await r.json().catch(()=>({}));return !!j.success}
+  }catch(e){}
+  return false;
 }
-const toks=req=>(req.headers.get('x-tokens')||'').split(',').map(s=>s.trim()).filter(s=>/^[a-f0-9]{32}$/.test(s)).slice(0,20);
-const MAX_LEAD=300000, MAX_FILE=25*1024*1024;
+const codeMail=(name,code)=>`Hi ${name||'there'},\n\nYour The Harry Painter login code is ${code}.\nIt works for 10 minutes. If you did not ask for it, ignore this email.\n\nHarry`;
+async function notifyOwner(env,l){if(!env.OWNER_EMAIL)return;const p=l.plan||{};
+  await sendMail(env,env.OWNER_EMAIL,`New lead: ${l.name} (${l.phone})`,`New lead on theharrypainter.com\n\nName: ${l.name}\nMobile: ${l.phone}${l.verified?' (verified)':' (not verified)'}\nEmail: ${l.email||'-'}\nCity: ${l.city||'-'}\nVisit date: ${l.date||'flexible'}\nNeeds: ${(p.services||[]).join(', ')||'-'}\nSpace: ${p.home||'-'}\nRooms: ${(p.rooms||[]).map(r=>r.n+(r.vibe?' ('+r.vibe+')':'')).join(', ')||'-'}\nNote: ${l.note||'-'}\n\nOpen the staff portal: https://theharrypainter.com/staff`)}
+
+/* sessions live in KV for 30 days */
+async function session(req,env){const t=(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,'');if(!/^[a-f0-9]{48}$/.test(t))return null;const s=await env.FILES.get('s:'+t,{type:'json'});return s?{...s,tok:t}:null}
+async function newSession(env,data){const t=rnd(24);await env.FILES.put('s:'+t,JSON.stringify({...data,at:Date.now()}),{expirationTtl:30*86400});return t}
+
+async function openLead(env,phone){const r=await env.DB.prepare("SELECT id,data FROM leads WHERE json_extract(data,'$.phone')=? ORDER BY created DESC LIMIT 1").bind(phone).first();if(!r)return null;const l=JSON.parse(r.data);return ['won','lost'].includes(l.status)?null:l}
+async function putLead(env,l,isNew){l.updated=Date.now();const body=JSON.stringify(l);if(body.length>MAX_LEAD)throw new Error('big');
+  if(isNew)await env.DB.prepare('INSERT INTO leads(id,token,data,created,updated) VALUES(?,?,?,?,?)').bind(l.id,rnd(16),body,l.created,l.updated).run();
+  else await env.DB.prepare('UPDATE leads SET data=?,updated=? WHERE id=?').bind(body,l.updated,l.id).run()}
+async function touchLead(env,c,extra={},src='login'){
+  let l=await openLead(env,c.phone);
+  if(l&&l.verified&&!c.verified)l=null; // an unverified sign-in never edits a verified customer's lead
+  let isNew=!l;
+  if(!l)l={id:'L'+Date.now().toString(36)+rnd(3),created:Date.now(),status:'new',source:src,notes:[],pro:null};
+  if(!isNew&&!c.verified&&l.name&&c.name&&c.name!==l.name){(l.notes=l.notes||[]).push({t:Date.now(),by:'Website',msg:'Also signed in as "'+c.name+'"'+(c.email&&c.email!==l.email?' ('+c.email+')':'')});c={...c,name:l.name,email:l.email||c.email}}
+  Object.assign(l,{name:c.name,phone:c.phone,email:c.email||l.email||'',verified:!!c.verified||!!l.verified},extra);
+  await putLead(env,l,isNew);return {l,isNew}}
+
+async function loginDone(env,c,verified){
+  const now=Date.now();
+  const old=await env.DB.prepare('SELECT * FROM customers WHERE phone=?').bind(c.phone).first();
+  const v=verified?1:(old?.verified||0);
+  if(old&&verified)await env.DB.prepare('UPDATE customers SET name=?,email=?,verified=?,updated=? WHERE phone=?').bind(c.name,c.email||old.email||'',v,now,c.phone).run();
+  else if(!old)await env.DB.prepare('INSERT INTO customers(phone,name,email,verified,chat,created,updated) VALUES(?,?,?,?,?,?,?)').bind(c.phone,c.name,c.email||'',v,null,now,now).run();
+  const {l,isNew}=await touchLead(env,{...c,verified},c.city?{city:c.city}:{},c.src||'login');
+  if(isNew)await notifyOwner(env,l);
+  // an unverified sign-in never opens a saved account: it gets its own fresh space on this device
+  const tok=await newSession(env,{role:'cust',phone:c.phone,name:c.name,email:c.email||'',verified});
+  const chat=verified&&old?.chat?JSON.parse(old.chat):null;
+  return J({token:tok,me:{role:'cust',name:c.name,phone:c.phone,email:c.email||'',verified},chat,lead:pubLead(l,verified)});
+}
+const pubLead=(l,full)=>l&&(full?{id:l.id,status:l.status,request:!!l.request,city:l.city||'',date:l.date||'',created:l.created,plan:l.plan||null}:{id:l.id,status:l.status,request:!!l.request});
+const empOut=e=>({id:e.id,name:e.name,phone:e.phone||'',email:e.email||'',admin:!!e.admin});
 
 export async function onRequest({request:req,env,params}){
-  const [a,b]=params.path||[];const m=req.method;
+  const P=params.path||[];const [a,b,c]=P;const m=req.method;
   try{
+    await schema(env);
     if(a==='harry'&&m==='POST')return harry(req,env);
-    if(a==='staff'&&b==='login'&&m==='POST'){
-      if(!env.STAFF_PASSWORD)return J({error:'Staff password is not set yet'},503);
-      const {password}=await req.json().catch(()=>({}));
-      if(typeof password!=='string'||password!==env.STAFF_PASSWORD){await new Promise(r=>setTimeout(r,700));return J({error:'Wrong password'},401)}
-      const exp=Date.now()+7*864e5;return J({token:exp+'.'+await hmac(env.STAFF_PASSWORD,'staff:'+exp)});
-    }
-    if(a==='leads'&&!b&&m==='POST'){
-      const l=await req.json();
-      if(!l||typeof l.id!=='string'||!/^[a-z0-9]{6,32}$/i.test(l.id))return J({error:'Bad booking id'},400);
-      l.status='new';l.pro=null;l.walls=[];
-      const body=JSON.stringify(l);if(body.length>MAX_LEAD)return J({error:'Booking too large'},413);
-      const token=rnd(16);
-      try{await env.DB.prepare('INSERT INTO leads(id,token,data,created,updated) VALUES(?,?,?,?,?)').bind(l.id,token,body,Date.now(),Date.now()).run()}
-      catch{return J({error:'Booking already exists'},409)}
-      return J({id:l.id,token});
-    }
-    if(a==='leads'&&!b&&m==='GET'){
-      if(!await isStaff(req,env))return J({error:'Staff only'},401);
-      const {results}=await env.DB.prepare('SELECT data FROM leads ORDER BY created DESC LIMIT 500').all();
-      return J(results.map(r=>JSON.parse(r.data)));
-    }
-    if(a==='my'&&m==='GET'){
-      const t=toks(req);if(!t.length)return J([]);
-      const {results}=await env.DB.prepare('SELECT data FROM leads WHERE token IN ('+t.map(()=>'?').join(',')+') ORDER BY created DESC').bind(...t).all();
-      return J(results.map(r=>JSON.parse(r.data)));
-    }
-    if(a==='leads'&&b&&m==='PUT'){
-      const row=await env.DB.prepare('SELECT token,data FROM leads WHERE id=?').bind(b).first();
-      if(!row)return J({error:'Not found'},404);
-      const staff=await isStaff(req,env);
-      if(!staff&&!toks(req).includes(row.token))return J({error:'Not allowed'},403);
-      const l=await req.json();if(!l||l.id!==b)return J({error:'Id mismatch'},400);
-      let out=l;
-      if(!staff){ // customers can only choose options, approve, ask for changes and add uploads
-        const old=JSON.parse(row.data);out={...old};
-        if(['approved','changes'].includes(l.status))out.status=l.status;
-        if(typeof l.changeNote==='string')out.changeNote=l.changeNote.slice(0,2000);
-        if(Array.isArray(l.inspo))out.inspo=l.inspo.slice(0,40);
-        if(Array.isArray(l.log))out.log=l.log.slice(-200);
-        if(Array.isArray(l.walls)&&Array.isArray(old.walls))out.walls=old.walls.map(w=>{const n=l.walls.find(x=>x&&x.id===w.id);return n&&(n.pick===null||(w.options||[]).some(o=>o.id===n.pick))?{...w,pick:n.pick}:w});
-        out.updated=Date.now();
+    if(a==='stt'&&m==='POST')return stt(req,env);
+    if(a==='tts'&&m==='POST')return tts(req,env);
+
+    /* ---------- customers ---------- */
+    if(a==='login'&&b==='start'&&m==='POST'){
+      if(!await limit(env,'login:'+ipOf(req),12))return J({error:'Too many tries. Please wait a while.'},429);
+      const q=await req.json().catch(()=>({}));
+      const cu={name:str(q.name,60),phone:phoneOf(q.phone),email:emailOf(q.email),city:str(q.city,40),src:str(q.source,20)||'login'};
+      if(!cu.name)return J({error:'Please enter your name'},400);
+      if(!cu.phone)return J({error:'Please enter a valid 10-digit mobile number'},400);
+      if(q.email&&!cu.email)return J({error:'That email does not look right'},400);
+      if(cu.email&&mailOn(env)){
+        const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000),id=rnd(12);
+        if(await sendMail(env,cu.email,'Your The Harry Painter code: '+code,codeMail(cu.name,code))){
+          await env.FILES.put('otp:'+id,JSON.stringify({h:await sha(id+code),cu,tries:0}),{expirationTtl:600});
+          return J({need:'code',id,to:mask(cu.email)})}
       }
-      const body=JSON.stringify(out);if(body.length>MAX_LEAD)return J({error:'Booking too large'},413);
-      await env.DB.prepare('UPDATE leads SET data=?,updated=? WHERE id=?').bind(body,Date.now(),b).run();
-      return J({ok:true});
+      return loginDone(env,cu,false);
     }
+    if(a==='login'&&b==='code'&&m==='POST'){
+      const q=await req.json().catch(()=>({}));const id=str(q.id,40);const o=id&&await env.FILES.get('otp:'+id,{type:'json'});
+      if(!o)return J({error:'This code has expired. Please ask for a new one.'},400);
+      if(o.h!==await sha(id+String(q.code||'').replace(/\D/g,''))){o.tries++;if(o.tries>=5){await env.FILES.delete('otp:'+id);return J({error:'Too many wrong codes. Please ask for a new one.'},400)}await env.FILES.put('otp:'+id,JSON.stringify(o),{expirationTtl:600});return J({error:'That code is not right. Please check and try again.'},400)}
+      await env.FILES.delete('otp:'+id);return loginDone(env,o.cu,true);
+    }
+    if(a==='logout'&&m==='POST'){const s=await session(req,env);if(s)await env.FILES.delete('s:'+s.tok);return J({ok:true})}
+    if(a==='me'){
+      const s=await session(req,env);if(!s)return J({error:'Please log in'},401);
+      if(s.role==='staff')return J({me:{role:'staff',...s.emp}});
+      if(!b&&m==='GET'){
+        const row=s.verified?await env.DB.prepare('SELECT chat FROM customers WHERE phone=?').bind(s.phone).first():null;
+        const chat=s.verified?(row?.chat?JSON.parse(row.chat):null):await env.FILES.get('chat:'+s.tok,{type:'json'});
+        return J({me:{role:'cust',name:s.name,phone:s.phone,email:s.email,verified:!!s.verified},chat,lead:pubLead(await openLead(env,s.phone),!!s.verified)});
+      }
+      if(b==='chat'&&m==='PUT'){
+        const t=await req.text();if(t.length>MAX_CHAT)return J({error:'Too large'},413);try{JSON.parse(t)}catch{return J({error:'Bad data'},400)}
+        if(s.verified)await env.DB.prepare('UPDATE customers SET chat=?,updated=? WHERE phone=?').bind(t,Date.now(),s.phone).run();
+        else await env.FILES.put('chat:'+s.tok,t,{expirationTtl:30*86400});
+        return J({ok:true});
+      }
+      if(b==='lead'&&m==='PUT'){
+        const q=await req.json().catch(()=>({}));const extra={};
+        if(q.city)extra.city=str(q.city,40);if(q.date)extra.date=str(q.date,12);if(q.note)extra.note=str(q.note,1500);
+        if(q.plan&&typeof q.plan==='object'){const pl=JSON.stringify(q.plan);if(pl.length<200000)extra.plan=JSON.parse(pl)}
+        extra.request=true;
+        const {l,isNew}=await touchLead(env,{name:s.name,phone:s.phone,email:s.email,verified:s.verified},extra,str(q.source,20)||'studio');
+        if(isNew||!l.notified){l.notified=true;await putLead(env,l,false);await notifyOwner(env,l)}
+        return J({lead:pubLead(l,true)});
+      }
+      return J({error:'Not found'},404);
+    }
+
+    /* ---------- employees only ---------- */
+    if(a==='staff'&&b==='start'&&m==='POST'){
+      if(!await limit(env,'staff:'+ipOf(req),10))return J({error:'Too many tries. Please wait a while.'},429);
+      const q=await req.json().catch(()=>({}));const ph=phoneOf(q.login),em=emailOf(q.login);
+      const e=(ph||em)&&await env.DB.prepare('SELECT * FROM employees WHERE active=1 AND (phone=? OR email=?)').bind(ph||'-',em||'-').first();
+      if(!e){await new Promise(r=>setTimeout(r,600));return J({error:'This mobile or email is not registered as a Harry Painter employee.'},403)}
+      const id=rnd(12);let need='password',to='';
+      if(e.email&&mailOn(env)){const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+        if(await sendMail(env,e.email,'Staff login code: '+code,codeMail(e.name,code))){need='code';to=mask(e.email);await env.FILES.put('sotp:'+id,JSON.stringify({h:await sha(id+code),emp:e.id,tries:0}),{expirationTtl:600})}}
+      if(need==='password'){if(!env.STAFF_PASSWORD)return J({error:'Staff login is not set up yet'},503);await env.FILES.put('sotp:'+id,JSON.stringify({emp:e.id,pw:true,tries:0}),{expirationTtl:600})}
+      return J({need,id,to,name:e.name});
+    }
+    if(a==='staff'&&b==='finish'&&m==='POST'){
+      const q=await req.json().catch(()=>({}));const id=str(q.id,40);const o=id&&await env.FILES.get('sotp:'+id,{type:'json'});
+      if(!o)return J({error:'This sign-in has expired. Start again.'},400);
+      const ok=o.pw?(typeof q.password==='string'&&!!env.STAFF_PASSWORD&&q.password===env.STAFF_PASSWORD):o.h===await sha(id+String(q.code||'').replace(/\D/g,''));
+      if(!ok){o.tries++;await new Promise(r=>setTimeout(r,600));if(o.tries>=5){await env.FILES.delete('sotp:'+id);return J({error:'Too many wrong tries. Start again.'},400)}await env.FILES.put('sotp:'+id,JSON.stringify(o),{expirationTtl:600});return J({error:o.pw?'Wrong staff password':'That code is not right'},401)}
+      await env.FILES.delete('sotp:'+id);
+      const e=await env.DB.prepare('SELECT * FROM employees WHERE id=? AND active=1').bind(o.emp).first();if(!e)return J({error:'Not allowed'},403);
+      const tok=await newSession(env,{role:'staff',emp:empOut(e)});return J({token:tok,me:{role:'staff',...empOut(e)}});
+    }
+    if(a==='staff'){
+      const s=await session(req,env);if(!s||s.role!=='staff')return J({error:'Employees only'},401);
+      const e=await env.DB.prepare('SELECT * FROM employees WHERE id=? AND active=1').bind(s.emp.id).first();if(!e){await env.FILES.delete('s:'+s.tok);return J({error:'Employees only'},401)}
+      const me=empOut(e);
+      if(b==='me'&&m==='GET')return J({me:{role:'staff',...me}});
+      if(b==='leads'&&!c&&m==='GET'){const {results}=await env.DB.prepare('SELECT data FROM leads ORDER BY created DESC LIMIT 500').all();return J(results.map(r=>JSON.parse(r.data)))}
+      if(b==='leads'&&c&&m==='PUT'){
+        const row=await env.DB.prepare('SELECT data FROM leads WHERE id=?').bind(c).first();if(!row)return J({error:'Not found'},404);
+        const l=JSON.parse(row.data),q=await req.json().catch(()=>({}));
+        if(STATUS.includes(q.status)&&q.status!==l.status){(l.notes=l.notes||[]).push({t:Date.now(),by:me.name,msg:'Status: '+q.status});l.status=q.status}
+        if(q.assign===true)l.pro={id:me.id,name:me.name};if(q.assign===false&&l.pro?.id===me.id)l.pro=null;
+        if(str(q.note,1500))(l.notes=l.notes||[]).push({t:Date.now(),by:me.name,msg:str(q.note,1500)});
+        await putLead(env,l,false);return J(l);
+      }
+      if(b==='team'){
+        if(!me.admin)return J({error:'Only the owner can manage employees'},403);
+        if(m==='GET'){const {results}=await env.DB.prepare('SELECT * FROM employees WHERE active=1 ORDER BY created').all();return J(results.map(empOut))}
+        if(m==='POST'){const q=await req.json().catch(()=>({}));const n=str(q.name,60),ph=phoneOf(q.phone),em=emailOf(q.email);
+          if(!n||(!ph&&!em))return J({error:'Add a name and a mobile number or email'},400);
+          const dup=await env.DB.prepare('SELECT id FROM employees WHERE active=1 AND (phone=? OR email=?)').bind(ph||'-',em||'-').first();
+          if(dup&&dup.id!==q.id)return J({error:'That mobile or email is already registered'},409);
+          if(q.id){await env.DB.prepare('UPDATE employees SET name=?,phone=?,email=?,admin=? WHERE id=?').bind(n,ph,em,q.admin?1:0,str(q.id,20)).run()}
+          else await env.DB.prepare('INSERT INTO employees(id,name,phone,email,admin,active,created) VALUES(?,?,?,?,?,1,?)').bind('HP-'+rnd(3).toUpperCase(),n,ph,em,q.admin?1:0,Date.now()).run();
+          return J({ok:true})}
+        if(m==='DELETE'&&c){if(c===me.id)return J({error:'You cannot remove yourself'},400);await env.DB.prepare('UPDATE employees SET active=0 WHERE id=?').bind(c).run();return J({ok:true})}
+      }
+      return J({error:'Not found'},404);
+    }
+
+    /* ---------- photos ---------- */
     if(a==='upload'&&m==='POST'){
-      let ok=await isStaff(req,env);
-      if(!ok){const t=toks(req);if(t.length){const r=await env.DB.prepare('SELECT 1 FROM leads WHERE token IN ('+t.map(()=>'?').join(',')+') LIMIT 1').bind(...t).first();ok=!!r}}
-      if(!ok){const n=+(await env.FILES.get('rate:'+(req.headers.get('cf-connecting-ip')||'x'))||0);if(n>80)return J({error:'Too many uploads'},429);await env.FILES.put('rate:'+(req.headers.get('cf-connecting-ip')||'x'),String(n+1),{expirationTtl:3600});ok=true}
+      const s=await session(req,env);
+      if(!s&&!await limit(env,'up:'+ipOf(req),60))return J({error:'Too many uploads'},429);
       const type=new URL(req.url).searchParams.get('type')||'';
       if(!/^(image|video)\/[a-z0-9.+-]+$/i.test(type))return J({error:'Only photos and videos'},415);
       const buf=await req.arrayBuffer();if(buf.byteLength>MAX_FILE)return J({error:'File is larger than 25 MB'},413);
       const key=rnd(12)+'.'+(type.split('/')[1].replace(/[^a-z0-9]/gi,'').slice(0,5)||'bin');
       await env.FILES.put('f:'+key,buf,{metadata:{type}});
-      return J({key});
+      return J({key,url:'/api/file/'+key});
     }
     if(a==='file'&&b&&m==='GET'){
       if(!/^[a-f0-9]{24}\.[a-z0-9]{1,5}$/.test(b))return new Response('Not found',{status:404});
@@ -83,10 +196,30 @@ export async function onRequest({request:req,env,params}){
   }catch(e){return J({error:'Server error'},500)}
 }
 
+/* ---------- voice: speech to text (Whisper) and natural speech (Aura) ---------- */
+async function aiOk(req,env){const k='ai:'+ipOf(req)+':'+Math.floor(Date.now()/36e5);const n=+(await env.FILES.get(k)||0);if(n>150)return false;await env.FILES.put(k,String(n+1),{expirationTtl:3700});return true}
+async function stt(req,env){
+  if(!env.AI)return J({error:'AI is not connected'},503);if(!await aiOk(req,env))return J({error:'Please try again in a while'},429);
+  const buf=await req.arrayBuffer();if(!buf.byteLength||buf.byteLength>4e6)return J({error:'Bad audio'},400);
+  let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
+  try{const r=await env.AI.run('@cf/openai/whisper-large-v3-turbo',{audio:btoa(s),task:'transcribe'});return J({text:str(r.text,600),lang:r.transcription_info?.language||''})}
+  catch(e){return J({text:'',error:'Could not hear that'},200)}
+}
+async function tts(req,env){
+  if(!env.AI)return J({error:'AI is not connected'},503);if(!await aiOk(req,env))return J({error:'later'},429);
+  const q=await req.json().catch(()=>({}));const text=str(q.text,500);if(!text)return J({error:'No text'},400);
+  try{const r=await env.AI.run('@cf/deepgram/aura-1',{text,speaker:'asteria'},{returnRawResponse:true});
+    if(r instanceof Response)return new Response(r.body,{headers:{'content-type':r.headers.get('content-type')||'audio/mpeg','cache-control':'no-store'}});
+    if(r instanceof ReadableStream)return new Response(r,{headers:{'content-type':'audio/mpeg'}});
+    if(r?.audio){const bin=Uint8Array.from(atob(r.audio),c=>c.charCodeAt(0));return new Response(bin,{headers:{'content-type':'audio/mpeg'}})}
+  }catch(e){}
+  return J({error:'No voice'},503);
+}
+
 /* Harry, the AI design assistant (Cloudflare Workers AI). Short, precise replies plus structured fields the studio can apply. */
 const HARRY_SYS=`You are Harry, the friendly fluffy painter mascot and design assistant of The Harry Painter, a painting, interior design and mural studio in India.
 Speak like a warm, sharp design consultant: clear, precise, encouraging. Reply in the customer's language (English, Hindi or Hinglish).
-Reply rules: one or two short sentences that show you understood, then exactly one short question about the next missing detail of the plan (what they need, the space, who lives there, which room, colours). No prices, discounts, timelines, guarantees, warranties or paint brand names. Never invent facts. If asked something outside painting, interiors or murals, steer back politely.
+Reply rules: one or two short sentences that show you understood, then exactly one short question about the next missing detail of the plan (what they need, the space, who lives there, which room, colours). Never give prices, costs, discounts, timelines, guarantees, warranties or paint brand names: if asked about cost, say our design executive shares it after a free site visit. Never invent facts. If asked something outside painting, interiors or murals, steer back politely.
 Field rules: only fill a field when the message clearly says it, using ONLY the keys before the colon in each option list. Ages: 0-6 is tiny, 7-12 is explorer, 13-17 is teen. intent is "answer" unless the customer explicitly asks to take a photo (capture), says they are finished (done), wants to undo, wants more or less paint, asks for the 3D walkthrough, or asks to book a visit.
 Options:
 SERVICES: SVC

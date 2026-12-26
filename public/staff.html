@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Employee portal · The Harry Painter</title>
+<link rel="icon" href="img/mascot-avatar.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f6f8fc;--card:#fff;--ink:#1b2440;--muted:#5d6479;--line:#e3e8f2;--plum:#1c2f5e;--coral:#2a63c4;--teal:#2fb3a6;--sun:#f6c344;--orange:#f2802a}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2,h3{font-family:Fredoka,sans-serif;font-weight:600;line-height:1.2;margin:0 0 8px}
+button,.btn{font:700 15px Nunito,sans-serif;border:0;border-radius:12px;padding:10px 16px;min-height:42px;background:var(--coral);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 0 #1d4a99}
+button:disabled{opacity:.6;cursor:default}
+button.ghost,.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+button.small,.btn.small{min-height:34px;padding:6px 12px;font-size:14px;border-radius:10px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);min-height:44px}
+label{display:block;font-weight:700;font-size:14px;margin:0 0 12px}label input,label select,label textarea{margin-top:6px;font-weight:400}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{background:var(--plum);color:#fff;position:sticky;top:0;z-index:5}
+.top .in{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px}
+.top img.logo{height:40px;width:auto}
+.top .who{margin-left:auto;display:flex;gap:10px;align-items:center;font-weight:700}
+.top button.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+main{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+.login{max-width:420px;margin:7vh auto;background:var(--card);border-radius:22px;padding:28px;box-shadow:0 20px 50px rgba(28,47,94,.12)}
+.login .h{display:flex;gap:12px;align-items:center;margin-bottom:18px}.login .h img{width:56px;height:56px;border-radius:50%}
+.err{color:#b3261e;font-weight:700;min-height:1.3em;margin:0 0 10px}
+.note{color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.tabs button[aria-pressed=true]{background:var(--plum);color:#fff;box-shadow:none}
+.tabs .n{background:rgba(127,140,170,.2);border-radius:999px;padding:0 8px;font-size:12px}
+.tools{display:flex;gap:10px;margin:0 0 16px}.tools input{max-width:360px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.lead{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 1px 0 var(--line),0 8px 24px rgba(28,47,94,.06);display:flex;flex-direction:column;gap:10px}
+.lead .hd{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.lead h3{margin:0;font-size:20px}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+.s-new{background:#fff1c2;color:#6b4a00}.s-called{background:#dbe7ff;color:#173a7a}.s-visit{background:#e4dcff;color:#3b2582}.s-won{background:#cdf2e1;color:#0c5a3a}.s-lost{background:#eceff4;color:#55607a}
+.ok{background:#cdf2e1;color:#0c5a3a}.no{background:#ffe1dc;color:#8a2516}
+.meta{font-size:14px;color:var(--muted)}.meta b{color:var(--ink)}
+.contact{display:flex;gap:8px;flex-wrap:wrap}
+.rooms{display:flex;flex-wrap:wrap;gap:6px}.rooms span{background:var(--bg);border-radius:10px;padding:4px 10px;font-size:13px;font-weight:700}
+.rooms i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.ph{display:flex;gap:6px;overflow-x:auto}.ph img{width:96px;height:72px;object-fit:cover;border-radius:10px;display:block}
+.notes{font-size:13px;color:var(--muted);max-height:120px;overflow:auto;margin:0;padding-left:18px}
+.st{display:flex;gap:6px;flex-wrap:wrap}.st button{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);min-height:32px;padding:4px 10px;font-size:13px}
+.st button[aria-pressed=true]{background:var(--plum);color:#fff;box-shadow:none}
+.addn{display:flex;gap:6px}.addn input{min-height:38px}
+.empty{text-align:center;padding:50px 20px;color:var(--muted);background:var(--card);border-radius:18px}
+.empty img{width:120px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
+.team{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--card);border-radius:18px;padding:20px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.team{grid-template-columns:minmax(0,1fr)}.top .nm,.top .pt{display:none}.top img.logo{height:32px}table{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a href="/"><img class="logo" src="img/logo-paint-sm.webp" alt="The Harry Painter"></a><b class="pt" style="font-family:Fredoka;font-size:18px">Employee portal</b><div class="who" id="who"></div></div></header>
+<main id="main"></main>
+<script>
+(()=>{
+const Q=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VN={tiny:'Little dreamers',explorer:'Explorers',teen:'Teen zone',young:'First place',grown:'Grown-up calm',luxe:'Royal luxe',coastal:'Coastal calm',artsy:'Bold and artsy',focus:'Focus and flow'};
+const ST=[['new','New'],['called','Called'],['visit','Visit booked'],['won','Won'],['lost','Not interested']];
+const STN=Object.fromEntries(ST);
+let tok=localStorage.getItem('hp_staff_tok')||'',me=null,leads=[],view={tab:'new',q:'',page:'leads'},flow=null,poll;
+async function api(p,o={}){const h={...(o.headers||{})};if(tok)h.authorization='Bearer '+tok;if(o.body)h['content-type']='application/json';
+  const r=await fetch('/api/'+p,{...o,headers:h});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'Something went wrong');e.status=r.status;throw e}return j}
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const urlOk=u=>/^\/api\/file\/[A-Za-z0-9._-]+$/.test(String(u||''))?u:'';
+
+function drawWho(){Q('#who').innerHTML=me?`<span class="nm">${esc(me.name)}</span><button class="ghost small" id="out">Log out</button>`:'';const o=Q('#out');if(o)o.onclick=logout}
+async function logout(){try{await api('logout',{method:'POST'})}catch{}tok='';localStorage.removeItem('hp_staff_tok');me=null;clearInterval(poll);drawWho();drawLogin()}
+
+/* ---------- login: registered employees only ---------- */
+function drawLogin(err){
+  Q('#main').innerHTML=`<form class="login" id="lf" novalidate><div class="h"><img src="img/mascot-avatar.jpg" alt=""><div><h2>Employee login</h2><p class="note" style="margin:0">For Harry Painter employees only.</p></div></div>
+  <div id="s1" ${flow?'hidden':''}><label>Work email or mobile number<input id="login" autocomplete="username" placeholder="name@example.com or 98xxxxxxxx"></label></div>
+  <div id="s2" ${flow?'':'hidden'}>${flow?`<p>Hi <b>${esc(flow.name)}</b>.</p>${flow.need==='code'?`<label>Code we sent to ${esc(flow.to)}<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>`:`<label>Staff password<input id="pw" type="password" autocomplete="current-password"></label>`}<button type="button" class="ghost small" id="back" style="margin-bottom:12px">Use another login</button>`:''}</div>
+  <p class="err" id="err" role="alert">${esc(err||'')}</p><button type="submit" id="go">${flow?'Sign in':'Continue'}</button></form>`;
+  const f=Q('#lf');(Q('#code')||Q('#pw')||Q('#login')).focus();
+  if(Q('#back'))Q('#back').onclick=()=>{flow=null;drawLogin()};
+  f.onsubmit=async e=>{e.preventDefault();const go=Q('#go');go.disabled=true;Q('#err').textContent='';
+    try{
+      if(!flow){const v=Q('#login').value.trim();if(!v){Q('#err').textContent='Enter your work email or mobile number';return}
+        flow=await api('staff/start',{method:'POST',body:JSON.stringify({login:v})});drawLogin();return}
+      const r=await api('staff/finish',{method:'POST',body:JSON.stringify({id:flow.id,code:Q('#code')?.value||'',password:Q('#pw')?.value||''})});
+      tok=r.token;localStorage.setItem('hp_staff_tok',tok);me=r.me;flow=null;start();
+    }catch(x){if(/expired|start again/i.test(x.message))flow=null;drawLogin(x.message)}finally{const g=Q('#go');if(g)g.disabled=false}};
+}
+
+/* ---------- leads ---------- */
+async function load(){try{leads=await api('staff/leads');draw()}catch(e){if(e.status===401)logout()}}
+async function start(){drawWho();Q('#main').innerHTML='<div class="empty">Loading leads…</div>';await load();clearInterval(poll);poll=setInterval(()=>{if(!document.querySelector('.addn input:focus'))load()},30000)}
+const stOf=l=>STN[l.status]?l.status:'new';
+function draw(){
+  if(view.page==='team')return drawTeam();
+  const cnt=Object.fromEntries(ST.map(([k])=>[k,leads.filter(l=>stOf(l)===k).length]));
+  const q=view.q.toLowerCase();
+  const list=leads.filter(l=>(view.tab==='all'||stOf(l)===view.tab||(view.tab==='mine'&&l.pro?.id===me.id))&&(!q||[l.name,l.phone,l.city,l.email].join(' ').toLowerCase().includes(q)));
+  Q('#main').innerHTML=`<div class="bar" style="justify-content:space-between;margin-bottom:12px"><h1 style="margin:0">Leads</h1>${me.admin?'<button class="ghost small" id="toTeam">Manage employees</button>':''}</div>
+  <div class="tabs">${ST.map(([k,n])=>`<button data-tab="${k}" aria-pressed="${view.tab===k}">${n} <span class="n">${cnt[k]}</span></button>`).join('')}<button data-tab="mine" aria-pressed="${view.tab==='mine'}">Mine</button><button data-tab="all" aria-pressed="${view.tab==='all'}">All <span class="n">${leads.length}</span></button></div>
+  <div class="tools"><input id="q" type="search" placeholder="Search name, mobile, city" value="${esc(view.q)}"></div>
+  ${list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty"><img src="img/mascot.webp" alt=""><p>No leads here yet.</p></div>`}`;
+  Q('#q').oninput=e=>{view.q=e.target.value;const p=e.target.selectionStart;draw();const n=Q('#q');n.focus();n.setSelectionRange(p,p)};
+  Q('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){view.tab=b.dataset.tab;draw()}};
+  if(Q('#toTeam'))Q('#toTeam').onclick=()=>{view.page='team';draw()};
+}
+function card(l){
+  const p=l.plan||{};const rooms=Array.isArray(p.rooms)?p.rooms:[];const ph=rooms.flatMap(r=>(r.photos||[]).map(x=>({u:urlOk(x.preview?.url)||urlOk(x.photo?.url),a:r.n+', '+(x.wall||'')}))).filter(x=>x.u);
+  const tel=String(l.phone||'').replace(/\D/g,'');
+  const needs=Array.isArray(p.services)?p.services.join(', '):(l.svc||'');
+  return `<article class="lead" data-id="${esc(l.id)}">
+  <div class="hd"><div><h3>${esc(l.name||'No name')}</h3><div class="meta">${esc(l.city||'City not given')} · ${l.created?ago(l.created):''}${l.source?' · from '+esc(l.source):''}</div></div>
+    <div style="text-align:right"><span class="pill s-${stOf(l)}">${esc(STN[stOf(l)])}</span><br><span class="pill ${l.verified?'ok':'no'}" style="margin-top:4px">${l.verified?'Verified':'Not verified'}</span></div></div>
+  <div class="contact">${tel?`<a class="btn small" href="tel:+91${esc(tel)}">Call ${esc(tel)}</a><a class="btn small ghost" href="https://wa.me/91${esc(tel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${l.email?`<a class="btn small ghost" href="mailto:${esc(l.email)}">Email</a>`:''}</div>
+  <div class="meta">${needs?`Needs: <b>${esc(needs)}</b><br>`:''}${p.home||l.ptype?`Space: <b>${esc(p.home||l.ptype)}</b>${Array.isArray(p.house)&&p.house.length?' · '+esc(p.house.join(', ')):''}<br>`:''}${l.date?`Visit day: <b>${esc(l.date)}</b><br>`:''}${l.pro?`Handled by: <b>${esc(l.pro.name)}</b>`:'Not assigned yet'}</div>
+  ${rooms.length?`<div class="rooms">${rooms.map(r=>`<span>${r.hex?`<i style="background:${esc(/^#[0-9a-f]{6}$/i.test(r.hex)?r.hex:'#ccc')}"></i>`:''}${esc(r.n)}${r.vibe?' · '+esc(r.vibeName||VN[r.vibe]||r.vibe):''}${r.mural?' · '+esc(r.mural)+' mural':''}</span>`).join('')}</div>`:(l.rooms?`<div class="meta">Rooms: ${esc(l.rooms)}</div>`:'')}
+  ${ph.length?`<div class="ph">${ph.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener"><img src="${esc(x.u)}" alt="${esc(x.a)}" loading="lazy"></a>`).join('')}</div>`:''}
+  ${l.note?`<div class="meta">Customer said: ${esc(l.note)}</div>`:''}
+  ${(l.notes||[]).length?`<ul class="notes">${l.notes.slice(-6).map(n=>`<li>${esc(n.by)}: ${esc(n.msg)} <span>(${ago(n.t)})</span></li>`).join('')}</ul>`:''}
+  <div class="st" role="group" aria-label="Status">${ST.map(([k,n])=>`<button data-st="${k}" aria-pressed="${stOf(l)===k}">${n}</button>`).join('')}</div>
+  <div class="bar">${l.pro?.id===me.id?'<button class="small ghost" data-as="0">Unassign me</button>':`<button class="small ghost" data-as="1">${l.pro?'Take over':'Assign to me'}</button>`}</div>
+  <form class="addn"><input placeholder="Add a note, e.g. called, visit on Sunday" aria-label="Note"><button class="small">Add</button></form>
+  </article>`;
+}
+document.addEventListener('click',async e=>{const c=e.target.closest('.lead');if(!c)return;const id=c.dataset.id;const b=e.target.closest('[data-st],[data-as]');if(!b)return;
+  const body=b.dataset.st?{status:b.dataset.st}:{assign:b.dataset.as==='1'};b.disabled=true;
+  try{const l=await api('staff/leads/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify(body)});leads=leads.map(x=>x.id===id?l:x);draw()}catch(x){alert(x.message)}});
+document.addEventListener('submit',async e=>{const f=e.target.closest('.addn');if(!f)return;e.preventDefault();const id=f.closest('.lead').dataset.id,i=f.querySelector('input');if(!i.value.trim())return;
+  try{const l=await api('staff/leads/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({note:i.value})});leads=leads.map(x=>x.id===id?l:x);draw()}catch(x){alert(x.message)}});
+
+/* ---------- employees (owner only) ---------- */
+async function drawTeam(msg){
+  let team=[];try{team=await api('staff/team')}catch(x){view.page='leads';return draw()}
+  Q('#main').innerHTML=`<div class="bar" style="justify-content:space-between;margin-bottom:16px"><h1 style="margin:0">Employees</h1><button class="ghost small" id="toLeads">Back to leads</button></div>
+  <div class="team"><table><thead><tr><th>Name</th><th>Mobile</th><th>Email</th><th></th></tr></thead><tbody>${team.map(t=>`<tr><td><b>${esc(t.name)}</b>${t.admin?' <span class="pill s-visit">Owner</span>':''}</td><td>${esc(t.phone||'-')}</td><td>${esc(t.email||'-')}</td><td>${t.id===me.id?'':`<button class="small ghost" data-del="${esc(t.id)}">Remove</button>`}</td></tr>`).join('')}</tbody></table>
+  <form class="card" id="addEmp"><h3>Add an employee</h3><p class="note">Only people on this list can open the employee portal.</p>
+    <label>Name<input id="eName"></label><label>Mobile number<input id="ePhone" inputmode="tel"></label><label>Work email<input id="eMail" type="email"></label>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="eAdmin" style="width:auto;min-height:0;margin:0">Can manage employees</label>
+    <p class="err" id="eErr">${esc(msg||'')}</p><button>Add employee</button></form></div>`;
+  Q('#toLeads').onclick=()=>{view.page='leads';draw()};
+  Q('#addEmp').onsubmit=async e=>{e.preventDefault();try{await api('staff/team',{method:'POST',body:JSON.stringify({name:Q('#eName').value,phone:Q('#ePhone').value,email:Q('#eMail').value,admin:Q('#eAdmin').checked})});drawTeam()}catch(x){Q('#eErr').textContent=x.message}};
+  Q('.team table').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b||!confirm('Remove this employee? They will no longer be able to log in.'))return;try{await api('staff/team/'+b.dataset.del,{method:'DELETE'});drawTeam()}catch(x){alert(x.message)}};
+}
+
+(async()=>{if(!tok)return drawLogin();try{me=(await api('staff/me')).me;start()}catch{tok='';localStorage.removeItem('hp_staff_tok');drawLogin()}})();
+})();
+</script>
+</body>
+</html>
