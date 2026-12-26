@@ -9,8 +9,5 @@ Painting, interior design and mural studio website: guided design studio, bookin
 ## Hosting: Cloudflare Pages, connected to this repo
 Every push to `main` deploys automatically.
 
-Project settings (Settings, then Functions or Variables):
-- Build command: none. Build output directory: `public`
-- D1 binding `DB` → database `harrypainter` (run `schema.sql` once)
-- KV binding `FILES` → namespace `harrypainter-files`
+Bindings for the database and photo storage are in `wrangler.toml`. Set this one secret in the project settings:
 - Secret `STAFF_PASSWORD` → the team password for the staff portal
