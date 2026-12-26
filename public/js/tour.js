@@ -70,7 +70,7 @@ export function open(rooms,opts={}){
           const lin=new THREE.Mesh(keep(new THREE.BoxGeometry(GAP,0.02,DW)),trimMat);lin.position.set(RW/2+GAP/2,DH,0);g.add(lin)}}
     });
     // room name on the floor near the entrance, shown in the overview
-    const lc=document.createElement('canvas');lc.width=512;lc.height=128;const lg=lc.getContext('2d');lg.font='700 64px Poppins, Montserrat, sans-serif';lg.textAlign='center';lg.textBaseline='middle';lg.fillStyle='rgba(43,27,61,.85)';lg.fillText(r.name||`Room ${i+1}`,256,64);
+    const lc=document.createElement('canvas');lc.width=512;lc.height=128;const lg=lc.getContext('2d');lg.font='700 64px Nunito, Fredoka, sans-serif';lg.textAlign='center';lg.textBaseline='middle';lg.fillStyle='rgba(43,27,61,.85)';lg.fillText(r.name||`Room ${i+1}`,256,64);
     const lt=keep(new THREE.CanvasTexture(lc));lt.colorSpace=THREE.SRGBColorSpace;const lab=new THREE.Mesh(keep(new THREE.PlaneGeometry(2,0.5)),keep(new THREE.MeshBasicMaterial({map:lt,transparent:true,depthWrite:false})));lab.rotation.x=-Math.PI/2;lab.position.set(0,0.01,1.4);g.add(lab);
   });
   // chips

@@ -5,27 +5,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Harry Painter</title>
 <link rel="icon" href="img/mascot-avatar.jpg">
-<meta name="claude:search" content="Website and design studio for The Harry Painter, a painting, interior design and mural company that paints by vibe, from kids' rooms to grown-up homes, villas and offices. A guided chat asks what you want, builds your home room by room and paints a live visual of each room with your chosen vibe, feature wall and mural, then writes your home's story and books a site visit. Includes an employee portal for leads and a customer account. White wall hero where a paint roller paints the logo, coral and plum colours, Montserrat and Poppins type.">
+<meta name="claude:search" content="Website and design studio for The Harry Painter, a painting, interior design and mural company that paints by vibe, from kids' rooms to grown-up homes, villas and offices. A guided chat asks what you want, builds your home room by room and paints a live visual of each room with your chosen vibe, feature wall and mural, then writes your home's story and books a site visit. Includes an employee portal for leads and a customer account. White wall hero where a paint roller paints the logo, coral and plum colours, Fredoka and Nunito type.">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="js/recolor.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17121d);--ink:light-dark(#22172e,#f3eef5);--card:light-dark(#ffffff,#211a29);--line:light-dark(#e6e1ea,#3a3045);--muted:light-dark(#655b6e,#b9aec4);--soft:light-dark(#f3f6f7,#1d1824);--plum:#2b1b3d;--coral:#f0614f;--teal:#0f7c78;--sun:#ffd23f;--mint:#2fbf8f}
+:root{color-scheme:light dark;--bg:light-dark(#fffaf1,#141a2b);--ink:light-dark(#1b2440,#eef2fb);--card:light-dark(#ffffff,#1c2438);--line:light-dark(#efe4d2,#2f3a55);--muted:light-dark(#5d6479,#aab3c8);--soft:light-dark(#fdf3e2,#182036);--plum:#1c2f5e;--coral:#2a63c4;--orange:#f2802a;--teal:#2fb3a6;--sun:#f6c344;--mint:#2fbf8f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Montserrat,Poppins,sans-serif;font-weight:700;line-height:1.15;margin:0 0 .4em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.15;margin:0 0 .4em}
 h2{font-size:clamp(28px,4vw,42px)}h3{font-size:20px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-section.band{padding:96px 0}@media(max-width:600px){section.band{padding:64px 0}.studio{padding:48px 0 56px!important}}section.band>.wrap>h2{text-align:center;font-size:clamp(32px,5vw,54px);letter-spacing:-.025em}section.band>.wrap>h2+p{text-align:center;max-width:40em;margin:0 auto 40px;color:var(--muted);font-size:18px}
-button,.btn{font:600 15px Poppins,sans-serif;border:0;border-radius:999px;padding:13px 24px;transition:transform .15s,box-shadow .15s;min-height:44px;cursor:pointer;background:var(--coral);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+section.band{padding:96px 0}@media(max-width:600px){section.band{padding:64px 0}.studio{padding:48px 0 56px!important}}section.band>.wrap>h2{text-align:center;font-size:clamp(32px,5vw,54px);letter-spacing:-.01em}section.band>.wrap>h2+p{text-align:center;max-width:40em;margin:0 auto 40px;color:var(--muted);font-size:18px}
+button,.btn{font:600 15px Nunito,sans-serif;border:0;border-radius:999px;padding:13px 24px;transition:transform .15s,box-shadow .15s;min-height:44px;cursor:pointer;background:var(--coral);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
 button.ghost,.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 button.small{padding:8px 16px;min-height:38px;font-size:14px}
 button:not(:disabled):active,.btn:active{transform:scale(.97)}
 button:disabled{opacity:.45;cursor:not-allowed}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-input,select,textarea{font:16px Poppins,sans-serif;width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+input,select,textarea{font:16px Nunito,sans-serif;width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
 label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}label>input,label>select,label>textarea{margin-top:5px;font-weight:400}
 .muted{color:var(--muted)}.note{font-size:13px;color:var(--muted)}
 .grid{display:grid;gap:20px}
@@ -33,10 +33,10 @@ label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}label>inpu
 .pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--line)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 [hidden]{display:none!important}
-.roller-ink .lt{font:800 92px Montserrat,sans-serif}
+.roller-ink .lt{font:800 92px Fredoka,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.hguide{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.hguide{transition:opacity .3s;position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
 .hguide>*{pointer-events:auto}
 .hfab{width:68px;height:68px;padding:0;border-radius:50%;background:#3dbfb1;box-shadow:0 12px 28px rgba(43,27,61,.3),0 0 0 4px #fff;justify-content:center;position:relative;overflow:visible}
 .hfab img{width:100%;height:100%;border-radius:50%;object-fit:cover}
@@ -52,7 +52,7 @@ label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}label>inpu
 .mascot{transition:transform .25s ease-out;cursor:pointer;transform-style:preserve-3d}
 .hcheer{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:150;display:flex;align-items:flex-end;gap:4px;pointer-events:none;animation:cheerin .55s cubic-bezier(.3,1.5,.5,1)}
 .hcheer img{width:150px;height:auto;filter:drop-shadow(0 12px 18px rgba(0,0,0,.25))}
-.hcheer p{margin:0 0 120px -10px;background:var(--plum);color:#fff;font:700 16px Montserrat,sans-serif;padding:12px 16px;border-radius:18px 18px 18px 4px;box-shadow:0 12px 30px rgba(0,0,0,.25);white-space:nowrap}
+.hcheer p{margin:0 0 120px -10px;background:var(--plum);color:#fff;font:700 16px Fredoka,sans-serif;padding:12px 16px;border-radius:18px 18px 18px 4px;box-shadow:0 12px 30px rgba(0,0,0,.25);white-space:nowrap}
 .hcheer.out{animation:cheerout .45s ease-in forwards}
 @keyframes cheerin{from{transform:translate(-50%,110%)}to{transform:translate(-50%,0)}}
 @keyframes cheerout{to{transform:translate(-50%,110%)}}
@@ -65,14 +65,17 @@ body[data-harry=talking] .sbar .stitle img,body[data-harry=talking] .clog .msg.b
 body[data-harry=listening] .sbar .stitle img{box-shadow:0 0 0 3px var(--coral);animation:pulse 1.2s infinite}
 .hwait{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle at 50% 60%,#fdf1dc,#f3ece2)}
 .hwait img{height:72%;width:auto;animation:idle 3s ease-in-out infinite}
-.hwait p{margin:0;font:600 14px Montserrat,sans-serif;color:#5b4f66}
+.hwait p{margin:0;font:600 14px Fredoka,sans-serif;color:#5b4f66}
 @keyframes idle{50%{transform:translateY(-6px) rotate(-1.5deg)}}
 .canvas.empty .cinfo,.canvas.empty .est{display:none}
 @media(max-width:560px){.hbub{max-width:240px;padding:12px 14px 10px}.hbub p{font-size:13px}}
+.hlogo img,.flogo img{width:100%;height:100%;object-fit:contain;object-position:left center;display:block}footer .flogo{height:56px}
+.btn:not(.ghost):not(.small),.hcta .btn:not(.ghost){box-shadow:0 4px 0 #1d4a99}
+.btn:not(.ghost):active{transform:translateY(2px);box-shadow:0 2px 0 #1d4a99}
 .hempty{display:block;width:130px;height:auto;margin:0 auto 10px}
 .t3-guide{position:absolute;left:16px;bottom:86px;display:flex;align-items:flex-end;gap:8px;max-width:min(360px,calc(100% - 32px));pointer-events:none}
 .t3-guide img{width:54px;height:54px;border-radius:50%;box-shadow:0 0 0 3px #fff;flex:none}
-.t3-guide p{margin:0;background:#fff;color:#2b1b3d;padding:10px 14px;border-radius:16px 16px 16px 4px;font:500 14px/1.4 Poppins,sans-serif;box-shadow:0 10px 26px #0005}
+.t3-guide p{margin:0;background:#fff;color:#1c2f5e;padding:10px 14px;border-radius:16px 16px 16px 4px;font:500 14px/1.4 Nunito,sans-serif;box-shadow:0 10px 26px #0005}
 .t3-guide p:empty{display:none}
 .t3-guide.pop p{animation:bubin .35s ease-out}
 @media (prefers-reduced-motion:reduce){.mascot{transform:none!important}}
@@ -83,9 +86,9 @@ body[data-harry=listening] .sbar .stitle img{box-shadow:0 0 0 3px var(--coral);a
 header.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);box-shadow:0 1px 0 var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:22px;min-height:70px;flex-wrap:wrap}
 .hlogo{display:block;width:200px;height:48px;color:var(--ink)}
-.hlogo svg{width:100%;height:100%;overflow:visible}
+.hlogo svg{width:100%;height:100%;overflow:visible}.hlogo img,.flogo img{width:100%;height:100%;object-fit:contain;object-position:left center;display:block}
 nav.main{display:flex;gap:22px;flex:1;flex-wrap:wrap}
-nav.main a{color:var(--ink);text-decoration:none;font:500 14px Poppins,sans-serif}nav.main a:hover{color:var(--coral)}nav.main{justify-content:flex-end;align-items:center}nav.main .navcta{color:var(--coral);font-weight:600}
+nav.main a{color:var(--ink);text-decoration:none;font:500 14px Nunito,sans-serif}nav.main a:hover{color:var(--coral)}nav.main{justify-content:flex-end;align-items:center}nav.main .navcta{color:var(--coral);font-weight:600}
 #who{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #who button.ghost{color:var(--coral)}
 .menuBtn{display:none;background:transparent;color:var(--ink);padding:8px;min-height:44px;min-width:44px;justify-content:center;border-radius:12px}
@@ -95,7 +98,7 @@ nav.main a{color:var(--ink);text-decoration:none;font:500 14px Poppins,sans-seri
 nav.main{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;background:var(--bg);box-shadow:0 12px 24px rgba(43,27,61,.12);padding:6px 20px 14px;border-top:1px solid var(--line)}
 nav.main.open{display:flex}nav.main a{padding:13px 0;font-size:16px;border-bottom:1px solid var(--line)}nav.main a:last-child{border-bottom:0}
 nav.main .mOut{display:block}}
-nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;text-align:left;font:500 16px Poppins,sans-serif;min-height:0}
+nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;text-align:left;font:500 16px Nunito,sans-serif;min-height:0}
 </style>
 <header class="top"><div class="wrap">
   <a class="hlogo" href="./" id="hLogo" aria-label="The Harry Painter, home"></a>
@@ -105,9 +108,43 @@ nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;te
 </div></header>
 <div id="site">
 <style>
+.prun{position:relative;height:320vh;background:#ddd8d2}
+.prun .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.prun .bg,.prun .bgp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.prun .bgp{clip-path:inset(0 100% 0 0)}
+.prun .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,12,28,.35),rgba(20,12,28,0) 30%,rgba(20,12,28,0) 70%,rgba(20,12,28,.35))}
+.prun .logo{position:absolute;left:50%;width:min(84vw,1120px);transform:translateX(-50%);clip-path:inset(0 100% 0 0);filter:drop-shadow(0 2px 1px rgba(0,0,0,.18))}
+.prun .harry{position:absolute;bottom:2vh;height:min(60vh,92vw);width:auto;will-change:transform,left;filter:drop-shadow(0 24px 24px rgba(0,0,0,.35));pointer-events:none}
+.prun .hint{white-space:nowrap;position:absolute;left:50%;bottom:5vh;transform:translateX(-50%);background:rgba(255,255,255,.92);color:#1b2440;border-radius:999px;padding:10px 18px;font:600 14px Fredoka,sans-serif;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.prun .hint i{width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;animation:nudge 1.4s infinite}
+@keyframes nudge{50%{transform:translateY(4px) rotate(45deg)}}
+.prun .copy{position:absolute;left:0;right:0;top:9vh;text-align:center;padding:0 20px;opacity:0;transform:translateY(20px);color:#fff;text-shadow:0 2px 18px rgba(20,12,28,.45)}
+.prun .copy h1{font-size:clamp(34px,5vw,64px);line-height:1.04;letter-spacing:-.01em;margin:0 auto 14px;max-width:14em;font-weight:800}
+.prun .copy p{font-size:clamp(16px,1.6vw,19px);max-width:34em;margin:0 auto 22px}
+.prun .copy .btn{text-shadow:none;padding:15px 28px;font-size:16px}
+.prun .copy .btn.ghost{background:rgba(255,255,255,.92);color:#1b2440;box-shadow:none}
+.prun .cap{position:absolute;right:14px;bottom:10px;font-size:11px;color:rgba(255,255,255,.75)}
+@media(prefers-reduced-motion:reduce){.prun{height:100vh}.prun .bgp,.prun .logo{clip-path:none}.prun .copy{opacity:1;transform:none}.prun .hint{display:none}}
+</style>
+<section class="prun" id="paintRun" aria-label="Harry paints The Harry Painter on a real wall">
+  <div class="pin">
+    <img class="bg" src="img/hero-wall.jpg" alt="An empty dining room with plain grey walls and a wooden floor">
+    <canvas class="bgp" id="prPaint" aria-hidden="true"></canvas>
+    <div class="shade"></div>
+    <img class="logo" id="prLogo" src="img/logo-paint.webp" alt="The Harry Painter, painted on the wall">
+    <div class="copy" id="prCopy">
+      <h1>Walls painted around the people who live in them</h1>
+      <p>Painting, interiors and hand-painted murals for flats, villas and offices. Show Harry your home with your phone camera and see every room in your colours first.</p>
+      <div class="hcta" style="justify-content:center;margin:0"><a class="btn" href="studio.html" data-go>Talk to Harry</a><a class="btn ghost" href="#top">Try a colour</a></div>
+    </div>
+    <img class="harry" id="prHarry" src="img/mascot.webp" alt="">
+    <div class="hint" id="prHint"><i></i>Scroll to watch Harry paint</div>
+  </div>
+</section>
+<style>
 .hero{background:var(--bg);position:relative;overflow:hidden}
 .hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center;padding-top:64px;padding-bottom:72px}
-.hcopy h1{font-size:clamp(38px,5.2vw,68px);line-height:1.03;letter-spacing:-.035em;margin:0 0 22px;font-weight:800;max-width:11.5em}
+.hcopy .hh{font-size:clamp(32px,4.2vw,54px);line-height:1.03;letter-spacing:-.01em;margin:0 0 22px;font-weight:800;max-width:11.5em}
 .lede{font-size:clamp(17px,1.6vw,19px);max-width:31em;margin:0;color:var(--muted)}
 .hcta{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 0}
 .hcta .btn{padding:15px 28px;font-size:16px}
@@ -117,15 +154,15 @@ nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;te
 .starts button{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);padding:8px 16px;min-height:38px;font-size:14px}
 .starts button:hover{box-shadow:inset 0 0 0 2px var(--ink)}
 .hfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:36px 0 0;padding:22px 0 0;border-top:1px solid var(--line)}
-.hfacts div{font-size:14px;color:var(--muted);line-height:1.4}.hfacts b{display:block;color:var(--ink);font:700 15px Montserrat,sans-serif;margin-bottom:2px}
+.hfacts div{font-size:14px;color:var(--muted);line-height:1.4}.hfacts b{display:block;color:var(--ink);font:700 15px Fredoka,sans-serif;margin-bottom:2px}
 .livewall{position:relative;margin:0}
 .lwimg{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:3/2;background:var(--line);box-shadow:0 30px 60px -20px rgba(43,27,61,.35)}
 .lwimg canvas,.lwimg img{width:100%;height:100%;object-fit:cover;display:block}
-.lwbar{position:absolute;left:16px;right:16px;bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,255,255,.94);color:#22172e;border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);flex-wrap:wrap}
-.lwbar span{font:600 14px Montserrat,sans-serif}.lwbar small{display:block;font:400 12px Poppins,sans-serif;color:#655b6e}
+.lwbar{position:absolute;left:16px;right:16px;bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,255,255,.94);color:#1b2440;border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);flex-wrap:wrap}
+.lwbar span{font:600 14px Fredoka,sans-serif}.lwbar small{display:block;font:400 12px Nunito,sans-serif;color:#655b6e}
 .lwsw{display:flex;gap:8px}
 .lwsw button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
-.lwsw button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px #22172e}
+.lwsw button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px #1b2440}
 .lwsw .orig{background:conic-gradient(#eee 0 50%,#bbb 0)}
 .mascot{position:absolute;left:-74px;bottom:-46px;width:min(40%,250px);pointer-events:none;filter:drop-shadow(0 18px 22px rgba(43,27,61,.28))}
 .livewall .lwbar{left:150px}
@@ -135,17 +172,17 @@ nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;te
 .hphotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-bottom:64px}
 .hphotos figure{margin:0;position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/5}
 .hphotos img{width:100%;height:100%;object-fit:cover;display:block}
-.hphotos figcaption{position:absolute;left:10px;bottom:10px;background:#fff;color:#22172e;font:600 13px Montserrat,sans-serif;padding:5px 11px;border-radius:8px}
+.hphotos figcaption{position:absolute;left:10px;bottom:10px;background:#fff;color:#1b2440;font:600 13px Fredoka,sans-serif;padding:5px 11px;border-radius:8px}
 @media(max-width:760px){.hphotos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .promise{background:var(--plum);color:#fff}
 .promise .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;padding-top:22px;padding-bottom:22px}
-.promise div{display:flex;align-items:center;gap:12px;font:600 15px/1.3 Montserrat,sans-serif}
-.promise i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--coral)}
+.promise div{display:flex;align-items:center;gap:12px;font:600 15px/1.3 Fredoka,sans-serif}
+.promise i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--orange)}
 </style>
 <section class="hero" id="top"><div class="wrap hgrid">
   <div class="hcopy">
-    <h1>Walls painted around the people who live in them</h1>
-    <p class="lede">Painting, interiors and hand-painted murals for flats, villas and offices. Walk Harry, our design assistant, through your home with your phone camera and see every room in your colours before a brush touches a wall.</p>
+    <h2 class="hh">Try any colour on a real wall</h2>
+    <p class="lede">Tap a colour and the side wall in this real bedroom repaints itself, light and shadow kept. Harry does the same with photos of your own rooms.</p>
     <div class="hcta"><a class="btn" href="studio.html" data-go>Talk to Harry</a><a class="btn ghost" href="#services">See what we do</a></div>
     <div class="starts" id="starts"><span class="note">Or start with</span>
       <button data-quick="kidsmural">Kids' room mural</button><button data-quick="2bhk">2BHK repaint</button><button data-quick="office">Office</button><button data-quick="villa">Villa</button>
@@ -197,12 +234,12 @@ nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;te
 .mcar{min-width:0}.mtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;border-radius:20px;scrollbar-width:none}.mtrack::-webkit-scrollbar{display:none}
 .mtrack figure{flex:0 0 100%;scroll-snap-align:start;margin:0;position:relative;min-width:0}
 .mtrack img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;border-radius:20px}
-.mtrack figcaption{position:absolute;left:14px;bottom:14px;background:#fff;color:#22172e;font:600 14px Poppins,sans-serif;padding:6px 14px;border-radius:999px}
+.mtrack figcaption{position:absolute;left:14px;bottom:14px;background:#fff;color:#1b2440;font:600 14px Nunito,sans-serif;padding:6px 14px;border-radius:999px}
 .mnav{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.mnav button{color:#fff}
 .mthemes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.mthemes button{padding:0;display:block;background:#fff;border-radius:12px;overflow:hidden;min-height:0;text-transform:none;letter-spacing:0;color:#22172e}
-.mthemes svg{width:100%;height:auto;display:block}
-.mthemes b{display:block;font:600 13px Montserrat,sans-serif;padding:6px 8px}
+.mthemes button{padding:0;display:block;background:#fff;border-radius:12px;overflow:hidden;min-height:0;text-transform:none;letter-spacing:0;color:#1b2440}
+.mthemes img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.mthemes b{display:block;font:600 13px Fredoka,sans-serif;padding:6px 8px}
 @media(max-width:860px){.mgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.mthemes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -240,11 +277,12 @@ nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;te
 
 <style>
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
-.steps div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.steps b{font:700 30px Montserrat,sans-serif;color:var(--coral);display:block}
-.steps strong{font-family:Montserrat,sans-serif}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 16px 18px;overflow:hidden}
+.steps img{display:block;width:calc(100% + 32px);margin:0 -16px 12px;aspect-ratio:4/3;object-fit:cover}
+.steps b{font:700 30px Fredoka,sans-serif;color:var(--coral);display:block}
+.steps strong{font-family:Fredoka,sans-serif}
 .steps p{margin:4px 0 0;font-size:14px;color:var(--muted)}
-@media(max-width:600px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.steps div{padding:14px}.steps b{font-size:24px}.steps p{font-size:13px}}
+@media(max-width:600px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.steps div{padding:0 12px 14px}.steps img{width:calc(100% + 24px);margin:0 -12px 10px}.steps b{font-size:24px}.steps p{font-size:13px}}
 </style>
 <section class="band" id="how"><div class="wrap">
   <h2>How it works</h2>
@@ -396,10 +434,10 @@ function logoSVG(p){
   return `<svg class="roller-ink" viewBox="0 0 980 230" role="img" aria-label="The Harry Painter">
   <defs>
     <filter id="${p}rough" x="-2%" y="-20%" width="104%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.6" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter>
-    <linearGradient id="${p}paint" gradientUnits="userSpaceOnUse" x1="0" y1="86" x2="0" y2="172"><stop offset="0" stop-color="#ff7d66"/><stop offset=".45" stop-color="#f0614f"/><stop offset="1" stop-color="#d44a39"/></linearGradient>
-    <linearGradient id="${p}cyl" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".3" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient><linearGradient id="${p}drum" gradientUnits="userSpaceOnUse" x1="0" y1="78" x2="0" y2="178"><stop offset="0" stop-color="#ff7d66"/><stop offset=".45" stop-color="#f0614f"/><stop offset="1" stop-color="#d44a39"/></linearGradient>
+    <linearGradient id="${p}paint" gradientUnits="userSpaceOnUse" x1="0" y1="86" x2="0" y2="172"><stop offset="0" stop-color="#ff7d66"/><stop offset=".45" stop-color="#2a63c4"/><stop offset="1" stop-color="#d44a39"/></linearGradient>
+    <linearGradient id="${p}cyl" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".3" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient><linearGradient id="${p}drum" gradientUnits="userSpaceOnUse" x1="0" y1="78" x2="0" y2="178"><stop offset="0" stop-color="#ff7d66"/><stop offset=".45" stop-color="#2a63c4"/><stop offset="1" stop-color="#d44a39"/></linearGradient>
     <linearGradient id="${p}metal" x1="0" x2="1"><stop offset="0" stop-color="#7d8389"/><stop offset=".5" stop-color="#e9edf0"/><stop offset="1" stop-color="#6c7277"/></linearGradient>
-    <linearGradient id="${p}grip" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a3360"/><stop offset=".45" stop-color="#2b1b3d"/><stop offset="1" stop-color="#160d20"/></linearGradient>
+    <linearGradient id="${p}grip" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a3360"/><stop offset=".45" stop-color="#1c2f5e"/><stop offset="1" stop-color="#160d20"/></linearGradient>
     <pattern id="${p}nap" width="7" height="20" patternUnits="userSpaceOnUse"><path d="M1 0v20M4.5 0v20" stroke="rgba(0,0,0,.22)" stroke-width="1"/><animateTransform attributeName="patternTransform" type="translate" from="0 0" to="-7 0" dur=".18s" repeatCount="indefinite"/></pattern>
     <clipPath id="${p}rev"><rect x="0" y="0" width="${RM?980:0}" height="230">${RM?'':`<animate attributeName="width" from="0" to="980" begin=".35s" dur="2.3s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".55 .05 .45 1"/>`}</rect></clipPath>
   </defs>
@@ -416,12 +454,12 @@ function logoSVG(p){
     <g transform="rotate(-32 -58 26)"><rect x="-150" y="14" width="96" height="24" rx="12" fill="url(#${p}grip)"/><rect x="-62" y="17" width="12" height="18" rx="3" fill="url(#${p}metal)"/><circle cx="-140" cy="26" r="3.5" fill="#160d20"/></g>
     <rect x="-21" y="74" width="42" height="108" rx="13" fill="url(#${p}drum)"/><rect x="-21" y="74" width="42" height="108" rx="13" fill="url(#${p}cyl)"/>
     <rect x="-21" y="74" width="42" height="108" rx="13" fill="url(#${p}nap)"/>
-    <ellipse cx="0" cy="76" rx="20" ry="4" fill="#2b1b3d"/><ellipse cx="0" cy="180" rx="20" ry="4" fill="#2b1b3d"/>
+    <ellipse cx="0" cy="76" rx="20" ry="4" fill="#1c2f5e"/><ellipse cx="0" cy="180" rx="20" ry="4" fill="#1c2f5e"/>
     <path d="M-12 80 v96" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round"/>
   </g>`}
 </svg>`;
 }
-const logoCSS=`<style>.roller-ink .lt{font:800 92px Montserrat,Poppins,sans-serif}</style>`;
+const logoCSS=`<style>.roller-ink .lt{font:800 92px Fredoka,Nunito,sans-serif}</style>`;
 function mountLogo(el,p){el.innerHTML=logoSVG(p)}
 function replay(el,p){mountLogo(el,p)}
 
@@ -449,7 +487,7 @@ const HOUSE=[['tiny','Little ones (0–6)'],['explorer','Kids (7–12)'],['teen'
 const FEATS=[['plain','Plain colour'],['mural','Hand-painted mural'],['panels','Panel moulding'],['limewash','Limewash texture'],['stripes','Stripes'],['wallpaper','Wallpaper print']];
 const FEAT_N=Object.fromEntries(FEATS);
 const FEAT_ADD={plain:0,limewash:45,panels:140,stripes:22,wallpaper:90,mural:0};
-const MURALS=[['jungle','Jungle'],['space','Space and planets'],['ocean','Under the sea'],['clouds','Clouds and stars'],['rainbow','Rainbow arch'],['mandala','Mandala'],['botanical','Botanical'],['skyline','City skyline'],['abstract','Bold abstract'],['custom','My own design']];
+const MURALS=[['jungle','Jungle'],['space','Space and planets'],['ocean','Under the sea'],['clouds','Clouds and stars'],['rainbow','Rainbow arch'],['mandala','Mandala'],['botanical','Botanical'],['skyline','City and town scenes'],['abstract','Bold abstract'],['custom','My own design']];
 const MUR_N=Object.fromEntries(MURALS);
 const BUDGETS=['Under ₹50,000','₹50,000 – 1.5 lakh','₹1.5 – 3 lakh','₹3 – 6 lakh','Above ₹6 lakh','Not sure yet'];
 
@@ -561,18 +599,18 @@ function muralArt(theme,c,seed,W,id,r){
     o+=`<circle cx="${x0+w*.75}" cy="${y0+42}" r="26" fill="#ffd23f" opacity=".9"/>`;
     for(let i=0;i<6;i++)o+=`<path d="M${x0+20+i*55} ${y0} q${8-g()*16} 40 ${4-g()*8} 80" stroke="#2f7d5b" stroke-width="3" fill="none"/>`+leaf(x0+20+i*55,y0+40+g()*30,.5,60+g()*60,'#4f9d69');
     for(let i=0;i<18;i++){const left=i%2===0;const lx=left?x0+g()*90:x0+w-g()*90;o+=leaf(lx,y0+h-g()*90,.8+g()*.7,left?-70+g()*60:-110-g()*60,['#2f7d5b','#4f9d69','#1f5e43',P[2]][i%4])}
-    o+=`<g transform="translate(${x0+w*.45} ${y0+h-70})"><ellipse cx="0" cy="30" rx="26" ry="18" fill="#f2a33a"/><rect x="10" y="-30" width="10" height="50" rx="5" fill="#f2a33a"/><circle cx="16" cy="-34" r="11" fill="#f2a33a"/><circle cx="-8" cy="26" r="4" fill="#8a5a2b"/><circle cx="8" cy="34" r="4" fill="#8a5a2b"/><circle cx="18" cy="-36" r="2" fill="#22172e"/></g>`;break;
+    o+=`<g transform="translate(${x0+w*.45} ${y0+h-70})"><ellipse cx="0" cy="30" rx="26" ry="18" fill="#f2a33a"/><rect x="10" y="-30" width="10" height="50" rx="5" fill="#f2a33a"/><circle cx="16" cy="-34" r="11" fill="#f2a33a"/><circle cx="-8" cy="26" r="4" fill="#8a5a2b"/><circle cx="8" cy="34" r="4" fill="#8a5a2b"/><circle cx="18" cy="-36" r="2" fill="#1b2440"/></g>`;break;
   case 'space':
     o+=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#1b1f4a" opacity=".55"/>`;
     for(let i=0;i<40;i++)o+=`<circle cx="${x0+g()*w}" cy="${y0+g()*h}" r="${.6+g()*1.6}" fill="#fff" opacity="${.5+g()*.5}"/>`;
     o+=`<circle cx="${x0+70}" cy="${y0+60}" r="30" fill="${P[0]}"/><ellipse cx="${x0+70}" cy="${y0+60}" rx="50" ry="10" fill="none" stroke="${P[2]||'#fff'}" stroke-width="5"/>`;
     o+=`<circle cx="${x0+w-60}" cy="${y0+h-50}" r="38" fill="${P[1]}"/><circle cx="${x0+w-72}" cy="${y0+h-62}" r="8" fill="#000" opacity=".15"/><circle cx="${x0+w*.55}" cy="${y0+40}" r="12" fill="${P[3]||'#ffd23f'}"/>`;
-    o+=`<g transform="translate(${x0+w*.4} ${y0+h*.62}) rotate(-35)"><path d="M0 -40 C14 -26 14 10 10 22 H-10 C-14 10 -14 -26 0 -40Z" fill="#f4f4f6"/><circle cx="0" cy="-12" r="6" fill="#3aa7d4" stroke="#22172e" stroke-width="2"/><path d="M-10 12 L-20 26 H-10Z M10 12 L20 26 H10Z" fill="#f0614f"/><path d="M-6 22 Q0 44 6 22Z" fill="#ffb02e"/></g>`;break;
+    o+=`<g transform="translate(${x0+w*.4} ${y0+h*.62}) rotate(-35)"><path d="M0 -40 C14 -26 14 10 10 22 H-10 C-14 10 -14 -26 0 -40Z" fill="#f4f4f6"/><circle cx="0" cy="-12" r="6" fill="#3aa7d4" stroke="#1b2440" stroke-width="2"/><path d="M-10 12 L-20 26 H-10Z M10 12 L20 26 H10Z" fill="#2a63c4"/><path d="M-6 22 Q0 44 6 22Z" fill="#ffb02e"/></g>`;break;
   case 'ocean':
     for(let k=0;k<4;k++){let d=`M${x0} ${y0+h*.45+k*24}`;for(let x=0;x<=w;x+=40)d+=` q20 ${k%2?-12:12} 40 0`;o+=`<path d="${d} V${y0+h} H${x0} Z" fill="${['#9cc9d9','#5aa6c8','#2f7aa8','#1f4f86'][k]}" opacity=".9"/>`}
-    for(let i=0;i<6;i++){const fx=x0+30+g()*(w-60),fy=y0+h*.55+g()*h*.38,col=['#f2a33a','#ffd23f','#f0614f',P[1]][i%4];o+=`<g transform="translate(${fx} ${fy}) scale(${.7+g()*.6})"><ellipse rx="14" ry="8" fill="${col}"/><path d="M12 0 L24 -8 V8Z" fill="${col}"/><circle cx="-7" cy="-2" r="1.8" fill="#22172e"/></g>`}
+    for(let i=0;i<6;i++){const fx=x0+30+g()*(w-60),fy=y0+h*.55+g()*h*.38,col=['#f2a33a','#ffd23f','#2a63c4',P[1]][i%4];o+=`<g transform="translate(${fx} ${fy}) scale(${.7+g()*.6})"><ellipse rx="14" ry="8" fill="${col}"/><path d="M12 0 L24 -8 V8Z" fill="${col}"/><circle cx="-7" cy="-2" r="1.8" fill="#1b2440"/></g>`}
     for(let i=0;i<12;i++)o+=`<circle cx="${x0+g()*w}" cy="${y0+g()*h*.7}" r="${2+g()*4}" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/>`;
-    o+=`<g transform="translate(${x0+w*.3} ${y0+50})"><ellipse rx="40" ry="20" fill="#3f6fa8"/><path d="M36 -4 Q56 -24 62 -10 Q54 0 36 6Z" fill="#3f6fa8"/><ellipse cx="-6" cy="8" rx="28" ry="9" fill="#bcd9ea"/><circle cx="-24" cy="-4" r="2.5" fill="#22172e"/></g>`;break;
+    o+=`<g transform="translate(${x0+w*.3} ${y0+50})"><ellipse rx="40" ry="20" fill="#3f6fa8"/><path d="M36 -4 Q56 -24 62 -10 Q54 0 36 6Z" fill="#3f6fa8"/><ellipse cx="-6" cy="8" rx="28" ry="9" fill="#bcd9ea"/><circle cx="-24" cy="-4" r="2.5" fill="#1b2440"/></g>`;break;
   case 'clouds':
     o+=`<path d="M${x0+w-70} ${y0+30} a26 26 0 1 0 20 46 a20 20 0 1 1 -20 -46z" fill="#ffd23f"/>`;
     for(let i=0;i<5;i++){const cx=x0+30+g()*(w-80),cy=y0+40+g()*(h-70),s=.7+g()*.6;o+=`<g transform="translate(${cx} ${cy}) scale(${s})" fill="#fff" opacity=".95"><ellipse cx="0" cy="0" rx="30" ry="14"/><ellipse cx="-16" cy="-8" rx="16" ry="14"/><ellipse cx="12" cy="-12" rx="18" ry="16"/></g>`}
@@ -592,7 +630,7 @@ function muralArt(theme,c,seed,W,id,r){
     for(let x=x0,i=0;x<x0+w;i++){const bw=24+g()*34,bh=50+g()*100,col=[P[0],P[1],P[2],P[3]||P[1]][i%4];o+=`<rect x="${x}" y="${y0+h-bh}" width="${bw}" height="${bh}" fill="${mix(col,'#000000',.15)}"/>`;for(let wy=y0+h-bh+8;wy<y0+h-8;wy+=14)for(let wx=x+5;wx<x+bw-8;wx+=10)if(g()>.35)o+=`<rect x="${wx}" y="${wy}" width="5" height="7" fill="#ffe27a" opacity=".85"/>`;x+=bw+2}break;
   case 'custom':{
     const u=r&&r.img?src(r.img):'';
-    o+=u?`<image href="${esc(u)}" x="${x0}" y="${y0}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`:`<rect x="${x0+20}" y="${y0+20}" width="${w-40}" height="${h-40}" rx="10" fill="none" stroke="${mix(c[0],'#000',.35)}" stroke-width="3" stroke-dasharray="10 8"/><text x="${x0+w/2}" y="${y0+h/2+6}" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="700" font-size="16" fill="${mix(c[0],'#000',.5)}">Your design goes here</text>`;break;}
+    o+=u?`<image href="${esc(u)}" x="${x0}" y="${y0}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`:`<rect x="${x0+20}" y="${y0+20}" width="${w-40}" height="${h-40}" rx="10" fill="none" stroke="${mix(c[0],'#000',.35)}" stroke-width="3" stroke-dasharray="10 8"/><text x="${x0+w/2}" y="${y0+h/2+6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="16" fill="${mix(c[0],'#000',.5)}">Your design goes here</text>`;break;}
   default: /* abstract */
     for(let i=0;i<9;i++){const sx=x0+g()*w,sy=y0+g()*h,col=pick(),k=i%3;
       if(k===0)o+=`<circle cx="${sx}" cy="${sy}" r="${18+g()*30}" fill="${col}" stroke="#1d1d1f" stroke-width="4"/>`;
@@ -616,12 +654,12 @@ const FURN={
  study:(a,b,c3,d)=>`<rect x="110" y="70" width="90" height="140" fill="#7a5a3c"/>${[0,1,2,3].map(j=>`<rect x="114" y="${74+j*34}" width="82" height="4" fill="#5e4430"/>${[0,1,2,3,4].map(i=>`<rect x="${118+i*15}" y="${80+j*34}" width="10" height="${24-(i%2)*4}" fill="${[a,b,c3,d][(i+j)%4]}"/>`).join('')}`).join('')}<rect x="230" y="196" width="140" height="10" fill="#7a5a3c"/><rect x="238" y="206" width="6" height="60" fill="#5e4430"/><rect x="356" y="206" width="6" height="60" fill="#5e4430"/><rect x="270" y="160" width="60" height="36" rx="3" fill="#2a2a32"/><path d="M280 238 h40 v-30 a6 6 0 0 1 12 0 v40 h-52z" fill="${a}"/>`,
  work:(a,b,c3,d)=>[150,310].map(x=>`<rect x="${x-60}" y="200" width="120" height="10" fill="#e9e6e1"/><rect x="${x-56}" y="210" width="5" height="56" fill="#9aa1a8"/><rect x="${x+51}" y="210" width="5" height="56" fill="#9aa1a8"/><rect x="${x-26}" y="166" width="52" height="32" rx="3" fill="#2a2a32"/><path d="M${x-20} 250 h40 v-28 a6 6 0 0 1 12 0 v38 h-52z" fill="${a}"/>`).join('')+`<path d="M240 266 q-4 -30 -16 -44 M242 266 q6 -28 18 -36" stroke="#2f7d5b" stroke-width="6" stroke-linecap="round" fill="none"/><rect x="226" y="262" width="30" height="24" rx="4" fill="${b}"/>`,
  meeting:(a,b,c3,d)=>`<rect x="190" y="70" width="100" height="60" rx="3" fill="#2a2a32"/><rect x="194" y="74" width="92" height="52" fill="${c3}" opacity=".8"/><ellipse cx="240" cy="246" rx="120" ry="22" fill="#7a5a3c"/><ellipse cx="240" cy="242" rx="116" ry="18" fill="#9a7552"/>${[150,200,280,330].map(x=>`<rect x="${x-12}" y="210" width="24" height="24" rx="6" fill="${a}"/>`).join('')}`,
- reception:(a,b,c3,d)=>`<rect x="190" y="80" width="100" height="60" rx="30" fill="${mix(a,'#fff',.2)}"/><text x="240" y="116" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="16" fill="${mix(a,'#000',.4)}">Your logo</text><rect x="150" y="200" width="180" height="60" rx="8" fill="${a}"/><rect x="146" y="194" width="188" height="10" rx="4" fill="#f3f3f3"/><path d="M370 262 q-4 -40 -20 -56 M372 262 q8 -36 26 -48" stroke="#2f7d5b" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M356 262 h30 l-5 24 h-20z" fill="${b}"/>`,
+ reception:(a,b,c3,d)=>`<rect x="190" y="80" width="100" height="60" rx="30" fill="${mix(a,'#fff',.2)}"/><text x="240" y="116" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="800" font-size="16" fill="${mix(a,'#000',.4)}">Your logo</text><rect x="150" y="200" width="180" height="60" rx="8" fill="${a}"/><rect x="146" y="194" width="188" height="10" rx="4" fill="#f3f3f3"/><path d="M370 262 q-4 -40 -20 -56 M372 262 q8 -36 26 -48" stroke="#2f7d5b" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M356 262 h30 l-5 24 h-20z" fill="${b}"/>`,
  cafe:(a,b,c3,d)=>`<rect x="110" y="196" width="260" height="16" rx="4" fill="#7a5a3c"/>${[150,210,270,330].map((x,i)=>`<rect x="${x-3}" y="212" width="6" height="50" fill="#3d3348"/><ellipse cx="${x}" cy="226" rx="14" ry="5" fill="${[a,b,c3,d][i]}"/>`).join('')}${[170,240,310].map(x=>`<path d="M${x} 40 v40" stroke="#3d3348"/><path d="M${x-12} 80 h24 l-4 -12 h-16z" fill="${b}"/>`).join('')}`
 };
 
 /* ---------- chat ---------- */
-const HARRY=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2b1b3d"/><rect x="6" y="6" width="10" height="5" rx="2.5" fill="#f0614f"/><path d="M16 8.5h2v5h-6v2" stroke="#fff" stroke-width="1.6" fill="none"/><rect x="11" y="15" width="2" height="4" rx="1" fill="#fff"/></svg>`;
+const HARRY=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1c2f5e"/><rect x="6" y="6" width="10" height="5" rx="2.5" fill="#2a63c4"/><path d="M16 8.5h2v5h-6v2" stroke="#fff" stroke-width="1.6" fill="none"/><rect x="11" y="15" width="2" height="4" rx="1" fill="#fff"/></svg>`;
 const bot=(html)=>`<div class="msg bot"><div class="who"><img src="img/mascot-avatar.jpg" alt="">Harry</div>${html}</div>`;
 const me_=(txt,edit)=>`<div class="msg me">${esc(txt)}${edit?`<button data-edit="${esc(edit)}">Change</button>`:''}</div>`;
 const chip=(val,label,on,attr='data-c')=>`<button class="chip" ${attr}="${esc(val)}" aria-pressed="${!!on}">${esc(label)}</button>`;
@@ -728,18 +766,18 @@ function drawCanvas(force){
   if(r.id==='blank'&&!S.rooms.length){if(lastSig!=='blank'){st.innerHTML=`<div class="cur hwait"><img src="img/mascot.webp" alt="Harry waiting with his roller"><p>Your rooms appear here as we talk</p></div>`;lastSig='blank'}}
   else if(S.mode==='photo'&&r.photos&&r.photos.length){photoStage(r,st);lastSig='photo'}
   else if(sig!==lastSig||force){stSig='';
-    const svg=roomSVG(r);
+    const svg='<div class="rph"></div>';
     const cap=`<div class="stagecap"><span>${esc(r.n)}</span>${r.vibe?`<span>${esc(VIB(r.vibe).n)}${r.feat&&r.feat!=='plain'?' with '+esc(r.feat==='mural'&&r.mural?MUR_N[r.mural]+' mural':FEAT_N[r.feat].toLowerCase()):''}</span>`:'<span>Waiting for paint</span>'}</div>`;
     const animate=lastSig&&r.vibe&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
     if(animate){
       const old=st.querySelector('.cur');
-      const n=document.createElement('div');n.className='cur in';n.innerHTML=svg+cap;st.appendChild(n);
+      const n=document.createElement('div');n.className='cur in';n.innerHTML=svg+cap;st.appendChild(n);mountReal(n.querySelector('.rph'),r);
       const sw=document.createElement('i');sw.className='sweep';st.appendChild(sw);
       setTimeout(()=>{old&&old.remove();sw.remove();n.classList.remove('in')},980);
-    }else st.innerHTML=`<div class="cur">${svg}${cap}</div>`;
+    }else{st.innerHTML=`<div class="cur">${svg}${cap}</div>`;mountReal(st.querySelector('.rph'),r)}
     lastSig=sig;
   }
-  Q('#rtabs').innerHTML=S.rooms.map(x=>`<button class="rtab" data-focus="${esc(x.id)}" aria-pressed="${x.id===r.id}">${S.mode==='photo'&&x.photos&&x.photos.length?`<img data-phimg="${x.photos[0].id}" alt="">`:roomSVG(x)}<b>${esc(x.n)}</b></button>`).join('');fillThumbs();
+  Q('#rtabs').innerHTML=S.rooms.map(x=>`<button class="rtab" data-focus="${esc(x.id)}" aria-pressed="${x.id===r.id}">${S.mode==='photo'&&x.photos&&x.photos.length?`<img data-phimg="${x.photos[0].id}" alt="">`:realThumb(x)}<b>${esc(x.n)}</b></button>`).join('');fillThumbs();
   const v=r.vibe?VIB(r.vibe):null;
   Q('#vphoto').innerHTML=v?`<img src="img/${v.img}.jpg" alt="${esc(v.alt)}"><figcaption>A real room in the ${esc(v.n)} vibe</figcaption>`:`<img src="img/${RT[r.t]?.ph||'living'}.jpg" alt=""><figcaption>Pick a vibe and this room gets painted</figcaption>`;
   Q('#cpanel').innerHTML=v?`<b>${esc(v.n)}</b><p class="note" style="margin:2px 0 6px">${esc(v.d)}</p><p class="note" style="margin:0">Tap a colour for the feature wall</p><div class="pal">${v.c.map(([h,n],i)=>`<button data-fi="${i}" style="background:${h}" title="${esc(n)}" aria-label="${esc(n)}" aria-pressed="${(r.fi||0)===i}"></button>`).join('')}</div><p class="note" style="margin:0">Feature wall: <b>${esc(v.c[r.fi||0][1])}</b></p>`:(S.rooms.length?`<p class="muted" style="margin:0">Pick a vibe for the ${esc(r.n.toLowerCase())} in the chat and it gets painted here.</p>`:`<p class="muted" style="margin:0">Your rooms appear here as soon as you tell us about your space.</p>`);
@@ -898,13 +936,11 @@ function initSite(){
   document.addEventListener('click',e=>{if(!e.target.closest('#mainNav,#menuBtn'))closeNav()})}
   // a fresh visit to the studio from the 'Talk to Harry' buttons keeps any design in progress
   document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(a&&!IS_STUDIO){saveS()}});
-  loadMascot();harryHero();harryGuide();
+  loadMascot();harryHero();harryGuide();paintRun();
   Q('#lpEmp').innerHTML=EMP.map(e=>`<option value="${e.id}">${e.n} · ${e.id}</option>`).join('');
   if(!onLive())Q('#lpPassL').hidden=true;
-  Q('#hLogo').innerHTML=logoSVG('h');if(Q('#bigLogo'))Q('#bigLogo').innerHTML=logoSVG('b');Q('#fLogo').innerHTML=logoSVG('f');
-  document.head.insertAdjacentHTML('beforeend',logoCSS);
+  Q('#hLogo').innerHTML='<img src="img/logo-paint-sm.webp" alt="The Harry Painter">';Q('#fLogo').innerHTML='<img src="img/logo-paint-sm.webp" alt="The Harry Painter">';
   const big=Q('#bigLogo');if(big){const rp=()=>replay(big,'b'+Date.now());big.onclick=rp;big.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rp()}}}
-  Q('#hLogo').addEventListener('mouseenter',()=>replay(Q('#hLogo'),'h'+Date.now()));
   const seed=(what,home,who)=>{S=S0();S.services=[what];S.svcDone=true;S.home=home;if(home==='Office'){S.houseDone=true}else if(who){S.house=[who];S.houseDone=true}if(S.houseDone)buildRooms();lastSig='';startStudio()};
   if(Q('#find'))Q('#find').onsubmit=e=>{e.preventDefault();seed(Q('#fWhat').value,Q('#fHome').value,Q('#fWho').value)};
   if(Q('#liveWall'))liveWall();
@@ -924,13 +960,13 @@ function initSite(){
   ].map(([k,img,h,p,l])=>`<article><img src="img/${img}.jpg" alt="" loading="lazy"><div class="t"><h3>${h}</h3><p>${p}</p><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul><button class="small" data-start="${k}">Design with this</button></div></article>`).join('');
   Q('#svcGrid').onclick=e=>{const b=e.target.closest('[data-start]');if(b)startStudio(b.dataset.start)};
   const demoV={jungle:'explorer',space:'tiny',ocean:'coastal',clouds:'tiny',rainbow:'tiny',mandala:'luxe',botanical:'young',skyline:'focus',abstract:'artsy'};
-  Q('#mThemes').innerHTML=MURALS.filter(m=>m[0]!=='custom').map(([k,n])=>`<button data-mt="${k}">${roomSVG({id:'demo'+k,t:k==='skyline'?'work':k==='mandala'?'living':'kids',n,vibe:demoV[k],feat:'mural',mural:k,fi:0})}<b>${n}</b></button>`).join('');
+  Q('#mThemes').innerHTML=MURALS.filter(m=>m[0]!=='custom').map(([k,n])=>`<button data-mt="${k}"><img src="img/${MURAL_PH[k]}.jpg" alt="" loading="lazy"><b>${n}</b></button>`).join('');
   Q('#mThemes').onclick=e=>{const b=e.target.closest('[data-mt]');if(!b)return;S.pref={mural:b.dataset.mt,room:null};if(!S.services.includes('mural'))S.services.push('mural');
     const k=S.rooms.find(r=>r.t==='kids')||S.rooms.find(r=>!r.feat)||S.rooms[0];if(k&&S.roomsDone){k.vibe=k.vibe||demoV[b.dataset.mt];k.feat='mural';k.mural=b.dataset.mt;S.focus=k.id}else if(S.roomsDone===false&&S.rooms.length){S.pref.room=(S.rooms.find(r=>r.t==='kids')||S.rooms[0]).id}
     startStudio('mural')};
   Q('#vGal').innerHTML=VIBES.map(v=>`<article><img src="img/${v.img}.jpg" alt="${esc(v.alt)}" loading="lazy"><div class="t"><h3>${esc(v.n)}</h3><p class="note" style="margin:0">${esc(v.age)}</p><div class="sw">${v.c.map(x=>`<i style="background:${x[0]}" title="${esc(x[1])}"></i>`).join('')}</div><button class="small ghost" data-vg="${v.k}">Design with this vibe</button></div></article>`).join('');
   Q('#vGal').onclick=e=>{const b=e.target.closest('[data-vg]');if(!b)return;S.prefVibe=b.dataset.vg;const r=S.rooms.find(x=>!x.vibe);startStudio()};
-  Q('#steps').innerHTML=[['Tell us','Chat with the design desk about your space, your family and the feel you want.'],['See it painted','Each room is painted on screen as you choose vibes, feature walls and murals.'],['Book a visit','A professional visits, photographs every wall and records a home tour.'],['Approve on your walls','Options come back on photos of your real walls. Pick one per wall.'],['We paint and decorate','Prep, paint, murals and decor on schedule, with cleanup.'],['Handover','A final walk-through so every room matches what you approved.']].map(([h,p],i)=>`<div><b>${i+1}</b><strong>${h}</strong><p>${p}</p></div>`).join('');
+  Q('#steps').innerHTML=[['mascot-poster','Tell Harry','Chat or talk with Harry about your space, your family and the feel you want.'],['explorer','See it painted','Photograph your rooms and watch each wall get painted as you pick colours.'],['painter','Book a visit','A professional visits, photographs every wall and records a home tour.'],['master','Approve on your walls','Options come back on photos of your real walls. Pick one per wall.'],['roller','We paint and decorate','Prep, paint, murals and decor on schedule, with cleanup.'],['living','Handover','A final walk-through so every room matches what you approved.']].map(([img,h,p],i)=>`<div><img src="img/${img}.jpg" alt="" loading="lazy"><b>${i+1}</b><strong>${h}</strong><p>${p}</p></div>`).join('');
   if(IS_STUDIO)renderChat();
 }
 
@@ -955,14 +991,14 @@ function liveWall(){
 function planHtml(l){
   const p=l.plan;if(!p||!Array.isArray(p.rooms)||!p.rooms.length)return '';
   return `<div class="card" style="margin:0 0 20px"><h3>Design plan from the studio</h3><p class="note" style="margin:0 0 12px">${esc(p.home||'')}${p.budget?' · Budget '+esc(p.budget):''}${p.estimate?` · Indicative ${inr(p.estimate[0])} – ${inr(p.estimate[1])}`:''}</p>
-  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">${p.rooms.map(r=>{const v=VIB(r.vibe);return `<div style="border:1px solid var(--line);border-radius:12px;overflow:hidden">${(r.photos||[]).length?'':roomSVG(r)}${(r.photos||[]).length?`<div class="planph">${r.photos.map(p=>`<a href="${esc(src(p.preview)||src(p.photo))}" target="_blank" rel="noopener"><img src="${esc(src(p.preview)||src(p.photo))}" alt="${esc(r.n+', '+(p.wall||''))}" loading="lazy"></a>`).join('')}</div>`:''}<div style="padding:8px 10px;font-size:13px"><b>${esc(r.n)}</b><br>${esc(v.n)} · ${esc(v.c[Math.min(4,Math.max(0,r.fi|0))][1])}<br>${esc(r.feat==='mural'?(MUR_N[r.mural]||'')+' mural':FEAT_N[r.feat]||'')}</div></div>`}).join('')}</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">${p.rooms.map(r=>{const v=VIB(r.vibe);return `<div style="border:1px solid var(--line);border-radius:12px;overflow:hidden">${(r.photos||[]).length?'':`<img src="img/${phOf(r)}.jpg" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;display:block">`}${(r.photos||[]).length?`<div class="planph">${r.photos.map(p=>`<a href="${esc(src(p.preview)||src(p.photo))}" target="_blank" rel="noopener"><img src="${esc(src(p.preview)||src(p.photo))}" alt="${esc(r.n+', '+(p.wall||''))}" loading="lazy"></a>`).join('')}</div>`:''}<div style="padding:8px 10px;font-size:13px"><b>${esc(r.n)}</b><br>${esc(v.n)} · ${esc(v.c[Math.min(4,Math.max(0,r.fi|0))][1])}<br>${esc(r.feat==='mural'?(MUR_N[r.mural]||'')+' mural':FEAT_N[r.feat]||'')}</div></div>`}).join('')}</div>
   ${p.story?`<details style="margin-top:12px"><summary><b>Home story</b></summary><p style="white-space:pre-wrap">${esc(p.story)}</p></details>`:''}</div>`;
 }
 
 /* ---------- assistant: camera, voice, photo painting and the 3D walkthrough, all inside the chat ---------- */
 const WALLS=['The wall you face','Right wall','Wall behind you','Left wall'];
 const MAXPH=4;
-const COLOURS=[['sky blue','#87c3ea'],['navy','#24365f'],['blue','#3f7fd6'],['neela','#3f7fd6'],['teal','#1f8a86'],['mint','#a8dcc7'],['sage','#a9b89a'],['olive','#7b7d3a'],['green','#4c9a58'],['hara','#4c9a58'],['yellow','#f4cf47'],['peela','#f4cf47'],['mustard','#d6a72a'],['orange','#f08a3c'],['narangi','#f08a3c'],['peach','#f7c2a2'],['coral','#f0614f'],['terracotta','#c4623f'],['red','#d8433a'],['laal','#d8433a'],['maroon','#7a2433'],['pink','#f2a2bd'],['gulabi','#f2a2bd'],['lavender','#c3b2e6'],['purple','#7b4fb8'],['violet','#7b2fd0'],['baingani','#7b4fb8'],['beige','#e6d5bc'],['cream','#f4ead6'],['ivory','#f6f1e4'],['white','#f6f5f1'],['safed','#f6f5f1'],['grey','#9a9ca1'],['gray','#9a9ca1'],['charcoal','#3e4046'],['brown','#8a5a3b'],['black','#26232a']];
+const COLOURS=[['sky blue','#87c3ea'],['navy','#24365f'],['blue','#3f7fd6'],['neela','#3f7fd6'],['teal','#1f8a86'],['mint','#a8dcc7'],['sage','#a9b89a'],['olive','#7b7d3a'],['green','#4c9a58'],['hara','#4c9a58'],['yellow','#f4cf47'],['peela','#f4cf47'],['mustard','#d6a72a'],['orange','#f08a3c'],['narangi','#f08a3c'],['peach','#f7c2a2'],['coral','#2a63c4'],['terracotta','#c4623f'],['red','#d8433a'],['laal','#d8433a'],['maroon','#7a2433'],['pink','#f2a2bd'],['gulabi','#f2a2bd'],['lavender','#c3b2e6'],['purple','#7b4fb8'],['violet','#7b2fd0'],['baingani','#7b4fb8'],['beige','#e6d5bc'],['cream','#f4ead6'],['ivory','#f6f1e4'],['white','#f6f5f1'],['safed','#f6f5f1'],['grey','#9a9ca1'],['gray','#9a9ca1'],['charcoal','#3e4046'],['brown','#8a5a3b'],['black','#26232a']];
 const ROOMWORDS=[[/\b(hall|living|drawing|lounge|baithak)\b/,'living','Living room'],[/\b(kitchen|rasoi)\b/,'kitchen','Kitchen'],[/\bmaster\b/,'master','Bedroom'],[/\b(kid|kids|children|child|nursery|baby)\b/,'kids',"Kids' room"],[/\bteen/,'teen','Teen room'],[/\b(bed ?room|guest room)\b/,'master','Bedroom'],[/\b(bath|bathroom|washroom|toilet|restroom)\b/,'bath','Bathroom'],[/\bbalcony\b/,'balcony','Balcony'],[/\b(pooja|puja|mandir|temple)\b/,'pooja','Pooja room'],[/\bdining\b/,'dining','Dining'],[/\b(study|office room)\b/,'study','Study'],[/\b(exterior|outside|facade)\b/,'exterior','Exterior']];
 const colourIn=s=>{for(const [n,h] of COLOURS)if(new RegExp('\\b'+n+'\\b').test(s))return [n,h];const m=s.match(/#[0-9a-f]{6}\b/);return m?[m[0],m[0]]:null};
 
@@ -1275,7 +1311,7 @@ const HTIPS={
   '#a9c6e3':'Powder blue keeps a bedroom cool and calm.','#a7b79a':'Sage goes with wood and plants. One of my favourites!',
   '#e9bfbf':'Blush is soft and warm. Lovely for a nursery.','#efd98f':'Butter yellow makes a north-facing room feel sunny.',
   '#c4704f':'Terracotta brings warmth to a feature wall.'};
-const HSECT={services:"Tap 'Design with this' on any card and I'll plan it with you.",murals:"Kids love the jungle and space murals. Want one?",vibes:"Not sure about colours? I'll suggest a vibe for every room.",how:"It starts with a chat with me. Takes about five minutes.",top:"Tap a colour on the wall, or tap me!"};
+const HSECT={services:"Tap 'Design with this' on any card and I'll plan it with you.",murals:"Kids love the jungle and space murals. Want one?",vibes:"Not sure about colours? I'll suggest a vibe for every room.",how:"It starts with a chat with me. Takes about five minutes.",top:"Hi, I'm Harry! Tap a colour on this wall, or tap me."};
 /* floating guide: avatar button + speech bubble, on the landing page */
 function harryGuide(){
   if(IS_STUDIO||Q('#harryFab'))return;
@@ -1285,9 +1321,10 @@ function harryGuide(){
   self.harrySay=show;
   fab.onclick=()=>{if(!bub.hidden){bub.hidden=true;fab.setAttribute('aria-expanded','false');return}closed=false;show("Hi, I'm Harry! Show me your home with your phone camera and I'll paint every wall for you.",true)};
   bub.addEventListener('click',e=>{if(e.target.closest('[data-hclose]')){closed=true;bub.hidden=true;fab.setAttribute('aria-expanded','false')}});
-  setTimeout(()=>show("Hi, I'm Harry! Want to see your walls in a new colour?"),3500);
+  const pr=Q('#paintRun');const g=Q('#harryGuide');
+  if(pr){const sync=()=>{const r=pr.getBoundingClientRect();const inIntro=r.bottom>innerHeight*0.6;g.style.opacity=inIntro?'0':'1';g.style.pointerEvents=inIntro?'none':''};addEventListener('scroll',sync,{passive:true});sync()}
   // a new tip as each section scrolls into view
-  const seen=new Set();const io=new IntersectionObserver(es=>es.forEach(e=>{const id=e.target.id;if(e.isIntersecting&&HSECT[id]&&!seen.has(id)&&id!=='top'){seen.add(id);show(HSECT[id])}}),{threshold:.45});
+  const seen=new Set();const io=new IntersectionObserver(es=>es.forEach(e=>{const id=e.target.id;if(e.isIntersecting&&HSECT[id]&&!seen.has(id)){seen.add(id);show(HSECT[id])}}),{threshold:.45});
   Object.keys(HSECT).forEach(id=>{const el=document.getElementById(id);el&&io.observe(el)});
 }
 /* hero Harry leans towards the pointer and repaints the wall when tapped */
@@ -1304,13 +1341,73 @@ const rgbHex=c=>{const m=c.match(/\d+/g);return m?'#'+m.slice(0,3).map(x=>(+x).t
 /* celebrations in the studio: Harry pops up with paint confetti */
 function harryCheer(text,colors){
   const old=Q('#hCheer');old&&old.remove();
-  const cs=(colors&&colors.length?colors:['#f0614f','#ffd23f','#0f7c78','#3f7fd6']);
+  const cs=(colors&&colors.length?colors:['#2a63c4','#ffd23f','#0f7c78','#3f7fd6']);
   const conf=HRM()?'':Array.from({length:26},(_,i)=>`<i style="--x:${(Math.random()*2-1)*180}px;--y:${-120-Math.random()*200}px;--r:${Math.random()*540}deg;background:${cs[i%cs.length]};left:${40+Math.random()*20}%;animation-delay:${Math.random()*.15}s"></i>`).join('');
   document.body.insertAdjacentHTML('beforeend',`<div class="hcheer" id="hCheer" role="status"><div class="hconf" aria-hidden="true">${conf}</div><img src="img/mascot.webp" alt=""><p>${esc(text)}</p></div>`);
   setTimeout(()=>{const c=Q('#hCheer');if(c){c.classList.add('out');setTimeout(()=>c.remove(),500)}},3200);
 }
 /* the chat avatar bobs while Harry talks and glows while he listens */
 function harryState(state){document.body.dataset.harry=state||''}
+/* landing opening: as you scroll, Harry rolls paint across a real wall and paints the logo */
+function paintRun(){
+  const sec=Q('#paintRun');if(!sec)return;
+  const bg=sec.querySelector('.bg'),pc=Q('#prPaint'),logo=Q('#prLogo'),harry=Q('#prHarry'),copy=Q('#prCopy'),hint=Q('#prHint');
+  const RM=HRM();let painted=false,raf=0;
+  // paint the real wall once, in a soft sage, keeping the photo's light and shadow
+  const paintWall=()=>{if(painted||!self.HPRecolor||!bg.naturalWidth)return;painted=true;HPRecolor.render(bg,[{x:.5,y:.3,tol:13,hex:'#c9d3b6'},{x:.5,y:.6,tol:13,hex:'#c9d3b6'}],{maxW:1600,canvas:pc});layout()};
+  // the painted canvas must crop exactly like the photo (object-fit: cover)
+  const layout=()=>{const W=innerWidth,H=sec.querySelector('.pin').clientHeight;const iw=bg.naturalWidth||3,ih=bg.naturalHeight||2;const k=Math.max(W/iw,H/ih);
+    Object.assign(pc.style,{width:iw*k+'px',height:ih*k+'px',left:(W-iw*k)/2+'px',top:(H-ih*k)/2+'px',objectFit:'fill'});frame()};
+  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  function frame(){raf=0;
+    const r=sec.getBoundingClientRect(),H=sec.querySelector('.pin').clientHeight,W=innerWidth;
+    const p=RM?1:Math.min(1,Math.max(0,-r.top/Math.max(1,r.height-H)));
+    const hh=harry.getBoundingClientRect().height||H*.6,hw=hh*(1392/1436);
+    const lw=logo.getBoundingClientRect().width||W*.8,lh=lw*(341/2860),lx=(W-lw)/2;
+    const rollY=H-H*.02-hh+hh*.25;logo.style.top=(rollY-lh*.55)+'px';
+    const run=Math.min(1,Math.max(0,(p-.06)/.56)),k=ease(run);
+    const rollerX=lx-hw*.1+(lw+hw*.2)*k;
+    const done=p>.66;const turn=Math.min(1,Math.max(0,(p-.64)/.08));
+    // mirrored so the roller leads; after painting he turns to face you and steps aside
+    const left=done?(rollerX-hw*.87)+(W*.62-(rollerX-hw*.87))*0+0:rollerX-hw*.87;
+    const bob=run>0&&run<1?Math.abs(Math.sin(run*36))*-10:0;
+    const fx=1-2*(1-turn);// -1 mirrored … 1 normal
+    const exit=Math.min(1,Math.max(0,(p-.72)/.2));
+    harry.style.left=(left+exit*(W*.08))+'px';
+    harry.style.transform=`translateY(${bob+exit*H*.06}px) scaleX(${fx||.01}) scale(${1-exit*.25})`;
+    harry.style.opacity=String(1-Math.max(0,(p-.86)/.12));
+    const clip=Math.max(0,Math.min(100,100-((rollerX-lx)/lw)*100));
+    logo.style.clipPath=`inset(0 ${clip}% 0 0)`;
+    const pcr=pc.getBoundingClientRect();const wc=Math.max(0,Math.min(100,100-((rollerX-pcr.left)/pcr.width)*100));
+    pc.style.clipPath=`inset(0 ${run>=1?0:wc}% 0 0)`;
+    const cp=Math.min(1,Math.max(0,(p-.7)/.14));copy.style.opacity=String(cp);copy.style.transform=`translateY(${(1-cp)*20}px)`;copy.style.pointerEvents=cp>.5?'auto':'none';
+    hint.style.opacity=String(1-Math.min(1,p/.05));
+  }
+  const req=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+  addEventListener('scroll',req,{passive:true});addEventListener('resize',layout);
+  harry.addEventListener('load',layout);logo.addEventListener('load',layout);layout();
+  if(bg.complete&&bg.naturalWidth)paintWall();else bg.addEventListener('load',paintWall,{once:true});
+}
+
+/* ---------- real photos for every room and mural (no drawings) ---------- */
+const MURAL_PH={jungle:'mural-jungle',space:'mural-space',ocean:'mural-ocean',clouds:'mural-clouds',rainbow:'mural-rainbow',mandala:'mural-mandala',botanical:'mural-botanical',skyline:'mural-town',abstract:'mural',custom:'mural-indian'};
+const ROOM_PH={living:'living',dining:'flat',master:'master',bed:'bedroom2',kids:'explorer',teen:'teen',kitchen:'kitchen',bath:'bath',balcony:'balcony',pooja:'pooja',study:'study',exterior:'villa',reception:'office',work:'office',meeting:'meeting',cafe:'cafe'};
+const phOf=r=>r.feat==='mural'&&r.mural&&MURAL_PH[r.mural]?MURAL_PH[r.mural]:(ROOM_PH[r.t]||'living');
+const IMGC=new Map(),PAINTC=new Map();
+function loadImg(n){if(!IMGC.has(n))IMGC.set(n,new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='img/'+n+'.jpg'}));return IMGC.get(n)}
+// the room's real photo, repainted in the chosen vibe colour (mural rooms show a real mural)
+async function realRoomSrc(r){
+  const n=phOf(r);
+  if(!r.vibe||(r.feat==='mural'&&r.mural)||!self.HPRecolor)return 'img/'+n+'.jpg';
+  const hex=VIB(r.vibe).c[Math.min(4,r.fi||0)][0];const key=n+hex;
+  if(PAINTC.has(key))return PAINTC.get(key);
+  try{const img=await loadImg(n);const seeds=HPRecolor.autoSeeds(img).map(s=>({...s,hex}));const c=HPRecolor.render(img,seeds,{maxW:1000});const u=c.toDataURL('image/jpeg',.88);PAINTC.set(key,u);return u}catch{return 'img/'+n+'.jpg'}
+}
+async function mountReal(el,r){
+  const u=await realRoomSrc(r);if(!el.isConnected)return;
+  const i=new Image();i.alt=`${r.n}${r.vibe?', painted in '+VIB(r.vibe).c[Math.min(4,r.fi||0)][1]:''}`;i.src=u;el.innerHTML='';el.appendChild(i);
+}
+const realThumb=r=>`<img src="${esc(PAINTC.get(phOf(r)+(r.vibe?VIB(r.vibe).c[Math.min(4,r.fi||0)][0]:''))||'img/'+phOf(r)+'.jpg')}" alt="" loading="lazy">`;
 
 /* ---------- data layer: claude.ai db, the live site's API, or this browser ---------- */
 let DB=null, AS=null, leads=new Map(), dbState='loading';
@@ -1399,7 +1496,7 @@ Q('#fPro').onsubmit=async e=>{e.preventDefault();const emp=EMP.find(x=>x.id===Q(
 
 
 /* ---------- toast ---------- */
-let tt;function toast(m){let t=Q('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#2b1b3d;color:#fff;padding:12px 20px;border-radius:14px;z-index:60;font-weight:700;max-width:90vw';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+let tt;function toast(m){let t=Q('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1c2f5e;color:#fff;padding:12px 20px;border-radius:14px;z-index:60;font-weight:700;max-width:90vw';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
 
 /* ---------- shared view helpers ---------- */
 function overlay(o){
