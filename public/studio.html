@@ -1052,20 +1052,34 @@ function syncHex(r){
   if(r.hex&&r.hex!==want)(r.photos||[]).forEach(p=>(p.seeds||[]).forEach(s=>{if(s.hex===r.hex)s.hex=want}));
   if(r.hex!==want){r.hex=want;if(ED.room===r.id)ED.hex=want}
 }
+/* smart walls: a wall-recognition model (SegFormer trained on ADE20K, run in the browser with Hugging Face transformers.js) finds the walls exactly */
+let SEGP=null;const WALLM=new Map();
+function segmenter(){if(!SEGP)SEGP=import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2').then(m=>{m.env.allowLocalModels=false;return m.pipeline('image-segmentation','Xenova/segformer-b0-finetuned-ade-512-512',{dtype:'q8'})}).catch(e=>{SEGP=null;throw e});return SEGP}
+async function wallMask(p){
+  if(WALLM.has(p.id))return WALLM.get(p.id);const e=await photo(p.id);if(!e)return null;
+  const seg=await Promise.race([segmenter(),new Promise((_,rj)=>setTimeout(()=>rj('slow'),25000))]);
+  const out=await seg(e.url);const w=(out||[]).find(o=>o.label==='wall');
+  let m=null;if(w&&w.mask){const md=w.mask.data;let on=0;for(let i=0;i<md.length;i+=7)if(md[i]>127)on++;if(on/(md.length/7)>0.04)m={w:w.mask.width,h:w.mask.height,data:md}}
+  WALLM.set(p.id,m);return m;
+}
 async function seedsFor(p,r){
   if(p.seeds)return p.seeds;const e=await photo(p.id);if(!e)return [];
+  if(p.smart===undefined&&location.protocol==='https:'){try{const m=await wallMask(p);p.smart=!!m}catch{p.smart=false}}
+  if(p.smart){p.seeds=[];saveS();return p.seeds}
   p.seeds=self.HPRecolor?HPRecolor.autoSeeds(e.img,p.tol).map(s=>({...s,hex:r.hex,tol:p.tol})):[];saveS();return p.seeds;
 }
 async function paintPhoto(p,r,maxW,canvas){
   const e=await photo(p.id);if(!e||!self.HPRecolor)return null;
-  const seeds=await seedsFor(p,r);return HPRecolor.render(e.img,seeds,{maxW,canvas});
+  const seeds=await seedsFor(p,r);let fill=null;
+  if(p.smart){let m=WALLM.get(p.id);if(m===undefined){try{m=await wallMask(p)}catch{m=null}}if(m)fill={...m,hex:r.hex};else{p.smart=false;p.seeds=null;return paintPhoto(p,r,maxW,canvas)}}
+  return HPRecolor.render(e.img,seeds,{maxW,canvas,fill});
 }
 function editorHtml(r){
   if(ED.room!==r.id){ED.room=r.id;ED.photo=r.photos[0]?.id;ED.hex=r.hex}
   const v=VIB(r.vibe);const pal=[...v.c.map(c=>c[0]),...(r.custom&&!v.c.some(c=>c[0]===r.custom)?[r.custom]:[])];
   return `<div class="edw">
     ${r.photos.length>1?`<div class="edtabs">${r.photos.map((p,i)=>`<button data-edph="${p.id}" aria-pressed="${p.id===ED.photo}"><img data-phimg="${p.id}" alt=""><span>${esc(WALLS[i])}</span></button>`).join('')}</div>`:''}
-    <div class="edview" id="edSlot" data-room="${esc(r.id)}"><span class="typing"><i></i><i></i><i></i></span></div>
+    <div class="edview" id="edSlot" data-room="${esc(r.id)}"><span class="note" style="padding:14px">Harry is finding your walls…</span></div>
     <div class="edpal" role="group" aria-label="Paint colour">${pal.map(h=>`<button data-swatch="${h}" style="background:${h}" aria-label="${esc((v.c.find(c=>c[0]===h)||[h,'My colour'])[1])}" aria-pressed="${ED.hex===h}"></button>`).join('')}<label class="own" title="Any colour"><input type="color" value="${esc(ED.hex||'#ffffff')}" data-edown aria-label="Pick any colour"></label></div>
     <div class="chips edbar"><button class="small ghost" data-ed="undo">Undo</button><button class="small ghost" data-ed="less">Paint less</button><button class="small ghost" data-ed="more">Paint more</button><button class="small ghost" data-ed="auto">Start again</button><button class="small" data-paintdone="${esc(r.id)}">Looks good</button></div>
   </div>`;
@@ -1226,7 +1240,7 @@ async function assistantClick(b,d){
     if(d.ed==='undo'){if(p.seeds&&p.seeds.length)p.seeds.pop()}
     if(d.ed==='more'){p.tol=Math.min(30,p.tol+3);(p.seeds||[]).forEach(x=>x.tol=p.tol)}
     if(d.ed==='less'){p.tol=Math.max(6,p.tol-3);(p.seeds||[]).forEach(x=>x.tol=p.tol)}
-    if(d.ed==='auto'){p.tol=14;p.seeds=null}
+    if(d.ed==='auto'){p.tol=14;p.seeds=null;p.smart=undefined}
     saveS();await mountEditor();drawCanvas(true);return true}
   if(d.paintdone){const r=roomBy(d.paintdone);r.paintDone=true;renderChat();harryCheer(`The ${r.n.toLowerCase()} looks lovely!`,[r.hex]);return true}
   if(d.photodone!==undefined){finishPhotos();renderChat();harryCheer('Your home is painted! Step inside.',S.rooms.map(r=>r.hex).filter(Boolean));return true}

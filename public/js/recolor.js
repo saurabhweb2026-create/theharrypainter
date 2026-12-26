@@ -90,9 +90,22 @@
     const W=Math.min(maxW,iw),H=Math.round(ih*W/iw);
     const c=opt.canvas||document.createElement('canvas');c.width=W;c.height=H;
     const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,W,H);
-    if(!seeds||!seeds.length)return c;
+    const fill=opt.fill&&opt.fill.data&&/^#[0-9a-f]{6}$/i.test(opt.fill.hex||'')?opt.fill:null;
+    if((!seeds||!seeds.length)&&!fill)return c;
+    seeds=seeds||[];
     const an=prepare(img);const id=ctx.getImageData(0,0,W,H);const d=id.data;
     const sx=an.W/W,sy=an.H/H;
+    if(fill){ // paint everything a wall-recognition model marked as wall
+      const fw=fill.w,fh=fill.h,fd=fill.data;const smp=(x,y)=>{const xx=Math.min(fw-1,Math.max(0,Math.round(x*(fw-1)))),yy=Math.min(fh-1,Math.max(0,Math.round(y*(fh-1))));return fd[yy*fw+xx]/255};
+      let sum=0,cnt=0;for(let y=0;y<an.H;y++)for(let x=0;x<an.W;x++){if(smp(x/(an.W-1),y/(an.H-1))>0.5){sum+=an.L[y*an.W+x];cnt++}}
+      if(cnt){const meanL=sum/cnt;const [tr,tg,tb]=hexRGB(fill.hex);const tL=lab(tr,tg,tb)[0];
+        for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+          // soft edge: average a 3x3 neighbourhood of the mask
+          const fx=x/(W-1),fy=y/(H-1),dx=1/(fw-1),dy=1/(fh-1);let a=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)a+=smp(fx+i*dx,fy+j*dy);a/=9;
+          if(a<0.02)continue;const p=(y*W+x)*4;const r=d[p],gg=d[p+1],b=d[p+2];const Lp=0.2126*r+0.7152*gg+0.0722*b;
+          const shade=clamp(Math.pow(Math.max(Lp,1)/(meanL*2.55+1),0.85),0.35,1.45);const lift=tL<35?1.08:1;
+          d[p]=r*(1-a)+clamp(tr*shade*lift,0,255)*a;d[p+1]=gg*(1-a)+clamp(tg*shade*lift,0,255)*a;d[p+2]=b*(1-a)+clamp(tb*shade*lift,0,255)*a}}
+    }
     for(const s of seeds){
       if(!/^#[0-9a-f]{6}$/i.test(s.hex||''))continue;
       const g=grow(an,s.x,s.y,s.tol||14);const al=g.alpha;
