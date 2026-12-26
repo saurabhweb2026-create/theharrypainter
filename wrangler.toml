@@ -10,3 +10,6 @@ database_id = "387c4385-434d-47f2-b3ff-e18bdd0a8a1b"
 [[kv_namespaces]]
 binding = "FILES"
 id = "d5bf9c4e22174ab2ae06c626537d2bf4"
+
+[ai]
+binding = "AI"

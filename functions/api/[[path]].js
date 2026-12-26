@@ -15,6 +15,7 @@ const MAX_LEAD=300000, MAX_FILE=25*1024*1024;
 export async function onRequest({request:req,env,params}){
   const [a,b]=params.path||[];const m=req.method;
   try{
+    if(a==='harry'&&m==='POST')return harry(req,env);
     if(a==='staff'&&b==='login'&&m==='POST'){
       if(!env.STAFF_PASSWORD)return J({error:'Staff password is not set yet'},503);
       const {password}=await req.json().catch(()=>({}));
@@ -80,4 +81,36 @@ export async function onRequest({request:req,env,params}){
     }
     return J({error:'Not found'},404);
   }catch(e){return J({error:'Server error'},500)}
+}
+
+/* Harry, the AI design assistant (Cloudflare Workers AI). Short, precise replies plus structured fields the studio can apply. */
+const HARRY_SYS=`You are Harry, the friendly fluffy painter mascot and design assistant of The Harry Painter, a painting, interior design and mural studio in India.
+Speak like a warm, sharp design consultant: clear, precise, encouraging. Reply in the customer's language (English, Hindi or Hinglish).
+Rules: at most two short sentences, then at most one question that moves the plan forward. No prices, discounts, timelines, guarantees, warranties or paint brand names. Never invent facts about the customer's home. If asked something outside painting, interiors or murals, steer back politely.
+Return ONLY a JSON object with these keys (use null or [] when the message doesn't say):
+reply (string), services (array from SERVICES), home (one of HOMES or null), house (array from HOUSE), vibe (one of VIBES or null), mural (one of MURALS or null), room (one of ROOMS or null: the room the customer says they are standing in), color (a hex colour like #a7b79a if they name a colour, else null), intent (one of: answer, capture, done, undo, more, less, walkthrough, book, other).`;
+async function harry(req,env){
+  if(!env.AI)return J({error:'AI is not connected'},503);
+  const ip=req.headers.get('cf-connecting-ip')||'x';const k='ai:'+ip+':'+Math.floor(Date.now()/36e5);
+  const n=+(await env.FILES.get(k)||0);if(n>90)return J({error:'Harry needs a short break. Try again in a while.'},429);
+  await env.FILES.put(k,String(n+1),{expirationTtl:3700});
+  const q=await req.json().catch(()=>null);if(!q||typeof q.message!=='string')return J({error:'Bad request'},400);
+  const msg=q.message.slice(0,600);
+  const lists=q.lists&&typeof q.lists==='object'?q.lists:{};
+  const L=x=>JSON.stringify((Array.isArray(lists[x])?lists[x]:[]).slice(0,40).map(v=>String(v).slice(0,40)));
+  let sys=HARRY_SYS.replace('SERVICES',L('services')).replace('HOMES',L('homes')).replace('HOUSE',L('house')).replace('VIBES',L('vibes')).replace('MURALS',L('murals')).replace('ROOMS',L('rooms'));
+  if(q.kind==='colors'){
+    sys=`You are Harry, colour expert of The Harry Painter (India). Given the main colours found in a customer's room photo and the room type, pick the three best wall vibes from VIBES that complement the furniture and light. Return ONLY JSON: {"vibes":[three keys from VIBES],"reply":"one friendly sentence explaining the top pick in plain words, no brand names, no prices"}`.replace('VIBES',L('vibes'));
+  }
+  const ctx=`Current step: ${String(q.step||'').slice(0,40)}. Plan so far: ${String(q.plan||'').slice(0,500)}`;
+  const messages=[{role:'system',content:sys},{role:'user',content:ctx+'\nCustomer: '+msg}];
+  let out=null,raw='';
+  for(const model of ['@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/meta/llama-3.1-8b-instruct']){
+    try{const r=await env.AI.run(model,{messages,max_tokens:300,temperature:0.4,response_format:{type:'json_object'}});
+      raw=typeof r.response==='string'?r.response:JSON.stringify(r.response||'');
+      const m=raw.match(/\{[\s\S]*\}/);out=JSON.parse(m?m[0]:raw);break}catch(e){out=null}
+  }
+  if(!out)return J({reply:'',error:'no answer'},200);
+  if(typeof out.reply==='string')out.reply=out.reply.slice(0,400);
+  return J(out);
 }
