@@ -1054,7 +1054,7 @@ function syncHex(r){
 }
 /* smart walls: a wall-recognition model (SegFormer trained on ADE20K, run in the browser with Hugging Face transformers.js) finds the walls exactly */
 let SEGP=null;const WALLM=new Map();
-function segmenter(){if(!SEGP)SEGP=import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2').then(m=>{m.env.allowLocalModels=false;return m.pipeline('image-segmentation','Xenova/segformer-b0-finetuned-ade-512-512',{dtype:'q8'})}).catch(e=>{SEGP=null;throw e});return SEGP}
+function segmenter(){if(!SEGP)SEGP=import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2').then(m=>{m.env.allowLocalModels=false;return m.pipeline('image-segmentation','Xenova/segformer-b0-finetuned-ade-512-512',{dtype:'q8',device:'wasm'})}).catch(e=>{SEGP=null;throw e});return SEGP}
 async function wallMask(p){
   if(WALLM.has(p.id))return WALLM.get(p.id);const e=await photo(p.id);if(!e)return null;
   const seg=await Promise.race([segmenter(),new Promise((_,rj)=>setTimeout(()=>rj('slow'),25000))]);
@@ -1260,7 +1260,7 @@ if(IS_STUDIO){Q('#clog').addEventListener('change',async e=>{
   const o=e.target.closest('input[data-owncol]');if(o){const r=roomBy(o.dataset.owncol);r.vibe=suggest(r.t,r.n);r.custom=o.value;renderChat();return}
   const w=e.target.closest('input[data-edown]');if(w){const r=roomBy(ED.room);if(r){r.custom=w.value;syncHex(r);ED.hex=w.value;saveS();renderChat()}}
 });}
-function afterPaint(){Q('#studio').classList.toggle('camfocus',!!Q('#clog .camw,#clog .edw'));mountCam();fillThumbs();mountEditor();speakLast()}
+function afterPaint(){Q('#studio').classList.toggle('camfocus',!!Q('#clog .camw,#clog .edw'));if(Q('#clog .camw')&&location.protocol==='https:')segmenter().catch(()=>{});mountCam();fillThumbs();mountEditor();speakLast()}
 
 /* the right-hand preview shows the painted photo for photo rooms */
 let stSig='';
