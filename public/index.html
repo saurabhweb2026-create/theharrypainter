@@ -15,7 +15,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Poppins,system
 h1,h2,h3{font-family:Montserrat,Poppins,sans-serif;font-weight:700;line-height:1.15;margin:0 0 .4em}
 h2{font-size:clamp(28px,4vw,42px)}h3{font-size:20px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-section.band{padding:96px 0}section.band>.wrap>h2{text-align:center;font-size:clamp(32px,5vw,54px);letter-spacing:-.025em}section.band>.wrap>h2+p{text-align:center;max-width:40em;margin:0 auto 40px;color:var(--muted);font-size:18px}
+section.band{padding:96px 0}@media(max-width:600px){section.band{padding:64px 0}.studio{padding:48px 0 56px!important}}section.band>.wrap>h2{text-align:center;font-size:clamp(32px,5vw,54px);letter-spacing:-.025em}section.band>.wrap>h2+p{text-align:center;max-width:40em;margin:0 auto 40px;color:var(--muted);font-size:18px}
 button,.btn{font:600 15px Poppins,sans-serif;border:0;border-radius:999px;padding:13px 24px;transition:transform .15s,box-shadow .15s;min-height:44px;cursor:pointer;background:var(--coral);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
 button.ghost,.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 button.small{padding:8px 16px;min-height:38px;font-size:14px}
@@ -45,12 +45,20 @@ nav.main{display:flex;gap:22px;flex:1;flex-wrap:wrap}
 nav.main a{color:var(--ink);text-decoration:none;font:500 14px Poppins,sans-serif}nav.main a:hover{color:var(--coral)}
 #who{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #who button.ghost{color:var(--coral)}
-@media(max-width:760px){header.top{position:static}header.top .wrap{justify-content:space-between}nav.main{order:3;flex:0 0 100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:10px}nav.main a{flex:none}.hlogo{width:170px;height:42px}}
+.menuBtn{display:none;background:transparent;color:var(--ink);padding:8px;min-height:44px;min-width:44px;justify-content:center;border-radius:12px}
+@media(max-width:760px){header.top .wrap{gap:10px;min-height:60px;flex-wrap:nowrap}.hlogo{width:150px;height:38px;flex:none;margin-right:auto}
+#who .btn,#who button{padding:7px 12px;min-height:38px;font-size:13px}#who #outBtn{display:none}
+.menuBtn{display:inline-flex}
+nav.main{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;background:var(--bg);box-shadow:0 12px 24px rgba(43,27,61,.12);padding:6px 20px 14px;border-top:1px solid var(--line)}
+nav.main.open{display:flex}nav.main a{padding:13px 0;font-size:16px;border-bottom:1px solid var(--line)}nav.main a:last-child{border-bottom:0}
+nav.main .mOut{display:block}}
+nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;text-align:left;font:500 16px Poppins,sans-serif;min-height:0}
 </style>
 <header class="top"><div class="wrap">
   <a class="hlogo" href="#top" id="hLogo" aria-label="The Harry Painter, home"></a>
-  <nav class="main"><a href="#studio">Design studio</a><a href="#services">Services</a><a href="#murals">Murals</a><a href="#vibes">Vibes</a><a href="#how">How it works</a></nav>
+  <nav class="main" id="mainNav"><a href="#studio">Design studio</a><a href="#services">Services</a><a href="#murals">Murals</a><a href="#vibes">Vibes</a><a href="#how">How it works</a></nav>
   <div id="who"><button class="ghost small" id="loginBtn">Log in</button></div>
+  <button class="menuBtn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
 </div></header>
 
 <div id="site">
@@ -161,7 +169,7 @@ nav.main a{color:var(--ink);text-decoration:none;font:500 14px Poppins,sans-seri
 .rtab[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--coral)}
 .est{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
 .est b{font:700 22px Montserrat,sans-serif}
-@media(max-width:900px){.sgrid{grid-template-columns:minmax(0,1fr)}.canvas{order:-1;position:sticky;top:0;z-index:5;background:var(--soft);padding:8px 0}.canvas .cinfo,.canvas .est{display:none}.stage{aspect-ratio:16/9}.chat{height:auto;position:static}.chat .clog{overflow:visible}}
+@media(max-width:900px){.sgrid{grid-template-columns:minmax(0,1fr)}.canvas{order:-1;position:sticky;top:60px;z-index:5;background:var(--soft);padding:8px 0}.canvas .cinfo,.canvas .est{display:none}.stage{aspect-ratio:16/9}.chat{height:auto;position:static}.chat .clog{overflow:visible;padding:16px 12px}.msg{max-width:100%}.rtab{width:92px}.rtab b{font-size:11px}.vcards{grid-template-columns:repeat(2,minmax(0,1fr))}.bookf{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="studio" id="studio"><div class="wrap">
   <h2>Design your space</h2>
@@ -195,12 +203,13 @@ nav.main a{color:var(--ink);text-decoration:none;font:500 14px Poppins,sans-seri
 .svc ul{margin:0;padding-left:18px;font-size:14px}
 .svc button{margin-top:auto;align-self:flex-start}
 @media(max-width:900px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.svc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.svc{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -20px;padding:4px 20px 12px;scrollbar-width:none}.svc::-webkit-scrollbar{display:none}.svc article{flex:0 0 84%;scroll-snap-align:center}.svc img{aspect-ratio:16/10}}
 </style>
 <section class="band" id="services"><div class="wrap">
   <h2>What we do</h2>
   <p>One team for the paint, the decor and the art on your walls, from a single kids' room to a whole villa or office.</p>
   <div class="svc" id="svcGrid"></div>
+  <p class="swipeHint">Swipe for more services</p>
 </div></section>
 
 <style>
@@ -217,6 +226,7 @@ nav.main a{color:var(--ink);text-decoration:none;font:500 14px Poppins,sans-seri
 .mthemes svg{width:100%;height:auto;display:block}
 .mthemes b{display:block;font:600 13px Montserrat,sans-serif;padding:6px 8px}
 @media(max-width:860px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.mthemes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="band murals" id="murals"><div class="wrap">
   <h2>Walls with a story</h2>
@@ -240,11 +250,14 @@ nav.main a{color:var(--ink);text-decoration:none;font:500 14px Poppins,sans-seri
 .vgal .t{padding:14px 16px 16px}
 .vgal h3{font-size:17px;margin-bottom:2px}
 .vgal .sw{display:flex;gap:4px;margin:10px 0 12px}.vgal .sw i{flex:1;height:22px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+@media(max-width:600px){.vgal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -20px;padding:4px 20px 12px;scrollbar-width:none}.vgal::-webkit-scrollbar{display:none}.vgal article{flex:0 0 72%;scroll-snap-align:center}}
+.swipeHint{display:none;text-align:center;font-size:13px;color:var(--muted);margin-top:4px}@media(max-width:600px){.swipeHint{display:block}}
 </style>
 <section class="band" id="vibes" style="background:var(--soft)"><div class="wrap">
   <h2>Room ideas by vibe</h2>
   <p>Every room gets a vibe that fits the person who lives in it, from a first nursery to a quiet master bedroom.</p>
   <div class="vgal" id="vGal"></div>
+  <p class="swipeHint">Swipe for more vibes</p>
 </div></section>
 
 <style>
@@ -253,6 +266,7 @@ nav.main a{color:var(--ink);text-decoration:none;font:500 14px Poppins,sans-seri
 .steps b{font:700 30px Montserrat,sans-serif;color:var(--coral);display:block}
 .steps strong{font-family:Montserrat,sans-serif}
 .steps p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+@media(max-width:600px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.steps div{padding:14px}.steps b{font-size:24px}.steps p{font-size:13px}}
 </style>
 <section class="band" id="how"><div class="wrap">
   <h2>How it works</h2>
@@ -879,6 +893,11 @@ function startStudio(svc){
 
 /* ---------- static sections ---------- */
 function initSite(){
+  const nav=Q('#mainNav'),mb=Q('#menuBtn');const closeNav=()=>{nav.classList.remove('open');mb.setAttribute('aria-expanded','false')};
+  mb.onclick=()=>{const o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o)};
+  nav.addEventListener('click',e=>{if(e.target.closest('a,button'))closeNav()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNav()});
+  document.addEventListener('click',e=>{if(!e.target.closest('#mainNav,#menuBtn'))closeNav()});
   Q('#lpEmp').innerHTML=EMP.map(e=>`<option value="${e.id}">${e.n} · ${e.id}</option>`).join('');
   if(!onLive())Q('#lpPassL').hidden=true;
   Q('#hLogo').innerHTML=logoSVG('h');Q('#bigLogo').innerHTML=logoSVG('b');Q('#fLogo').innerHTML=logoSVG('f');
@@ -981,8 +1000,9 @@ let me=ls.get('hp_me');
 function setMe(m){me=m;ls.set('hp_me',m);drawWho()}
 function drawWho(){
   const w=Q('#who');
-  if(!me){w.innerHTML='<button class="ghost small" id="loginBtn">Log in</button>';return}
+  if(!me){w.innerHTML='<button class="ghost small" id="loginBtn">Log in</button>';Q('#mainNav .mOut')?.remove();return}
   w.innerHTML=`<a class="btn small" href="${me.role==='pro'?'#portal':'#account'}">${me.role==='pro'?'Portal':'My account'}</a><button class="ghost small" id="outBtn">Log out</button>`;
+  const nv=Q('#mainNav');if(nv&&!nv.querySelector('.mOut')){const x=document.createElement('button');x.className='mOut';x.textContent='Log out';x.onclick=()=>Q('#outBtn')?.click();nv.appendChild(x)}
 }
 Q('#who').addEventListener('click',e=>{
   if(e.target.id==='loginBtn')openLogin('cust');
