@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS leads(id TEXT PRIMARY KEY, token TEXT NOT NULL, data TEXT NOT NULL, created INTEGER, updated INTEGER);
+CREATE INDEX IF NOT EXISTS leads_token ON leads(token);
