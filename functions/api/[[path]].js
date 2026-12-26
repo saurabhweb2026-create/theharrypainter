@@ -113,12 +113,20 @@ async function harry(req,env){
   const ctx=`Current step: ${String(q.step||'').slice(0,40)}. Plan so far: ${String(q.plan||'').slice(0,500)}`;
   const messages=[{role:'system',content:sys},{role:'user',content:ctx+'\nCustomer: '+msg}];
   let out=null,raw='';
+  const S_=t=>({type:t}),ARR={type:'array',items:{type:'string'}};
+  const schema=q.kind==='colors'?{type:'object',properties:{vibes:ARR,reply:S_('string')},required:['vibes','reply']}
+    :{type:'object',properties:{reply:S_('string'),services:ARR,home:{type:['string','null']},house:ARR,vibe:{type:['string','null']},mural:{type:['string','null']},room:{type:['string','null']},color:{type:['string','null']},intent:S_('string')},required:['reply','intent']};
   for(const model of ['@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/meta/llama-3.1-8b-instruct']){
-    try{const r=await env.AI.run(model,{messages,max_tokens:300,temperature:0.4,response_format:{type:'json_object'}});
+    try{const r=await env.AI.run(model,{messages,max_tokens:300,temperature:0.3,response_format:{type:'json_schema',json_schema:schema}});
       raw=typeof r.response==='string'?r.response:JSON.stringify(r.response||'');
       const m=raw.match(/\{[\s\S]*\}/);out=JSON.parse(m?m[0]:raw);break}catch(e){out=null}
   }
   if(!out)return J({reply:'',error:'no answer'},200);
+  // repair: some answers arrive with the other fields packed inside reply
+  if(typeof out.reply==='string'&&/"(services|home|house|intent)"\s*:/.test(out.reply)){
+    const t=out.reply.trim();for(const c of ['{"reply":"'+t+(t.endsWith('}')?'':'}'),t.slice(t.indexOf('{'))]){try{const o=JSON.parse(c);if(o&&typeof o==='object'){out={...out,...o};break}}catch{}}
+    if(typeof out.reply==='string')out.reply=out.reply.split('","')[0];
+  }
   if(typeof out.reply==='string')out.reply=out.reply.slice(0,400);
   const key=v=>typeof v==='string'?v.split(':')[0].trim():v;for(const f of ['home','vibe','mural','room'])out[f]=key(out[f]);for(const f of ['services','house','vibes'])if(Array.isArray(out[f]))out[f]=out[f].map(key);
   return J(out);
