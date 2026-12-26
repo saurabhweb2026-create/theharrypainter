@@ -32,7 +32,7 @@ export function open(rooms,opts={}){
   const ov=document.createElement('div');ov.className='tour3d';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','3D walkthrough');
   ov.innerHTML=`<canvas></canvas>
     <div class="t3-top"><div><b>${esc(opts.title||'Your 3D walkthrough')}</b><span class="t3-room"></span></div><button class="t3-x" aria-label="Close walkthrough">✕</button></div>
-    <div class="t3-hint">Drag to look around · tap a room to jump</div>
+    <div class="t3-hint">Drag to look around · tap a room to jump</div>${opts.guide?`<div class="t3-guide" aria-live="polite"><img src="${esc(opts.guide)}" alt=""><p></p></div>`:''}
     <div class="t3-bar"><button class="t3-play" aria-label="Pause tour">❚❚</button><div class="t3-chips"></div><button class="t3-over">Overview</button></div>`;
   document.body.appendChild(ov);document.body.style.overflow='hidden';
   const canvas=ov.querySelector('canvas');
@@ -81,7 +81,9 @@ export function open(rooms,opts={}){
   const overPos=()=>{const mid=(centres[0]+centres[centres.length-1])/2;const span=centres[centres.length-1]-centres[0]+RW;return {p:new THREE.Vector3(mid,Math.max(7,span*0.75),RD*1.6+span*0.25),l:new THREE.Vector3(mid,0,0)}};
   const setCeil=v=>ceilings.forEach(c=>c.visible=v);
   function applyCam(){if(mode==='over')return;cam.position.copy(eye);const d=new THREE.Vector3(Math.sin(look.yaw)*Math.cos(look.pitch),Math.sin(look.pitch),-Math.cos(look.yaw)*Math.cos(look.pitch));cam.lookAt(eye.clone().add(d))}
-  function markChip(){[...chips.children].forEach((b,k)=>b.classList.toggle('on',k===cur&&mode!=='over'));roomLbl.textContent=mode==='over'?` · ${rooms.length} room${rooms.length>1?'s':''}`:` · ${rooms[cur].name||''}`}
+  let said=-1;const gp=ov.querySelector('.t3-guide p');
+  function guide(){if(!gp||mode==='over'||said===cur)return;said=cur;const t=(opts.lines||[])[cur]||'';gp.textContent=t;gp.parentElement.classList.remove('pop');void gp.offsetWidth;gp.parentElement.classList.add('pop');opts.onRoom&&t&&opts.onRoom(t)}
+  function markChip(){guide();[...chips.children].forEach((b,k)=>b.classList.toggle('on',k===cur&&mode!=='over'));roomLbl.textContent=mode==='over'?` · ${rooms.length} room${rooms.length>1?'s':''}`:` · ${rooms[cur].name||''}`}
   function overview(){mode='over';setCeil(false);const o=overPos();cam.position.copy(o.p);cam.lookAt(o.l);markChip()}
   function flyTo(i,dur=2.2){ // from overview down into room i
     const o=overPos();const from=cam.position.clone(),fromL=o.l.clone();const to=new THREE.Vector3(centres[i],1.6,RD/2-0.6);
