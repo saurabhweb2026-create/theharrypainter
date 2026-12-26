@@ -1433,7 +1433,7 @@ async function colourAdvice(r){
   try{const e=await photo(r.photos[0].id);if(!e)return;const cols=photoColours(e.img);
     const res=await fetch('/api/harry',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'colors',message:`Room: ${r.n}. Main colours in the photo: ${cols.join(', ')}`,lists:AI_LISTS()})});
     const j=await res.json();const vs=(j.vibes||[]).filter(k=>VIBES.some(v=>v.k===k)).slice(0,3);
-    r.advice={vibes:vs,reply:typeof j.reply==='string'?j.reply.slice(0,300):''};saveS();if(stepOf()==='vibe'&&S.cur===r.id)renderChat();
+    r.advice={vibes:vs,reply:typeof j.reply==='string'?j.reply.slice(0,300):''};const live=roomBy(r.id);if(live&&live!==r)live.advice=r.advice;saveS();if(document.querySelector(`[data-vibe^="${r.id}|"]`))renderChat();
   }catch{r.advice=null}
 }
 
