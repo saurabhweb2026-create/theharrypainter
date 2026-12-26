@@ -97,6 +97,13 @@ body.studiopage{background:var(--soft)}
  .studiopage .canvas{height:100%;overflow-y:auto;position:static;scrollbar-width:thin;padding-right:2px}}
 @media(max-width:900px){.sbar .stitle span,.sbar .back{display:none}.sbar .hlogo{width:140px;height:34px}.sbar .wrap{gap:12px;min-height:56px}.sbar .stitle{padding-left:12px}.studiopage .canvas{top:56px}}
 #who{margin-left:auto}
+.cplan{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft);border-radius:20px 20px 0 0;min-height:48px}
+.cplan:empty{display:none}
+.cplan .t{font:600 13px Fredoka,sans-serif;color:var(--muted);margin-right:4px}
+.cplan button{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);padding:5px 12px;min-height:30px;font-size:13px;border-radius:999px}
+.cplan button:hover{box-shadow:inset 0 0 0 1.5px var(--coral)}
+.clog .older{display:none}.clog.showall .older{display:block}
+.clog .moreup{align-self:center;background:transparent;color:var(--coral);box-shadow:inset 0 0 0 1.5px var(--line);padding:6px 14px;min-height:32px;font-size:13px}
 .hello{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#fdf1dc,#fbe7d9);color:#1b2440;border-radius:18px;padding:12px 16px 12px 8px}
 .hello img{width:96px;height:auto;flex:none;margin:-14px 0 -6px}
 .hello b{font:800 18px Fredoka,sans-serif}.hello p{margin:2px 0 0;font-size:14px;line-height:1.45;color:#4a3f55}
@@ -232,6 +239,7 @@ body.studiopage{background:var(--soft)}
   <h1 class="sr">The Harry Painter design studio</h1>
   <div class="sgrid">
     <div class="chat" id="chat">
+      <div class="cplan" id="cplan" aria-label="Your plan so far"></div>
       <div class="clog" id="clog" aria-live="polite"></div>
       <form class="composer" id="composer">
         <button type="button" class="icob" id="micBtn" aria-label="Speak to Harry" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -696,8 +704,20 @@ function renderChat(){
   </form>`));
   paint(L,S.focus);
 }
+function planChips(){
+  const c=[];const hn=HOUSE.reduce((o,[k,n])=>(o[k]=n,o),{});
+  if(S.svcDone&&S.services.length)c.push(['svc',S.services.map(k=>SVC_N[k]).join(', ')]);
+  if(S.home)c.push(['home',S.home]);
+  if(S.houseDone&&S.house.length)c.push(['house',S.house.map(k=>hn[k]).join(', ')]);
+  if(S.roomsDone)c.push(['rooms',S.rooms.length+' room'+(S.rooms.length>1?'s':'')]);
+  if(S.mode)c.push(['mode',S.mode==='photo'?'Your photos':'Sample rooms']);
+  const done=S.rooms.filter(r=>r.vibe).length;if(done)c.push(['', done+' painted']);
+  return c.length?`<span class="t">Your plan</span>`+c.map(([k,t])=>k?`<button data-edit="${k}" title="Change">${esc(t)}</button>`:`<span class="note">${esc(t)}</span>`).join(''):'';
+}
 function paint(L,focus){
-  const log=Q('#clog');log.innerHTML=L.join('');
+  const log=Q('#clog');const keep=8;const extra=L.length-keep;
+  log.innerHTML=(extra>0&&!log.classList.contains('showall')?'<button class="moreup" data-showall>Show earlier messages</button>':'')+L.map((h,i)=>i<extra?h.replace('<div class="msg','<div class="older msg'):h).join('');
+  const cp=Q('#cplan');if(cp)cp.innerHTML=planChips();
   if(focus&&focus!==S.focus){S.focus=focus}
   if(!S.focus&&S.rooms[0])S.focus=S.rooms[0].id;
   drawCanvas();afterPaint();
@@ -819,8 +839,11 @@ function applyParse(p){
 const IS_STUDIO=!!document.getElementById('clog');
 if(IS_STUDIO){
 
+Q('#cplan').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(!b)return;const ed=b.dataset.edit;studioActive=true;
+  if(!assistantEdit(ed))editing=ed;S.story='';S.storyState='';Q('#clog').classList.remove('showall');renderChat();});
 Q('#clog').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.showall!==undefined){Q('#clog').classList.add('showall');b.remove();return}
   if(await assistantClick(b,d))return;
   if(d.edit!==undefined){
     const ed=d.edit;
@@ -1401,17 +1424,22 @@ async function mountReal(el,r){
 const realThumb=r=>`<img src="${esc(PAINTC.get(phOf(r)+(r.vibe?VIB(r.vibe).c[Math.min(4,r.fi||0)][0]:''))||'img/'+phOf(r)+'.jpg')}" alt="" loading="lazy">`;
 /* ---------- landing: Harry's painting video, Ask Harry, estimator, cities, free visit ---------- */
 function heroVideo(){
-  const box=Q('#top.vhero');if(!box)return;const v=Q('#heroVid'),rp=Q('#vhReplay'),poster=box.querySelector('.vposter');
+  const box=Q('#top.vhero');if(!box)return;const v=Q('#heroVid'),rp=Q('#vhReplay'),poster=box.querySelector('.vposter'),logo=Q('#vLogo'),vb=box.querySelector('.vbox');
   const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const finish=()=>{box.classList.add('done')};
-  const play=()=>{box.classList.remove('done');try{v.currentTime=0}catch{}v.play().then(()=>{poster.style.opacity='0'}).catch(finish)};
-  v.addEventListener('ended',finish);v.addEventListener('error',()=>{poster.src='flow/end.jpg';finish()},true);
-  v.querySelector('source').addEventListener('error',()=>{poster.src='flow/end.jpg';finish()});
+  // keep the logo on the painted wall whatever the screen shape (the video is cropped with object-fit: cover)
+  const place=()=>{const W=vb.clientWidth,H=vb.clientHeight,k=Math.max(W/1280,H/720),ox=(W-1280*k)/2,oy=(H-720*k)/2;
+    const lw=1280*k*.40;Object.assign(logo.style,{width:lw+'px',left:(ox+1280*k*.515-lw/2)+'px',top:(oy+720*k*.22)+'px'})};
+  addEventListener('resize',place);place();
+  const showLogo=()=>box.classList.add('logo');
+  const finish=()=>{showLogo();setTimeout(()=>box.classList.add('done'),700)};
+  const fallback=()=>{poster.src='img/harry-paints-end.jpg';poster.style.opacity='1';finish()};
+  const play=()=>{box.classList.remove('done','logo');try{v.currentTime=0}catch{}v.play().then(()=>{poster.style.opacity='0'}).catch(fallback)};
+  v.addEventListener('timeupdate',()=>{if(v.currentTime>6.3)showLogo()});
+  v.addEventListener('ended',finish);v.querySelector('source').addEventListener('error',fallback);
   rp.onclick=play;
-  if(RM){poster.src='flow/end.jpg';finish();return}
-  v.addEventListener('canplay',()=>{if(v.paused&&!box.classList.contains('done'))play()},{once:true});
-  setTimeout(()=>{if(v.paused&&!box.classList.contains('done'))play()},400);
-  setTimeout(()=>{if(!box.classList.contains('done')&&(v.readyState<2))finish()},6000);
+  if(RM){fallback();return}
+  if(v.readyState>=2)play();else v.addEventListener('canplay',()=>{if(v.paused&&!box.classList.contains('done'))play()},{once:true});
+  setTimeout(()=>{if(v.readyState<2&&!box.classList.contains('done'))fallback()},7000);
 }
 function askHarry(){
   const f=Q('#askForm');if(!f)return;

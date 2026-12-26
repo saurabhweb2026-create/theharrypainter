@@ -102,7 +102,7 @@ nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;te
 </style>
 <header class="top"><div class="wrap">
   <a class="hlogo" href="./" id="hLogo" aria-label="The Harry Painter, home"></a>
-  <nav class="main" id="mainNav"><a href="./#services">Services</a><a href="./#murals">Murals</a><a href="./#vibes">Vibes</a><a href="./#how">How it works</a><a href="studio.html" class="navcta" data-go>Design studio</a></nav>
+  <nav class="main" id="mainNav"><a href="./#services">Services</a><a href="./#murals">Murals</a><a href="./#estimate">Pricing</a><a href="./#how">How it works</a><a href="studio.html" class="navcta" data-go>Design studio</a></nav>
   <div id="who"><button class="ghost small" id="loginBtn">Log in</button></div>
   <button class="menuBtn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
 </div></header>
@@ -110,20 +110,22 @@ nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;te
 <style>
 .vhero{position:relative;background:#e9e3da;overflow:hidden}
 .vhero .vbox{position:relative;width:100%;height:min(86vh,56.25vw);min-height:420px}
-.vhero video,.vhero .vposter{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.vhero .vshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,28,52,.72) 0%,rgba(20,28,52,.35) 38%,rgba(20,28,52,0) 62%);opacity:0;transition:opacity .9s}
+.vhero video,.vhero .vposter{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;display:block;border-radius:0;transition:opacity .4s}
+.vhero .vshade{position:absolute;inset:0;background:linear-gradient(20deg,rgba(20,28,52,.82) 0%,rgba(20,28,52,.5) 28%,rgba(20,28,52,0) 52%);opacity:0;transition:opacity .9s}
 .vhero.done .vshade{opacity:1}
-.vh-copy{position:absolute;left:0;right:0;bottom:0;top:0;display:flex;flex-direction:column;justify-content:center;padding:0 max(20px,calc((100vw - 1240px)/2 + 20px));color:#fff;opacity:0;transform:translateY(16px);transition:opacity .8s .15s,transform .8s .15s;pointer-events:none}
+.vlogo{position:absolute;clip-path:inset(0 100% 0 0);transition:clip-path 1.3s cubic-bezier(.5,.05,.4,1);filter:drop-shadow(0 2px 2px rgba(0,0,0,.15));pointer-events:none}
+.vhero.logo .vlogo{clip-path:inset(0 0 0 0)}
+.vh-copy{position:absolute;left:0;right:0;bottom:0;top:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(20px,calc((100vw - 1240px)/2 + 20px)) 72px;color:#fff;opacity:0;transform:translateY(16px);transition:opacity .8s .15s,transform .8s .15s;pointer-events:none}
 .vhero.done .vh-copy{opacity:1;transform:none;pointer-events:auto}
-.vh-copy h1{font-size:clamp(34px,4.6vw,62px);line-height:1.04;letter-spacing:-.01em;margin:0 0 14px;max-width:11em;font-weight:700;text-shadow:0 2px 20px rgba(0,0,0,.25)}
-.vh-copy p{font-size:clamp(16px,1.5vw,19px);max-width:30em;margin:0 0 24px;opacity:.95}
+.vh-copy h1{font-size:clamp(30px,3.4vw,50px);line-height:1.05;letter-spacing:-.01em;margin:0 0 12px;max-width:12em;font-weight:700;text-shadow:0 2px 20px rgba(0,0,0,.25)}
+.vh-copy p{font-size:clamp(15px,1.3vw,18px);max-width:24em;margin:0 0 24px;opacity:.95}
 .vh-copy .hcta{display:flex;gap:12px;flex-wrap:wrap}
 .btn.light{background:#fff;color:var(--plum);box-shadow:none}
-.vh-ctl{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}
+.vh-ctl{position:absolute;right:16px;top:16px;display:flex;gap:8px}
 .vh-ctl button{background:rgba(255,255,255,.92);color:var(--plum);padding:8px 14px;min-height:38px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .vh-badge{position:absolute;left:16px;bottom:16px;background:rgba(255,255,255,.92);color:var(--plum);border-radius:999px;padding:7px 14px;font:600 13px Fredoka,sans-serif;transition:opacity .5s}
 .vhero.done .vh-badge{opacity:0}
-@media(max-width:760px){.vhero .vbox{height:auto;aspect-ratio:16/10;min-height:0}.vh-copy{position:static;opacity:1;transform:none;color:var(--ink);padding:22px 20px 6px;pointer-events:auto}.vh-copy h1{text-shadow:none;font-size:32px}.vhero .vshade{display:none}.vh-ctl{bottom:auto;top:calc(min(100vw*.625,100vh) - 54px)}}
+@media(max-width:760px){.vhero .vbox{height:auto;aspect-ratio:16/10;min-height:0}.vh-copy{position:static;opacity:1;transform:none;color:var(--ink);padding:22px 20px 44px;pointer-events:auto;justify-content:flex-start}.vh-copy h1{text-shadow:none;font-size:32px}.vhero .vshade{display:none}.vh-ctl{top:10px;right:10px}}
 .ask{background:var(--bg);position:relative;z-index:2}
 .askbox{max-width:880px;margin:-34px auto 0;background:var(--card);border-radius:24px;box-shadow:0 20px 50px rgba(28,47,94,.18),0 0 0 1px var(--line);padding:16px 16px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
 .askbox>img{width:64px;height:64px;border-radius:50%}
@@ -164,17 +166,18 @@ nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;te
 </style>
 <section class="vhero" id="top" aria-label="Harry paints a wall">
   <div class="vbox">
-    <img class="vposter" src="flow/start.jpg" alt="">
-    <video id="heroVid" muted playsinline preload="auto" poster="flow/start.jpg" aria-label="Harry, our mascot, rolls sage paint across a real wall and paints The Harry Painter"><source src="img/harry-paints.mp4" type="video/mp4"></video>
+    <img class="vposter" src="img/harry-paints-start.jpg" alt="">
+    <video id="heroVid" muted playsinline preload="auto" poster="img/harry-paints-start.jpg" aria-label="Harry, our mascot, rolls sage paint across a real wall and paints The Harry Painter"><source src="img/harry-paints.mp4" type="video/mp4"></video>
+    <img class="vlogo" id="vLogo" src="img/logo-paint.webp" alt="The Harry Painter, painted on the wall">
     <div class="vshade"></div>
     <div class="vh-badge" id="vhBadge">Harry is painting…</div>
+    <div class="vh-ctl"><button id="vhReplay" type="button">Watch again</button></div>
+  </div>
     <div class="vh-copy">
       <h1>Walls painted around the people who live in them</h1>
       <p>Painting, interiors and hand-painted murals for flats, villas and offices. Show Harry your rooms and see every wall in your colours before a brush touches it.</p>
       <div class="hcta"><a class="btn" href="studio.html" data-go>Talk to Harry</a><a class="btn light" href="#visit">Book a free site visit</a></div>
     </div>
-    <div class="vh-ctl"><button id="vhReplay" type="button">Watch again</button></div>
-  </div>
 </section>
 <section class="ask" aria-label="Ask Harry"><div class="askbox">
   <img src="img/mascot-avatar.jpg" alt="">
@@ -296,9 +299,9 @@ nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;te
 .est2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:stretch}
 .est2 form,.est2 .out{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
 .est2 .pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 16px}
-.est2 .pk label{margin:0;border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;font-weight:400;font-size:13px;color:var(--muted);line-height:1.35}
+.est2 .pk label{position:relative;margin:0;border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;font-weight:400;font-size:13px;color:var(--muted);line-height:1.35}
 .est2 .pk label b{display:block;color:var(--ink);font:600 16px Fredoka,sans-serif}
-.est2 .pk input{position:absolute;opacity:0;pointer-events:none}
+.est2 .pk input{position:absolute;left:8px;top:8px;width:1px;height:1px;opacity:0;pointer-events:none}
 .est2 .pk label:has(input:checked){border-color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}
 .est2 .out{display:flex;flex-direction:column;justify-content:center;background:var(--plum);color:#fff;border:0}
 .est2 .out .big{font:700 clamp(30px,4vw,44px) Fredoka,sans-serif;margin:6px 0}
@@ -802,8 +805,20 @@ function renderChat(){
   </form>`));
   paint(L,S.focus);
 }
+function planChips(){
+  const c=[];const hn=HOUSE.reduce((o,[k,n])=>(o[k]=n,o),{});
+  if(S.svcDone&&S.services.length)c.push(['svc',S.services.map(k=>SVC_N[k]).join(', ')]);
+  if(S.home)c.push(['home',S.home]);
+  if(S.houseDone&&S.house.length)c.push(['house',S.house.map(k=>hn[k]).join(', ')]);
+  if(S.roomsDone)c.push(['rooms',S.rooms.length+' room'+(S.rooms.length>1?'s':'')]);
+  if(S.mode)c.push(['mode',S.mode==='photo'?'Your photos':'Sample rooms']);
+  const done=S.rooms.filter(r=>r.vibe).length;if(done)c.push(['', done+' painted']);
+  return c.length?`<span class="t">Your plan</span>`+c.map(([k,t])=>k?`<button data-edit="${k}" title="Change">${esc(t)}</button>`:`<span class="note">${esc(t)}</span>`).join(''):'';
+}
 function paint(L,focus){
-  const log=Q('#clog');log.innerHTML=L.join('');
+  const log=Q('#clog');const keep=8;const extra=L.length-keep;
+  log.innerHTML=(extra>0&&!log.classList.contains('showall')?'<button class="moreup" data-showall>Show earlier messages</button>':'')+L.map((h,i)=>i<extra?h.replace('<div class="msg','<div class="older msg'):h).join('');
+  const cp=Q('#cplan');if(cp)cp.innerHTML=planChips();
   if(focus&&focus!==S.focus){S.focus=focus}
   if(!S.focus&&S.rooms[0])S.focus=S.rooms[0].id;
   drawCanvas();afterPaint();
@@ -925,8 +940,11 @@ function applyParse(p){
 const IS_STUDIO=!!document.getElementById('clog');
 if(IS_STUDIO){
 
+Q('#cplan').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(!b)return;const ed=b.dataset.edit;studioActive=true;
+  if(!assistantEdit(ed))editing=ed;S.story='';S.storyState='';Q('#clog').classList.remove('showall');renderChat();});
 Q('#clog').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.showall!==undefined){Q('#clog').classList.add('showall');b.remove();return}
   if(await assistantClick(b,d))return;
   if(d.edit!==undefined){
     const ed=d.edit;
@@ -1507,17 +1525,22 @@ async function mountReal(el,r){
 const realThumb=r=>`<img src="${esc(PAINTC.get(phOf(r)+(r.vibe?VIB(r.vibe).c[Math.min(4,r.fi||0)][0]:''))||'img/'+phOf(r)+'.jpg')}" alt="" loading="lazy">`;
 /* ---------- landing: Harry's painting video, Ask Harry, estimator, cities, free visit ---------- */
 function heroVideo(){
-  const box=Q('#top.vhero');if(!box)return;const v=Q('#heroVid'),rp=Q('#vhReplay'),poster=box.querySelector('.vposter');
+  const box=Q('#top.vhero');if(!box)return;const v=Q('#heroVid'),rp=Q('#vhReplay'),poster=box.querySelector('.vposter'),logo=Q('#vLogo'),vb=box.querySelector('.vbox');
   const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const finish=()=>{box.classList.add('done')};
-  const play=()=>{box.classList.remove('done');try{v.currentTime=0}catch{}v.play().then(()=>{poster.style.opacity='0'}).catch(finish)};
-  v.addEventListener('ended',finish);v.addEventListener('error',()=>{poster.src='flow/end.jpg';finish()},true);
-  v.querySelector('source').addEventListener('error',()=>{poster.src='flow/end.jpg';finish()});
+  // keep the logo on the painted wall whatever the screen shape (the video is cropped with object-fit: cover)
+  const place=()=>{const W=vb.clientWidth,H=vb.clientHeight,k=Math.max(W/1280,H/720),ox=(W-1280*k)/2,oy=(H-720*k)/2;
+    const lw=1280*k*.40;Object.assign(logo.style,{width:lw+'px',left:(ox+1280*k*.515-lw/2)+'px',top:(oy+720*k*.22)+'px'})};
+  addEventListener('resize',place);place();
+  const showLogo=()=>box.classList.add('logo');
+  const finish=()=>{showLogo();setTimeout(()=>box.classList.add('done'),700)};
+  const fallback=()=>{poster.src='img/harry-paints-end.jpg';poster.style.opacity='1';finish()};
+  const play=()=>{box.classList.remove('done','logo');try{v.currentTime=0}catch{}v.play().then(()=>{poster.style.opacity='0'}).catch(fallback)};
+  v.addEventListener('timeupdate',()=>{if(v.currentTime>6.3)showLogo()});
+  v.addEventListener('ended',finish);v.querySelector('source').addEventListener('error',fallback);
   rp.onclick=play;
-  if(RM){poster.src='flow/end.jpg';finish();return}
-  v.addEventListener('canplay',()=>{if(v.paused&&!box.classList.contains('done'))play()},{once:true});
-  setTimeout(()=>{if(v.paused&&!box.classList.contains('done'))play()},400);
-  setTimeout(()=>{if(!box.classList.contains('done')&&(v.readyState<2))finish()},6000);
+  if(RM){fallback();return}
+  if(v.readyState>=2)play();else v.addEventListener('canplay',()=>{if(v.paused&&!box.classList.contains('done'))play()},{once:true});
+  setTimeout(()=>{if(v.readyState<2&&!box.classList.contains('done'))fallback()},7000);
 }
 function askHarry(){
   const f=Q('#askForm');if(!f)return;
