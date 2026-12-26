@@ -64,7 +64,7 @@ export async function onRequest({request:req,env,params}){
     if(a==='upload'&&m==='POST'){
       let ok=await isStaff(req,env);
       if(!ok){const t=toks(req);if(t.length){const r=await env.DB.prepare('SELECT 1 FROM leads WHERE token IN ('+t.map(()=>'?').join(',')+') LIMIT 1').bind(...t).first();ok=!!r}}
-      if(!ok){const n=+(await env.FILES.get('rate:'+(req.headers.get('cf-connecting-ip')||'x'))||0);if(n>20)return J({error:'Too many uploads'},429);await env.FILES.put('rate:'+(req.headers.get('cf-connecting-ip')||'x'),String(n+1),{expirationTtl:3600});ok=true}
+      if(!ok){const n=+(await env.FILES.get('rate:'+(req.headers.get('cf-connecting-ip')||'x'))||0);if(n>80)return J({error:'Too many uploads'},429);await env.FILES.put('rate:'+(req.headers.get('cf-connecting-ip')||'x'),String(n+1),{expirationTtl:3600});ok=true}
       const type=new URL(req.url).searchParams.get('type')||'';
       if(!/^(image|video)\/[a-z0-9.+-]+$/i.test(type))return J({error:'Only photos and videos'},415);
       const buf=await req.arrayBuffer();if(buf.byteLength>MAX_FILE)return J({error:'File is larger than 25 MB'},413);
