@@ -32,8 +32,8 @@ async function sendMail(env,to,subject,text){
   return false;
 }
 const codeMail=(name,code)=>`Hi ${name||'there'},\n\nYour The Harry Painter login code is ${code}.\nIt works for 10 minutes. If you did not ask for it, ignore this email.\n\nHarry`;
-async function notifyOwner(env,l){if(!env.OWNER_EMAIL)return;const p=l.plan||{};
-  await sendMail(env,env.OWNER_EMAIL,`New lead: ${l.name} (${l.phone})`,`New lead on theharrypainter.com\n\nName: ${l.name}\nMobile: ${l.phone}${l.verified?' (verified)':' (not verified)'}\nEmail: ${l.email||'-'}\nCity: ${l.city||'-'}\nVisit date: ${l.date||'flexible'}\nNeeds: ${(p.services||[]).join(', ')||'-'}\nSpace: ${p.home||'-'}\nRooms: ${(p.rooms||[]).map(r=>r.n+(r.vibe?' ('+r.vibe+')':'')).join(', ')||'-'}\nNote: ${l.note||'-'}\n\nOpen the staff portal: https://theharrypainter.com/staff`)}
+async function notifyOwner(env,l,kind='New lead'){if(!env.OWNER_EMAIL)return;const p=l.plan||{};
+  await sendMail(env,env.OWNER_EMAIL,`${kind}: ${l.name} (${l.phone})`,`${kind} on theharrypainter.com\n\nName: ${l.name}\nMobile: ${l.phone}${l.verified?' (verified)':' (not verified)'}\nEmail: ${l.email||'-'}\nCity: ${l.city||'-'}\nVisit date: ${l.date||'flexible'}\nNeeds: ${(p.services||[]).join(', ')||'-'}\nSpace: ${p.home||'-'}\nRooms: ${(p.rooms||[]).map(r=>r.n+(r.vibe?' ('+r.vibe+')':'')).join(', ')||'-'}\nNote: ${l.note||'-'}\n\nOpen the staff portal: https://theharrypainter.com/staff`)}
 
 /* sessions live in KV for 30 days */
 async function session(req,env){const t=(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,'');if(!/^[a-f0-9]{48}$/.test(t))return null;const s=await env.FILES.get('s:'+t,{type:'json'});return s?{...s,tok:t}:null}
@@ -59,7 +59,9 @@ async function loginDone(env,c,verified){
   if(old&&verified)await env.DB.prepare('UPDATE customers SET name=?,email=?,verified=?,updated=? WHERE phone=?').bind(c.name,c.email||old.email||'',v,now,c.phone).run();
   else if(!old)await env.DB.prepare('INSERT INTO customers(phone,name,email,verified,chat,created,updated) VALUES(?,?,?,?,?,?,?)').bind(c.phone,c.name,c.email||'',v,null,now,now).run();
   const {l,isNew}=await touchLead(env,{...c,verified},c.city?{city:c.city}:{},c.src||'login');
-  if(isNew)await notifyOwner(env,l);
+  if(!isNew){(l.notes=l.notes||[]).push({t:Date.now(),by:'Website',msg:'Logged in'+(c.src&&c.src!=='login'?' from '+c.src:'')+(verified?' (verified)':'')});await putLead(env,l,false)}
+  l.logins=(l.logins||0)+1;l.lastSeen=Date.now();await putLead(env,l,false);
+  await notifyOwner(env,l,isNew?'New lead':'Login');
   // an unverified sign-in never opens a saved account: it gets its own fresh space on this device
   const tok=await newSession(env,{role:'cust',phone:c.phone,name:c.name,email:c.email||'',verified});
   const chat=verified&&old?.chat?JSON.parse(old.chat):null;
@@ -119,7 +121,8 @@ export async function onRequest({request:req,env,params}){
         if(q.plan&&typeof q.plan==='object'){const pl=JSON.stringify(q.plan);if(pl.length<200000)extra.plan=JSON.parse(pl)}
         extra.request=true;
         const {l,isNew}=await touchLead(env,{name:s.name,phone:s.phone,email:s.email,verified:s.verified},extra,str(q.source,20)||'studio');
-        if(isNew||!l.notified){l.notified=true;await putLead(env,l,false);await notifyOwner(env,l)}
+        (l.notes=l.notes||[]).push({t:Date.now(),by:'Website',msg:'Asked for a free call back'+(extra.date?' (visit '+extra.date+')':'')+(q.source?' from '+str(q.source,20):'')});
+        l.lastSeen=Date.now();l.notified=true;await putLead(env,l,false);await notifyOwner(env,l,'Call back request');
         return J({lead:pubLead(l,true)});
       }
       return J({error:'Not found'},404);
@@ -151,7 +154,7 @@ export async function onRequest({request:req,env,params}){
       const e=await env.DB.prepare('SELECT * FROM employees WHERE id=? AND active=1').bind(s.emp.id).first();if(!e){await env.FILES.delete('s:'+s.tok);return J({error:'Employees only'},401)}
       const me=empOut(e);
       if(b==='me'&&m==='GET')return J({me:{role:'staff',...me}});
-      if(b==='leads'&&!c&&m==='GET'){const {results}=await env.DB.prepare('SELECT data FROM leads ORDER BY created DESC LIMIT 500').all();return J(results.map(r=>JSON.parse(r.data)))}
+      if(b==='leads'&&!c&&m==='GET'){const {results}=await env.DB.prepare('SELECT data FROM leads ORDER BY updated DESC LIMIT 500').all();return J(results.map(r=>JSON.parse(r.data)))}
       if(b==='leads'&&c&&m==='PUT'){
         const row=await env.DB.prepare('SELECT data FROM leads WHERE id=?').bind(c).first();if(!row)return J({error:'Not found'},404);
         const l=JSON.parse(row.data),q=await req.json().catch(()=>({}));

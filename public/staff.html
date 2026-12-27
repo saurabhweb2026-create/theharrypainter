@@ -52,6 +52,10 @@ main{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
 .st{display:flex;gap:6px;flex-wrap:wrap}.st button{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);min-height:32px;padding:4px 10px;font-size:13px}
 .st button[aria-pressed=true]{background:var(--plum);color:#fff;box-shadow:none}
 .addn{display:flex;gap:6px}.addn input{min-height:38px}
+.alerts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:16px;padding:12px 16px;margin:0 0 14px;box-shadow:0 1px 0 var(--line)}
+.alerts b{font-family:Fredoka}.alerts .on{color:#0c5a3a}
+.feed{background:#fff8dc;border-radius:16px;padding:12px 16px;margin:0 0 14px;box-shadow:inset 0 0 0 2px var(--sun)}.feed ul{margin:6px 0 0;padding-left:18px}
+.lead.fresh{box-shadow:0 0 0 3px var(--sun),0 8px 24px rgba(28,47,94,.08)}
 .empty{text-align:center;padding:50px 20px;color:var(--muted);background:var(--card);border-radius:18px}
 .empty img{width:120px}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
@@ -69,6 +73,7 @@ const Q=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 const VN={tiny:'Little dreamers',explorer:'Explorers',teen:'Teen zone',young:'First place',grown:'Grown-up calm',luxe:'Royal luxe',coastal:'Coastal calm',artsy:'Bold and artsy',focus:'Focus and flow'};
 const ST=[['new','New'],['called','Called'],['visit','Visit booked'],['won','Won'],['lost','Not interested']];
 const STN=Object.fromEntries(ST);
+let mark=+localStorage.getItem('hp_staff_mark')||0,feed=[],fresh=new Set(),actx=null;
 let tok=localStorage.getItem('hp_staff_tok')||'',me=null,leads=[],view={tab:'new',q:'',page:'leads'},flow=null,poll;
 async function api(p,o={}){const h={...(o.headers||{})};if(tok)h.authorization='Bearer '+tok;if(o.body)h['content-type']='application/json';
   const r=await fetch('/api/'+p,{...o,headers:h});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'Something went wrong');e.status=r.status;throw e}return j}
@@ -96,8 +101,16 @@ function drawLogin(err){
 }
 
 /* ---------- leads ---------- */
-async function load(){try{leads=await api('staff/leads');draw()}catch(e){if(e.status===401)logout()}}
-async function start(){drawWho();Q('#main').innerHTML='<div class="empty">Loading leads…</div>';await load();clearInterval(poll);poll=setInterval(()=>{if(!document.querySelector('.addn input:focus'))load()},30000)}
+const act=l=>Math.max(l.lastSeen||0,l.created||0);
+function chime(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;[660,880,1320].forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.14);g.gain.linearRampToValueAtTime(.25,t+i*.14+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.14+.35);o.connect(g).connect(actx.destination);o.start(t+i*.14);o.stop(t+i*.14+.4)})}catch{}}
+function eventText(l){if(l.created>mark)return `New lead: ${l.name} (${l.phone})`;const n=(l.notes||[]).filter(x=>x.by==='Website').pop();return `${l.name} (${l.phone}): ${n?n.msg.toLowerCase():'active'}`}
+async function load(){try{
+  const list=await api('staff/leads');
+  if(mark){const ev=list.filter(l=>act(l)>mark);if(ev.length){ev.forEach(l=>fresh.add(l.id));const msgs=ev.map(eventText);feed=[...msgs,...feed].slice(0,8);chime();
+    if('Notification' in window&&Notification.permission==='granted')msgs.slice(0,3).forEach(m=>{try{new Notification('The Harry Painter',{body:m,icon:'img/mascot-avatar.jpg',tag:m})}catch{}})}}
+  leads=list;mark=Math.max(mark||Date.now(),...leads.map(act));localStorage.setItem('hp_staff_mark',mark);
+  document.title=(fresh.size?`(${fresh.size}) `:'')+'Employee portal · The Harry Painter';draw()}catch(e){if(e.status===401)logout()}}
+async function start(){drawWho();Q('#main').innerHTML='<div class="empty">Loading leads…</div>';await load();clearInterval(poll);poll=setInterval(()=>{if(!document.querySelector('.addn input:focus'))load()},20000)}
 const stOf=l=>STN[l.status]?l.status:'new';
 function draw(){
   if(view.page==='team')return drawTeam();
@@ -105,22 +118,26 @@ function draw(){
   const q=view.q.toLowerCase();
   const list=leads.filter(l=>(view.tab==='all'||stOf(l)===view.tab||(view.tab==='mine'&&l.pro?.id===me.id))&&(!q||[l.name,l.phone,l.city,l.email].join(' ').toLowerCase().includes(q)));
   Q('#main').innerHTML=`<div class="bar" style="justify-content:space-between;margin-bottom:12px"><h1 style="margin:0">Leads</h1>${me.admin?'<button class="ghost small" id="toTeam">Manage employees</button>':''}</div>
+  <div class="alerts">${'Notification' in window&&Notification.permission==='granted'?'<span class="on">✓ Alerts are on. Keep this page open and you hear a chime and see a pop-up for every new lead and login.</span>':'<b>Get an alert for every lead and login</b><button class="small" id="alertsOn">Turn on alerts</button>'}</div>
+  ${feed.length?`<div class="feed"><b>Just now</b><ul>${feed.map(m=>`<li>${esc(m)}</li>`).join('')}</ul><button class="small ghost" id="feedOk" style="margin-top:8px">Mark as seen</button></div>`:''}
   <div class="tabs">${ST.map(([k,n])=>`<button data-tab="${k}" aria-pressed="${view.tab===k}">${n} <span class="n">${cnt[k]}</span></button>`).join('')}<button data-tab="mine" aria-pressed="${view.tab==='mine'}">Mine</button><button data-tab="all" aria-pressed="${view.tab==='all'}">All <span class="n">${leads.length}</span></button></div>
   <div class="tools"><input id="q" type="search" placeholder="Search name, mobile, city" value="${esc(view.q)}"></div>
   ${list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty"><img src="img/mascot.webp" alt=""><p>No leads here yet.</p></div>`}`;
   Q('#q').oninput=e=>{view.q=e.target.value;const p=e.target.selectionStart;draw();const n=Q('#q');n.focus();n.setSelectionRange(p,p)};
   Q('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){view.tab=b.dataset.tab;draw()}};
+  if(Q('#alertsOn'))Q('#alertsOn').onclick=async()=>{chime();if('Notification' in window){try{await Notification.requestPermission()}catch{}}draw();if(Notification.permission!=='granted')alert('Pop-ups are blocked in this browser. You will still hear a chime while this page is open.')};
+  if(Q('#feedOk'))Q('#feedOk').onclick=()=>{feed=[];fresh.clear();document.title='Employee portal · The Harry Painter';draw()};
   if(Q('#toTeam'))Q('#toTeam').onclick=()=>{view.page='team';draw()};
 }
 function card(l){
   const p=l.plan||{};const rooms=Array.isArray(p.rooms)?p.rooms:[];const ph=rooms.flatMap(r=>(r.photos||[]).map(x=>({u:urlOk(x.preview?.url)||urlOk(x.photo?.url),a:r.n+', '+(x.wall||'')}))).filter(x=>x.u);
   const tel=String(l.phone||'').replace(/\D/g,'');
   const needs=Array.isArray(p.services)?p.services.join(', '):(l.svc||'');
-  return `<article class="lead" data-id="${esc(l.id)}">
+  return `<article class="lead${fresh.has(l.id)?' fresh':''}" data-id="${esc(l.id)}">
   <div class="hd"><div><h3>${esc(l.name||'No name')}</h3><div class="meta">${esc(l.city||'City not given')} · ${l.created?ago(l.created):''}${l.source?' · from '+esc(l.source):''}</div></div>
     <div style="text-align:right"><span class="pill s-${stOf(l)}">${esc(STN[stOf(l)])}</span><br><span class="pill ${l.verified?'ok':'no'}" style="margin-top:4px">${l.verified?'Verified':'Not verified'}</span></div></div>
   <div class="contact">${tel?`<a class="btn small" href="tel:+91${esc(tel)}">Call ${esc(tel)}</a><a class="btn small ghost" href="https://wa.me/91${esc(tel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${l.email?`<a class="btn small ghost" href="mailto:${esc(l.email)}">Email</a>`:''}</div>
-  <div class="meta">${needs?`Needs: <b>${esc(needs)}</b><br>`:''}${p.home||l.ptype?`Space: <b>${esc(p.home||l.ptype)}</b>${Array.isArray(p.house)&&p.house.length?' · '+esc(p.house.join(', ')):''}<br>`:''}${l.date?`Visit day: <b>${esc(l.date)}</b><br>`:''}${l.pro?`Handled by: <b>${esc(l.pro.name)}</b>`:'Not assigned yet'}</div>
+  <div class="meta">${needs?`Needs: <b>${esc(needs)}</b><br>`:''}${p.home||l.ptype?`Space: <b>${esc(p.home||l.ptype)}</b>${Array.isArray(p.house)&&p.house.length?' · '+esc(p.house.join(', ')):''}<br>`:''}${l.date?`Visit day: <b>${esc(l.date)}</b><br>`:''}${l.pro?`Handled by: <b>${esc(l.pro.name)}</b>`:'Not assigned yet'}${l.lastSeen?`<br>Last active: <b>${ago(l.lastSeen)}</b>${l.logins?` · ${l.logins} login${l.logins>1?'s':''}`:''}`:''}</div>
   ${rooms.length?`<div class="rooms">${rooms.map(r=>`<span>${r.hex?`<i style="background:${esc(/^#[0-9a-f]{6}$/i.test(r.hex)?r.hex:'#ccc')}"></i>`:''}${esc(r.n)}${r.vibe?' · '+esc(r.vibeName||VN[r.vibe]||r.vibe):''}${r.mural?' · '+esc(r.mural)+' mural':''}</span>`).join('')}</div>`:(l.rooms?`<div class="meta">Rooms: ${esc(l.rooms)}</div>`:'')}
   ${ph.length?`<div class="ph">${ph.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener"><img src="${esc(x.u)}" alt="${esc(x.a)}" loading="lazy"></a>`).join('')}</div>`:''}
   ${l.note?`<div class="meta">Customer said: ${esc(l.note)}</div>`:''}
