@@ -1617,7 +1617,9 @@ function liveLocal(text){
 function harryTalk(on){const c=Q('#hCard'),v=Q('#hVid');if(c)c.dataset.st=on?'talking':'';if(!v||v.hidden)return;try{on?v.play():v.pause()}catch{}}
 async function harrySay(text,{voice=true}={}){
   const p=Q('#hSay');if(p){p.classList.remove('thinking');p.textContent=text}
+  clearTimeout(LIVE.talkT);
   if(voice&&VO.speak){harryTalk(true);try{await speak(text)}catch{}harryTalk(false)}
+  else{harryTalk(true);LIVE.talkT=setTimeout(()=>harryTalk(false),Math.min(8000,Math.max(2200,text.length*55)))}
 }
 function harryThink(){const p=Q('#hSay');if(p){p.textContent='Harry is thinking';p.classList.add('thinking')}}
 
@@ -1802,7 +1804,7 @@ function splash(){
     Q('#spGo').onclick=()=>{audioCtx();try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{}VO.speak=true;ls.set('hp_speak',true);done(true)};
     Q('#spSkip').onclick=()=>done(false);
     s.addEventListener('keydown',e=>{if(e.key==='Escape')done(false)});
-    if(v){v.addEventListener('loadedmetadata',()=>{try{v.currentTime=1.1}catch{}},{once:true});v.addEventListener('timeupdate',()=>{if(v.duration)bar.style.width=(100*v.currentTime/v.duration)+'%'});v.play().catch(()=>{})}
+    if(v){v.addEventListener('ended',()=>Q('#spGo').focus());v.addEventListener('timeupdate',()=>{if(v.duration)bar.style.width=(100*v.currentTime/v.duration)+'%'});v.play().catch(()=>{})}
     Q('#spGo').focus();
   });
 }

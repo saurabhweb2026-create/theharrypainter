@@ -109,7 +109,7 @@ nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;te
 /* splash */
 .splash{position:fixed;inset:0;z-index:100;background:#0e1830;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;overflow:hidden;transition:opacity .6s,visibility .6s}
 .splash.out{opacity:0;visibility:hidden}
-.splash .bgv{position:absolute;inset:-40px;background:url(img/harry-wall.jpg) center/cover;filter:blur(40px) brightness(.45);transform:scale(1.1)}
+.splash .bgv{position:absolute;inset:-40px;background:url(img/harry-splash-poster.jpg) center/cover;filter:blur(40px) brightness(.45);transform:scale(1.1)}
 .splash .vid{position:relative;height:100vh;height:100dvh;aspect-ratio:9/16;max-width:62vw;justify-self:end;box-shadow:-30px 0 80px rgba(0,0,0,.35)}
 .splash .vid video,.splash .vid img{width:100%;height:100%;object-fit:cover;display:block}
 .splash .spIn{position:relative;padding:0 6vw;max-width:620px}
@@ -252,7 +252,7 @@ footer .flogo{width:190px;height:104px;color:#fff}
     <p>Tell him about your room. He finds what's wrong, suggests the fix and shows your walls painted, before anyone visits.</p>
     <div class="row"><button id="spGo">Meet Harry</button><button class="ghost" id="spSkip">Skip intro</button></div>
   </div>
-  <div class="vid"><video id="spV" muted playsinline preload="auto" poster="img/harry-wall.jpg"><source src="img/harry-splash.mp4" type="video/mp4"></video></div>
+  <div class="vid"><video id="spV" muted playsinline preload="auto" poster="img/harry-splash-poster.jpg"><source src="img/harry-splash.mp4" type="video/mp4"></video></div>
   <div class="bar" id="spBar"></div>
 </div>
 
@@ -1686,7 +1686,9 @@ function liveLocal(text){
 function harryTalk(on){const c=Q('#hCard'),v=Q('#hVid');if(c)c.dataset.st=on?'talking':'';if(!v||v.hidden)return;try{on?v.play():v.pause()}catch{}}
 async function harrySay(text,{voice=true}={}){
   const p=Q('#hSay');if(p){p.classList.remove('thinking');p.textContent=text}
+  clearTimeout(LIVE.talkT);
   if(voice&&VO.speak){harryTalk(true);try{await speak(text)}catch{}harryTalk(false)}
+  else{harryTalk(true);LIVE.talkT=setTimeout(()=>harryTalk(false),Math.min(8000,Math.max(2200,text.length*55)))}
 }
 function harryThink(){const p=Q('#hSay');if(p){p.textContent='Harry is thinking';p.classList.add('thinking')}}
 
@@ -1871,7 +1873,7 @@ function splash(){
     Q('#spGo').onclick=()=>{audioCtx();try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{}VO.speak=true;ls.set('hp_speak',true);done(true)};
     Q('#spSkip').onclick=()=>done(false);
     s.addEventListener('keydown',e=>{if(e.key==='Escape')done(false)});
-    if(v){v.addEventListener('loadedmetadata',()=>{try{v.currentTime=1.1}catch{}},{once:true});v.addEventListener('timeupdate',()=>{if(v.duration)bar.style.width=(100*v.currentTime/v.duration)+'%'});v.play().catch(()=>{})}
+    if(v){v.addEventListener('ended',()=>Q('#spGo').focus());v.addEventListener('timeupdate',()=>{if(v.duration)bar.style.width=(100*v.currentTime/v.duration)+'%'});v.play().catch(()=>{})}
     Q('#spGo').focus();
   });
 }
