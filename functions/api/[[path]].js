@@ -209,15 +209,26 @@ async function stt(req,env){
   try{const r=await env.AI.run('@cf/openai/whisper-large-v3-turbo',{audio:btoa(s),task:'transcribe'});return J({text:str(r.text,600),lang:r.transcription_info?.language||''})}
   catch(e){return J({text:'',error:'Could not hear that'},200)}
 }
+const VLANG={en:'English',hi:'Hindi',hn:'Hinglish',mr:'Marathi',bn:'Bengali',ta:'Tamil',te:'Telugu',gu:'Gujarati',kn:'Kannada'};
+async function audioOut(r){
+  // partner models return {audio:url|base64} or {result:{audio:url}}; Deepgram returns raw audio
+  if(r instanceof Response)return new Response(r.body,{headers:{'content-type':r.headers.get('content-type')||'audio/mpeg','cache-control':'no-store'}});
+  if(r instanceof ReadableStream)return new Response(r,{headers:{'content-type':'audio/mpeg','cache-control':'no-store'}});
+  const a=r?.audio||r?.result?.audio;if(!a)return null;
+  if(/^https?:\/\//.test(a)){const f=await fetch(a);if(!f.ok)return null;return new Response(f.body,{headers:{'content-type':f.headers.get('content-type')||(/\.wav/.test(a)?'audio/wav':'audio/mpeg'),'cache-control':'no-store'}})}
+  const bin=Uint8Array.from(atob(a),c=>c.charCodeAt(0));const wav=bin[0]===0x52&&bin[1]===0x49;return new Response(bin,{headers:{'content-type':wav?'audio/wav':'audio/mpeg','cache-control':'no-store'}});
+}
 async function tts(req,env){
   if(!env.AI)return J({error:'AI is not connected'},503);if(!await aiOk(req,env))return J({error:'later'},429);
-  const q=await req.json().catch(()=>({}));const text=str(q.text,500);if(!text)return J({error:'No text'},400);
-  try{const r=await env.AI.run('@cf/deepgram/aura-1',{text,speaker:'asteria'},{returnRawResponse:true});
-    if(r instanceof Response)return new Response(r.body,{headers:{'content-type':r.headers.get('content-type')||'audio/mpeg','cache-control':'no-store'}});
-    if(r instanceof ReadableStream)return new Response(r,{headers:{'content-type':'audio/mpeg'}});
-    if(r?.audio){const bin=Uint8Array.from(atob(r.audio),c=>c.charCodeAt(0));return new Response(bin,{headers:{'content-type':'audio/mpeg'}})}
-  }catch(e){}
-  return J({error:'No voice'},503);
+  const q=await req.json().catch(()=>({}));const text=str(q.text,600);if(!text)return J({error:'No text'},400);
+  const lang=VLANG[q.lang]?q.lang:'en';const force=str(q.p,10);const errs=[];
+  const tries=[
+    ['gemini',()=>env.AI.run('google/gemini-3.8-flash-lite-tts',{text:`Speak as Harry, a warm, friendly, middle-aged Indian painter from a small town, in natural ${VLANG[lang]} with an everyday Indian accent, calm and helpful: ${text}`,voice:str(q.voice,20)||'Charon'})],
+    ['grok',()=>env.AI.run('xai/grok-tts',{text,language:lang==='hn'?'hi':(['en','hi','bn'].includes(lang)?lang:'auto'),voice_id:'rex',output_format:{codec:'mp3'}})],
+    ['aura',()=>lang==='en'?env.AI.run('@cf/deepgram/aura-1',{text,speaker:'orion'},{returnRawResponse:true}):Promise.reject('english only')]
+  ].filter(([n])=>!force||n===force);
+  for(const [n,run] of tries){try{const out=await audioOut(await run());if(out){out.headers.set('x-voice',n);return out}errs.push(n+': empty')}catch(e){errs.push(n+': '+String(e&&e.message||e).slice(0,160))}}
+  return J({error:'No voice',tried:errs},503);
 }
 
 /* Harry, the AI design assistant (Cloudflare Workers AI). Short, precise replies plus structured fields the studio can apply. */
