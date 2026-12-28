@@ -1998,22 +1998,31 @@ async function gPhotoAdd(file){
   gSay(GSAY.photoBusy);
   try{const seg=await Promise.race([segmenter(),new Promise((_,rj)=>setTimeout(()=>rj('slow'),30000))]);
     const out=await seg(url);const wm=(out||[]).find(o=>o.label==='wall');
-    if(wm&&wm.mask){let on=0;const md=wm.mask.data;for(let i=0;i<md.length;i+=7)if(md[i]>127)on++;if(on/(md.length/7)>0.04)p.mask=gSmooth({w:wm.mask.width,h:wm.mask.height,data:md})}
+    if(wm&&wm.mask){let on=0;const md=wm.mask.data;for(let i=0;i<md.length;i+=7)if(md[i]>127)on++;if(on/(md.length/7)>0.04)p.mask=gSmooth({w:wm.mask.width,h:wm.mask.height,data:md},img)}
   }catch{}
   if(G.proom===p.room&&gCur().id==='photo'){gDraw(false);gSay(GSAY.photoDone)}
 }
-/* clean the wall outline: fill small holes and specks, soften the edge */
-function gSmooth(m){
-  try{const c=document.createElement('canvas');c.width=m.w;c.height=m.h;const x=c.getContext('2d');const id=x.createImageData(m.w,m.h);
-    for(let i=0;i<m.data.length;i++){const v=m.data[i]>127?255:0;id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=v;id.data[i*4+3]=255}x.putImageData(id,0,0);
-    const r=Math.max(3,Math.round(Math.max(m.w,m.h)/90));const d=document.createElement('canvas');d.width=m.w;d.height=m.h;const y=d.getContext('2d');
-    y.filter=`blur(${r}px)`;y.drawImage(c,0,0);const a=y.getImageData(0,0,m.w,m.h).data;   // close: grow then shrink
-    for(let i=0;i<m.data.length;i++){const v=a[i*4]>70?255:0;id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=v}x.putImageData(id,0,0);
-    y.clearRect(0,0,m.w,m.h);y.drawImage(c,0,0);const b=y.getImageData(0,0,m.w,m.h).data;
-    const out=new Uint8Array(m.data.length);for(let i=0;i<out.length;i++)out[i]=b[i*4]>185?255:0;
-    y.filter=`blur(${Math.max(1,r>>2)}px)`;for(let i=0;i<out.length;i++){id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=out[i]}x.putImageData(id,0,0);y.clearRect(0,0,m.w,m.h);y.drawImage(c,0,0);
-    const s=y.getImageData(0,0,m.w,m.h).data;for(let i=0;i<out.length;i++)out[i]=s[i*4];
-    return {w:m.w,h:m.h,data:out}}catch{return m}
+/* clean the wall outline: grow it into nearby pixels of the same wall colour, fill specks, soften the edge */
+function gSmooth(m,img){
+  try{
+    const W=Math.min(420,m.w),H=Math.round(m.h*W/m.w);const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+    // mask at working size
+    const src=mk(m.w,m.h),sx=src.getContext('2d'),sd=sx.createImageData(m.w,m.h);for(let i=0;i<m.data.length;i++){const v=m.data[i]>127?255:0;sd.data[i*4]=sd.data[i*4+1]=sd.data[i*4+2]=v;sd.data[i*4+3]=255}sx.putImageData(sd,0,0);
+    const mc=mk(W,H),mx=mc.getContext('2d');mx.drawImage(src,0,0,W,H);let M=mx.getImageData(0,0,W,H).data;const on=new Uint8Array(W*H);for(let i=0;i<on.length;i++)on[i]=M[i*4]>127?1:0;
+    const ic=mk(W,H),ix=ic.getContext('2d');ix.drawImage(img,0,0,W,H);const P=ix.getImageData(0,0,W,H).data;
+    const blur=(arr,r,ch)=>{const c=mk(W,H),x=c.getContext('2d'),d=x.createImageData(W,H);for(let i=0;i<W*H;i++){if(ch){d.data[i*4]=P[i*4]*arr[i];d.data[i*4+1]=P[i*4+1]*arr[i];d.data[i*4+2]=P[i*4+2]*arr[i]}else d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=arr[i]*255;d.data[i*4+3]=255}x.putImageData(d,0,0);const o=mk(W,H),y=o.getContext('2d');y.filter=`blur(${r}px)`;y.drawImage(c,0,0);return y.getImageData(0,0,W,H).data};
+    for(const r of [4,8,14,22]){
+      const C=blur(on,r,true),D=blur(on,r,false);let add=0;
+      for(let i=0;i<on.length;i++){if(on[i])continue;const m1=D[i*4]/255;if(m1<0.2)continue;
+        const lr=C[i*4]/255/m1*255,lg=C[i*4+1]/255/m1*255,lb=C[i*4+2]/255/m1*255;
+        const dr=P[i*4]-lr,dg=P[i*4+1]-lg,db=P[i*4+2]-lb;const lum=Math.abs(0.3*dr+0.59*dg+0.11*db),chr=Math.hypot(dr-dg,dg-db);
+        if(lum<30&&chr<22){on[i]=2;add++}}
+      for(let i=0;i<on.length;i++)if(on[i]===2)on[i]=1;if(!add)break;
+    }
+    // close small gaps, then soft edge
+    let E=blur(on,2,false);for(let i=0;i<on.length;i++)on[i]=E[i*4]>90?1:0;E=blur(on,2,false);for(let i=0;i<on.length;i++)on[i]=E[i*4]>165?1:0;
+    E=blur(on,1,false);const out=new Uint8Array(W*H);for(let i=0;i<out.length;i++)out[i]=E[i*4];
+    return {w:W,h:H,data:out}}catch(e){return m}
 }
 function gPhotoShow(p){
   const v=Q('#gPhV');if(!v||!self.HPRecolor)return;const c=gPhHex(p.room);
