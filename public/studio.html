@@ -4,28 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Design studio · The Harry Painter</title>
-<link rel="icon" href="img/mascot-avatar.jpg">
-<meta name="claude:search" content="Website and design studio for The Harry Painter, a painting, interior design and mural company that paints by vibe, from kids' rooms to grown-up homes, villas and offices. A guided chat asks what you want, builds your home room by room and paints a live visual of each room with your chosen vibe, feature wall and mural, then writes your home's story and books a site visit. Includes an employee portal for leads and a customer account. White wall hero where a paint roller paints the logo, coral and plum colours, Fredoka and Nunito type.">
+<link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="claude:search" content="Website and design studio for The Harry Painter, a painting, interior design and mural company that paints by vibe, from kids' rooms to grown-up homes, villas and offices. A guided chat asks what you want, builds your home room by room and paints a live visual of each room with your chosen vibe, feature wall and mural, then writes your home's story and books a site visit. Includes an employee portal for leads and a customer account. White wall hero where a paint roller paints the logo, coral and plum colours, Jakarta and Jakarta type.">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="js/recolor.js?v=19ceb5b2"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-:root{color-scheme:light;--bg:#fffaf1;--ink:#1b2440;--card:#ffffff;--line:#efe4d2;--muted:#5d6479;--soft:#fdf3e2;--plum:#1c2f5e;--coral:#2a63c4;--orange:#f2802a;--teal:#2fb3a6;--sun:#f6c344;--mint:#2fbf8f}
+@font-face{font-family:Jakarta;font-weight:400;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Jakarta;font-weight:500;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-500-normal.woff2) format('woff2')}@font-face{font-family:Jakarta;font-weight:600;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2) format('woff2')}@font-face{font-family:Jakarta;font-weight:700;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2')}@font-face{font-family:Jakarta;font-weight:800;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2')}:root{color-scheme:light;--bg:#f8f7f4;--ink:#1b2340;--card:#ffffff;--line:#e5e2dc;--muted:#5b6275;--soft:#eef2fb;--plum:#1b2340;--coral:#1f52c7;--orange:#f47b20;--teal:#1f52c7;--sun:#f7a21b;--mint:#1f9d7a;--red:#f47b20}
 
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.15;margin:0 0 .4em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Jakarta,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jakarta,system-ui,sans-serif;font-weight:700;line-height:1.12;letter-spacing:-.022em;margin:0 0 .4em}
 h2{font-size:clamp(28px,4vw,42px)}h3{font-size:20px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 section.band{padding:96px 0}@media(max-width:600px){section.band{padding:64px 0}.studio{padding:48px 0 56px!important}}section.band>.wrap>h2{text-align:center;font-size:clamp(32px,5vw,54px);letter-spacing:-.01em}section.band>.wrap>h2+p{text-align:center;max-width:40em;margin:0 auto 40px;color:var(--muted);font-size:18px}
-button,.btn{font:600 15px Nunito,sans-serif;border:0;border-radius:999px;padding:13px 24px;transition:transform .15s,box-shadow .15s;min-height:44px;cursor:pointer;background:var(--coral);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
-button.ghost,.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+button,.btn{font:600 15px Jakarta,sans-serif;border:0;border-radius:10px;padding:13px 24px;transition:transform .15s,box-shadow .15s;min-height:44px;cursor:pointer;background:var(--coral);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button.ghost,.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+button:not(.ghost):not(:disabled):hover,.btn:not(.ghost):hover{filter:brightness(1.08)}
 button.small{padding:8px 16px;min-height:38px;font-size:14px}
 button:not(:disabled):active,.btn:active{transform:scale(.97)}
 button:disabled{opacity:.45;cursor:not-allowed}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-input,select,textarea{font:16px Nunito,sans-serif;width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+input,select,textarea{font:16px Jakarta,sans-serif;width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
 label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}label>input,label>select,label>textarea{margin-top:5px;font-weight:400}
 .muted{color:var(--muted)}.note{font-size:13px;color:var(--muted)}
 .grid{display:grid;gap:20px}
@@ -33,7 +33,7 @@ label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}label>inpu
 .pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--line)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 [hidden]{display:none!important}
-.roller-ink .lt{font:800 92px Fredoka,sans-serif}
+.roller-ink .lt{font:800 92px Jakarta,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .hguide{transition:opacity .3s;position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
@@ -52,7 +52,7 @@ label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}label>inpu
 .mascot{transition:transform .25s ease-out;cursor:pointer;transform-style:preserve-3d}
 .hcheer{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:150;display:flex;align-items:flex-end;gap:4px;pointer-events:none;animation:cheerin .55s cubic-bezier(.3,1.5,.5,1)}
 .hcheer img{width:150px;height:auto;filter:drop-shadow(0 12px 18px rgba(0,0,0,.25))}
-.hcheer p{margin:0 0 120px -10px;background:var(--plum);color:#fff;font:700 16px Fredoka,sans-serif;padding:12px 16px;border-radius:18px 18px 18px 4px;box-shadow:0 12px 30px rgba(0,0,0,.25);white-space:nowrap}
+.hcheer p{margin:0 0 120px -10px;background:var(--plum);color:#fff;font:700 16px Jakarta,sans-serif;padding:12px 16px;border-radius:18px 18px 18px 4px;box-shadow:0 12px 30px rgba(0,0,0,.25);white-space:nowrap}
 .hcheer.out{animation:cheerout .45s ease-in forwards}
 @keyframes cheerin{from{transform:translate(-50%,110%)}to{transform:translate(-50%,0)}}
 @keyframes cheerout{to{transform:translate(-50%,110%)}}
@@ -65,17 +65,15 @@ body[data-harry=talking] .sbar .stitle img,body[data-harry=talking] .clog .msg.b
 body[data-harry=listening] .sbar .stitle img{box-shadow:0 0 0 3px var(--coral);animation:pulse 1.2s infinite}
 .hwait{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle at 50% 60%,#fdf1dc,#f3ece2)}
 .hwait img{height:72%;width:auto;animation:idle 3s ease-in-out infinite}
-.hwait p{margin:0;font:600 14px Fredoka,sans-serif;color:#5b4f66}
+.hwait p{margin:0;font:600 14px Jakarta,sans-serif;color:#5b4f66}
 @keyframes idle{50%{transform:translateY(-6px) rotate(-1.5deg)}}
 .canvas.empty .cinfo,.canvas.empty .est{display:none}
 @media(max-width:560px){.hbub{max-width:240px;padding:12px 14px 10px}.hbub p{font-size:13px}}
 .hlogo img,.flogo img{width:100%;height:100%;object-fit:contain;object-position:left center;display:block}footer .flogo{height:56px}
-.btn:not(.ghost):not(.small),.hcta .btn:not(.ghost){box-shadow:0 4px 0 #1d4a99}
-.btn:not(.ghost):active{transform:translateY(2px);box-shadow:0 2px 0 #1d4a99}
 .hempty{display:block;width:130px;height:auto;margin:0 auto 10px}
 .t3-guide{position:absolute;left:16px;bottom:86px;display:flex;align-items:flex-end;gap:8px;max-width:min(360px,calc(100% - 32px));pointer-events:none}
 .t3-guide img{width:54px;height:54px;border-radius:50%;box-shadow:0 0 0 3px #fff;flex:none}
-.t3-guide p{margin:0;background:#fff;color:#1c2f5e;padding:10px 14px;border-radius:16px 16px 16px 4px;font:500 14px/1.4 Nunito,sans-serif;box-shadow:0 10px 26px #0005}
+.t3-guide p{margin:0;background:#fff;color:#1c2f5e;padding:10px 14px;border-radius:16px 16px 16px 4px;font:500 14px/1.4 Jakarta,sans-serif;box-shadow:0 10px 26px #0005}
 .t3-guide p:empty{display:none}
 .t3-guide.pop p{animation:bubin .35s ease-out}
 @media (prefers-reduced-motion:reduce){.mascot{transform:none!important}}
@@ -86,27 +84,27 @@ body[data-harry=listening] .sbar .stitle img{box-shadow:0 0 0 3px var(--coral);a
 body.studiopage{background:var(--soft)}
 .sbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--line)}
 .sbar .wrap{display:flex;align-items:center;gap:18px;min-height:64px}
-.sbar .hlogo{width:180px;height:42px;flex:none}
+.sbar .hlogo{width:100px;height:54px;flex:none}
 .sbar .stitle{flex:1;display:flex;flex-direction:column;line-height:1.25;border-left:1px solid var(--line);padding-left:18px}
-.sbar .stitle b{font:700 15px Fredoka,sans-serif}.sbar .stitle span{font-size:13px;color:var(--muted)}
-.sbar .back{color:var(--ink);text-decoration:none;font:500 14px Nunito,sans-serif;white-space:nowrap}
+.sbar .stitle b{font:700 15px Jakarta,sans-serif}.sbar .stitle span{font-size:13px;color:var(--muted)}
+.sbar .back{color:var(--ink);text-decoration:none;font:500 14px Jakarta,sans-serif;white-space:nowrap}
 .studiopage .studio{background:transparent;padding:18px 0 18px!important}
 .studiopage .wrap{max-width:1440px}
 @media(min-width:901px){.studiopage .sgrid{grid-template-columns:minmax(380px,.85fr) minmax(0,1.15fr);height:calc(100dvh - 100px)}
  .studiopage .chat{height:100%;position:static;top:auto}
  .studiopage .canvas{height:100%;overflow-y:auto;position:static;scrollbar-width:thin;padding-right:2px}}
-@media(max-width:900px){.sbar .stitle span,.sbar .back{display:none}.sbar .hlogo{width:140px;height:34px}.sbar .wrap{gap:12px;min-height:56px}.sbar .stitle{padding-left:12px}.studiopage .canvas{top:56px}}
+@media(max-width:900px){.sbar .stitle span,.sbar .back{display:none}.sbar .hlogo{width:84px;height:46px}.sbar .wrap{gap:12px;min-height:56px}.sbar .stitle{padding-left:12px}.studiopage .canvas{top:56px}}
 #who{margin-left:auto}
 .cplan{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft);border-radius:20px 20px 0 0;min-height:48px}
 .cplan:empty{display:none}
-.cplan .t{font:600 13px Fredoka,sans-serif;color:var(--muted);margin-right:4px}
+.cplan .t{font:600 13px Jakarta,sans-serif;color:var(--muted);margin-right:4px}
 .cplan button{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);padding:5px 12px;min-height:30px;font-size:13px;border-radius:999px}
 .cplan button:hover{box-shadow:inset 0 0 0 1.5px var(--coral)}
 .clog .older{display:none}.clog.showall .older{display:block}
 .clog .moreup{align-self:center;background:transparent;color:var(--coral);box-shadow:inset 0 0 0 1.5px var(--line);padding:6px 14px;min-height:32px;font-size:13px}
 .hello{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#fdf1dc,#fbe7d9);color:#1b2440;border-radius:18px;padding:12px 16px 12px 8px}
 .hello img{width:96px;height:auto;flex:none;margin:-14px 0 -6px}
-.hello b{font:800 18px Fredoka,sans-serif}.hello p{margin:2px 0 0;font-size:14px;line-height:1.45;color:#4a3f55}
+.hello b{font:800 18px Jakarta,sans-serif}.hello p{margin:2px 0 0;font-size:14px;line-height:1.45;color:#4a3f55}
 .sbar .stitle{flex-direction:row;align-items:center;gap:10px}.sbar .stitle img{width:36px;height:36px;border-radius:50%}
 </style>
 <header class="sbar"><div class="wrap">
@@ -127,18 +125,18 @@ body.studiopage{background:var(--soft)}
 .msg.bot{background:var(--soft);border-top-left-radius:4px;align-self:flex-start}
 .msg.me{background:var(--plum);color:#fff;border-top-right-radius:4px;align-self:flex-end}
 .msg.me button{background:none;color:#ffd9d3;padding:0 0 0 8px;min-height:0;font-size:12px;text-decoration:underline}
-.who{display:flex;align-items:center;gap:8px;font:600 12px Fredoka,sans-serif;color:var(--muted);margin-bottom:4px}
+.who{display:flex;align-items:center;gap:8px;font:600 12px Jakarta,sans-serif;color:var(--muted);margin-bottom:4px}
 .who svg{width:22px;height:22px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);text-transform:none;letter-spacing:0;font:500 14px Nunito,sans-serif;padding:9px 14px;min-height:40px;border-radius:999px}
+.chip{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);text-transform:none;letter-spacing:0;font:500 14px Jakarta,sans-serif;padding:9px 14px;min-height:40px;border-radius:999px}
 .chip[aria-pressed=true]{background:var(--coral);color:#fff;box-shadow:none}
 .chip.add{box-shadow:inset 0 0 0 1.5px dashed var(--line);color:var(--muted)}
 .vcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
 .vcard{display:block;text-align:left;padding:0;background:var(--card);color:var(--ink);border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--line);text-transform:none;letter-spacing:0;min-height:0}
 .vcard img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
-.vcard b{display:block;font:600 14px Fredoka,sans-serif;padding:8px 10px 2px}
+.vcard b{display:block;font:600 14px Jakarta,sans-serif;padding:8px 10px 2px}
 .vcard span{display:flex;gap:3px;padding:0 10px 10px}.vcard span i{width:16px;height:16px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
-.vcard em{display:block;font:500 11px Nunito,sans-serif;color:var(--coral);padding:0 10px 8px;font-style:normal}
+.vcard em{display:block;font:500 11px Jakarta,sans-serif;color:var(--coral);padding:0 10px 8px;font-style:normal}
 .vcard[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--coral)}
 .composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
 .composer input{flex:1}
@@ -156,7 +154,7 @@ body.studiopage{background:var(--soft)}
 .sweep{position:absolute;top:-4%;bottom:-4%;width:34px;left:0;border-radius:14px;background:linear-gradient(90deg,#9c3324,#ff8a74 40%,#2a63c4 60%,#9c3324);box-shadow:0 0 0 3px rgba(255,255,255,.5),6px 0 18px rgba(0,0,0,.25);animation:sweep .95s cubic-bezier(.5,.05,.4,1) forwards;pointer-events:none}
 @keyframes sweep{from{left:-40px}to{left:100%}}
 .stagecap{position:absolute;left:14px;bottom:14px;right:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;pointer-events:none}
-.stagecap span{background:rgba(255,255,255,.94);color:#1b2440;font:600 13px Fredoka,sans-serif;padding:6px 12px;border-radius:8px}
+.stagecap span{background:rgba(255,255,255,.94);color:#1b2440;font:600 13px Jakarta,sans-serif;padding:6px 12px;border-radius:8px}
 .cinfo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start}
 .cinfo figure{margin:0;border-radius:14px;overflow:hidden;position:relative}
 .cinfo figure img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
@@ -168,10 +166,10 @@ body.studiopage{background:var(--soft)}
 .rtab{flex:none;align-self:flex-start;height:auto;flex-direction:column;align-items:stretch;justify-content:flex-start;width:120px;padding:0;background:var(--card);color:var(--ink);border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--line);text-transform:none;letter-spacing:0;display:flex;min-height:0}
 .rtab svg,.rtab img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
 .stage .rph{position:absolute;inset:0;background:#e9e6e1}.stage .rph img{width:100%;height:100%;object-fit:cover;display:block}
-.rtab b{display:block;font:500 12px Nunito,sans-serif;padding:5px 8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtab b{display:block;font:500 12px Jakarta,sans-serif;padding:5px 8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rtab[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--coral)}
 .est{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
-.est b{font:700 22px Fredoka,sans-serif}
+.est b{font:700 22px Jakarta,sans-serif}
 @media(max-width:900px){.sgrid{grid-template-columns:minmax(0,1fr)}.canvas{order:-1;position:sticky;top:60px;z-index:5;background:var(--soft);padding:8px 0}.canvas .cinfo,.canvas .est{display:none}.stage{aspect-ratio:16/9}.chat{height:auto;position:static}.chat .clog{overflow:visible;padding:16px 12px}.msg{max-width:100%}.rtab{width:92px}.rtab b{font-size:11px}.vcards{grid-template-columns:repeat(2,minmax(0,1fr))}.bookf{grid-template-columns:minmax(0,1fr)}}
 
 .who img{width:26px;height:26px;border-radius:50%;object-fit:cover;background:#fff3e6}
@@ -184,7 +182,7 @@ body.studiopage{background:var(--soft)}
 #micBtn.on{background:var(--coral);animation:pulse 1.2s infinite}
 .vbar{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);background:#eef4ff}
 .vbar img{width:40px;height:40px;border-radius:50%}
-.vbar>div{flex:1;min-width:0}.vbar b{display:block;font:600 16px Fredoka,sans-serif;color:var(--plum)}
+.vbar>div{flex:1;min-width:0}.vbar b{display:block;font:600 16px Jakarta,sans-serif;color:var(--plum)}
 .vbar .lv{display:block;height:6px;border-radius:3px;background:#d6e2f7;overflow:hidden;margin-top:6px}
 .vbar .lv i{display:block;height:100%;background:var(--coral);transform:scaleX(0);transform-origin:left;transition:transform .08s}
 .vbar[data-st=thinking] .lv i,.vbar[data-st=hearing] .lv i{transform:scaleX(1);background:linear-gradient(90deg,#d6e2f7,var(--coral),#d6e2f7);background-size:200% 100%;animation:vthink 1s linear infinite}
@@ -242,16 +240,16 @@ body.studiopage{background:var(--soft)}
 .rtab img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;display:block}
 @media(max-width:900px){.studio.camfocus .canvas{display:none}}
 .planph{display:grid;grid-template-columns:1fr 1fr;gap:2px}.planph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
-.tour3d{position:fixed;inset:0;z-index:200;background:#1d1428;color:#fff;font-family:Nunito,system-ui,sans-serif}
+.tour3d{position:fixed;inset:0;z-index:200;background:#1d1428;color:#fff;font-family:Jakarta,system-ui,sans-serif}
 .tour3d canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .tour3d canvas:active{cursor:grabbing}
 .t3-top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:linear-gradient(#1d1428cc,transparent);pointer-events:none}
-.t3-top b{font-family:Fredoka,sans-serif;font-size:17px}.t3-room{opacity:.8;font-size:14px}
+.t3-top b{font-family:Jakarta,sans-serif;font-size:17px}.t3-room{opacity:.8;font-size:14px}
 .t3-x{pointer-events:auto;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#1c2f5e;font-size:18px;cursor:pointer}
 .t3-hint{position:absolute;top:62px;left:50%;transform:translateX(-50%);font-size:12px;background:#0006;padding:5px 12px;border-radius:20px;pointer-events:none;white-space:nowrap}
 .t3-bar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#fffffff0;color:#1c2f5e;padding:8px;border-radius:40px;box-shadow:0 10px 30px #0005;max-width:calc(100% - 24px)}
 .t3-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.t3-chips::-webkit-scrollbar{display:none}
-.t3-bar button{border:0;background:#f3eef7;color:#1c2f5e;border-radius:30px;padding:9px 14px;font:600 13px Nunito,sans-serif;cursor:pointer;white-space:nowrap}
+.t3-bar button{border:0;background:#f3eef7;color:#1c2f5e;border-radius:30px;padding:9px 14px;font:600 13px Jakarta,sans-serif;cursor:pointer;white-space:nowrap}
 .t3-bar .t3-play{width:40px;height:40px;padding:0;background:#2a63c4;color:#fff}
 .t3-chips button.on{background:#1c2f5e;color:#fff}
 .tour3d button:focus-visible{outline:3px solid #f7c51e;outline-offset:2px}
@@ -450,7 +448,7 @@ function logoSVG(p){
   </g>`}
 </svg>`;
 }
-const logoCSS=`<style>.roller-ink .lt{font:800 92px Fredoka,Nunito,sans-serif}</style>`;
+const logoCSS=`<style>.roller-ink .lt{font:800 92px Jakarta,system-ui,sans-serif}</style>`;
 function mountLogo(el,p){el.innerHTML=logoSVG(p)}
 function replay(el,p){mountLogo(el,p)}
 
@@ -624,7 +622,7 @@ function muralArt(theme,c,seed,W,id,r){
     for(let x=x0,i=0;x<x0+w;i++){const bw=24+g()*34,bh=50+g()*100,col=[P[0],P[1],P[2],P[3]||P[1]][i%4];o+=`<rect x="${x}" y="${y0+h-bh}" width="${bw}" height="${bh}" fill="${mix(col,'#000000',.15)}"/>`;for(let wy=y0+h-bh+8;wy<y0+h-8;wy+=14)for(let wx=x+5;wx<x+bw-8;wx+=10)if(g()>.35)o+=`<rect x="${wx}" y="${wy}" width="5" height="7" fill="#ffe27a" opacity=".85"/>`;x+=bw+2}break;
   case 'custom':{
     const u=r&&r.img?src(r.img):'';
-    o+=u?`<image href="${esc(u)}" x="${x0}" y="${y0}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`:`<rect x="${x0+20}" y="${y0+20}" width="${w-40}" height="${h-40}" rx="10" fill="none" stroke="${mix(c[0],'#000',.35)}" stroke-width="3" stroke-dasharray="10 8"/><text x="${x0+w/2}" y="${y0+h/2+6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="16" fill="${mix(c[0],'#000',.5)}">Your design goes here</text>`;break;}
+    o+=u?`<image href="${esc(u)}" x="${x0}" y="${y0}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`:`<rect x="${x0+20}" y="${y0+20}" width="${w-40}" height="${h-40}" rx="10" fill="none" stroke="${mix(c[0],'#000',.35)}" stroke-width="3" stroke-dasharray="10 8"/><text x="${x0+w/2}" y="${y0+h/2+6}" text-anchor="middle" font-family="Jakarta,sans-serif" font-weight="700" font-size="16" fill="${mix(c[0],'#000',.5)}">Your design goes here</text>`;break;}
   default: /* abstract */
     for(let i=0;i<9;i++){const sx=x0+g()*w,sy=y0+g()*h,col=pick(),k=i%3;
       if(k===0)o+=`<circle cx="${sx}" cy="${sy}" r="${18+g()*30}" fill="${col}" stroke="#1d1d1f" stroke-width="4"/>`;
@@ -648,7 +646,7 @@ const FURN={
  study:(a,b,c3,d)=>`<rect x="110" y="70" width="90" height="140" fill="#7a5a3c"/>${[0,1,2,3].map(j=>`<rect x="114" y="${74+j*34}" width="82" height="4" fill="#5e4430"/>${[0,1,2,3,4].map(i=>`<rect x="${118+i*15}" y="${80+j*34}" width="10" height="${24-(i%2)*4}" fill="${[a,b,c3,d][(i+j)%4]}"/>`).join('')}`).join('')}<rect x="230" y="196" width="140" height="10" fill="#7a5a3c"/><rect x="238" y="206" width="6" height="60" fill="#5e4430"/><rect x="356" y="206" width="6" height="60" fill="#5e4430"/><rect x="270" y="160" width="60" height="36" rx="3" fill="#2a2a32"/><path d="M280 238 h40 v-30 a6 6 0 0 1 12 0 v40 h-52z" fill="${a}"/>`,
  work:(a,b,c3,d)=>[150,310].map(x=>`<rect x="${x-60}" y="200" width="120" height="10" fill="#e9e6e1"/><rect x="${x-56}" y="210" width="5" height="56" fill="#9aa1a8"/><rect x="${x+51}" y="210" width="5" height="56" fill="#9aa1a8"/><rect x="${x-26}" y="166" width="52" height="32" rx="3" fill="#2a2a32"/><path d="M${x-20} 250 h40 v-28 a6 6 0 0 1 12 0 v38 h-52z" fill="${a}"/>`).join('')+`<path d="M240 266 q-4 -30 -16 -44 M242 266 q6 -28 18 -36" stroke="#2f7d5b" stroke-width="6" stroke-linecap="round" fill="none"/><rect x="226" y="262" width="30" height="24" rx="4" fill="${b}"/>`,
  meeting:(a,b,c3,d)=>`<rect x="190" y="70" width="100" height="60" rx="3" fill="#2a2a32"/><rect x="194" y="74" width="92" height="52" fill="${c3}" opacity=".8"/><ellipse cx="240" cy="246" rx="120" ry="22" fill="#7a5a3c"/><ellipse cx="240" cy="242" rx="116" ry="18" fill="#9a7552"/>${[150,200,280,330].map(x=>`<rect x="${x-12}" y="210" width="24" height="24" rx="6" fill="${a}"/>`).join('')}`,
- reception:(a,b,c3,d)=>`<rect x="190" y="80" width="100" height="60" rx="30" fill="${mix(a,'#fff',.2)}"/><text x="240" y="116" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="800" font-size="16" fill="${mix(a,'#000',.4)}">Your logo</text><rect x="150" y="200" width="180" height="60" rx="8" fill="${a}"/><rect x="146" y="194" width="188" height="10" rx="4" fill="#f3f3f3"/><path d="M370 262 q-4 -40 -20 -56 M372 262 q8 -36 26 -48" stroke="#2f7d5b" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M356 262 h30 l-5 24 h-20z" fill="${b}"/>`,
+ reception:(a,b,c3,d)=>`<rect x="190" y="80" width="100" height="60" rx="30" fill="${mix(a,'#fff',.2)}"/><text x="240" y="116" text-anchor="middle" font-family="Jakarta,sans-serif" font-weight="800" font-size="16" fill="${mix(a,'#000',.4)}">Your logo</text><rect x="150" y="200" width="180" height="60" rx="8" fill="${a}"/><rect x="146" y="194" width="188" height="10" rx="4" fill="#f3f3f3"/><path d="M370 262 q-4 -40 -20 -56 M372 262 q8 -36 26 -48" stroke="#2f7d5b" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M356 262 h30 l-5 24 h-20z" fill="${b}"/>`,
  cafe:(a,b,c3,d)=>`<rect x="110" y="196" width="260" height="16" rx="4" fill="#7a5a3c"/>${[150,210,270,330].map((x,i)=>`<rect x="${x-3}" y="212" width="6" height="50" fill="#3d3348"/><ellipse cx="${x}" cy="226" rx="14" ry="5" fill="${[a,b,c3,d][i]}"/>`).join('')}${[170,240,310].map(x=>`<path d="M${x} 40 v40" stroke="#3d3348"/><path d="M${x-12} 80 h24 l-4 -12 h-16z" fill="${b}"/>`).join('')}`
 };
 
@@ -942,8 +940,9 @@ function initSite(){
   document.addEventListener('click',e=>{if(!e.target.closest('#mainNav,#menuBtn'))closeNav()})}
   // a fresh visit to the studio from the 'Talk to Harry' buttons keeps any design in progress
   document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(a&&!IS_STUDIO){saveS()}});
+  if(Q('#live')){Q('#hLogo').innerHTML='<img src="img/logo-paint-sm.webp" alt="The Harry Painter">';Q('#fLogo').innerHTML='<img src="img/logo-light.webp" alt="The Harry Painter">';liveInit();cityList();visitForm();return}
   loadMascot();harryHero();harryGuide();paintRun();heroVideo();askHarry();cityList();visitForm();studioQuery();
-  Q('#hLogo').innerHTML='<img src="img/logo-paint-sm.webp" alt="The Harry Painter">';Q('#fLogo').innerHTML='<img src="img/logo-paint-sm.webp" alt="The Harry Painter">';
+  Q('#hLogo').innerHTML=`<img src="img/${IS_STUDIO?'logo-light':'logo-paint-sm'}.webp" alt="The Harry Painter">`;Q('#fLogo').innerHTML='<img src="img/logo-light.webp" alt="The Harry Painter">';
   const big=Q('#bigLogo');if(big){const rp=()=>replay(big,'b'+Date.now());big.onclick=rp;big.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rp()}}}
   const seed=(what,home,who)=>{S=S0();S.services=[what];S.svcDone=true;S.home=home;if(home==='Office'){S.houseDone=true}else if(who){S.house=[who];S.houseDone=true}if(S.houseDone)buildRooms();lastSig='';startStudio()};
   if(Q('#find'))Q('#find').onsubmit=e=>{e.preventDefault();seed(Q('#fWhat').value,Q('#fHome').value,Q('#fWho').value)};
@@ -1566,6 +1565,280 @@ function visitForm(){
 function studioQuery(){
   if(!IS_STUDIO)return;const q=new URLSearchParams(location.search).get('q');if(!q)return;
   history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>{studioActive=true;handleSay(q.slice(0,300))},400);
+}
+
+/* ---------- Harry Live: the AI-first experience on the home page ---------- */
+const MASKS={living:'06b9f4117c2d9e339c9cd9cc',flat:'7eaf015f432576dc903ab0db',master:'5b4b380687a57ae84fbdae72',bedroom2:'08a88db34e27501031674b65',kitchen:'94b563c859cd0c48d9daf779',nursery:'e6330535f105d421a8d29598',explorer:'6eda72c2e7883c81aa900e50',teen:'c129f070f0d8eda80a757a47',office:'8bfa20a0b0fbcd279184a754',cafe:'3be1ee1f4417bd012dfab0d2',meeting:'92464bd350f7ca15f183e8c3',bath:'12e745a37266e64a9099ebd4',pooja:'2b1dbf31f74663ce938e6140',study:'e6d1e406c90e9d952504d6bb','hero-wall':'d5125dbc1e7e4868431bf334','empty-room':'9f69735fde151c6a4ca21a29'};
+/* real photos, room by room; only the ones with a wall mask can be repainted */
+const LROOM={
+  kids:{n:"Kids' room",ph:[['explorer',"Explorer's room"],['nursery','Nursery'],['teen','Bunk room']]},
+  teen:{n:'Teen room',ph:[['teen','Teen room'],['explorer','Study corner']]},
+  living:{n:'Living room',ph:[['living','Living room'],['flat','Apartment living'],['hero-wall','Lounge wall'],['empty-room','Open hall']]},
+  bedroom:{n:'Bedroom',ph:[['master','Master bedroom'],['bedroom2','Guest bedroom']]},
+  kitchen:{n:'Kitchen',ph:[['kitchen','Kitchen']]},
+  bath:{n:'Bathroom',ph:[['bath','Bathroom']]},
+  pooja:{n:'Pooja room',ph:[['pooja','Pooja room']]},
+  balcony:{n:'Balcony',ph:[['hero-wall','Sit-out wall']]},
+  study:{n:'Study',ph:[['study','Study'],['office','Home office']]},
+  office:{n:'Office',ph:[['office','Office'],['meeting','Meeting room']]},
+  cafe:{n:'Café',ph:[['cafe','Café'],['meeting','Lounge']]},
+  exterior:{n:'Outside walls',ph:[['empty-room','Front room']]}
+};
+/* used when the AI is unreachable: understand the common cases locally */
+const LKEYS=[['kids',/kid|child|son|daughter|baby|nursery|toddler|bachch|beti|beta|play ?room/i],['teen',/teen|teenager/i],['pooja',/pooja|puja|mandir|temple|prayer/i],['kitchen',/kitchen|rasoi/i],['bath',/bath|toilet|washroom/i],['bedroom',/bed ?room|master|guest room|sleep/i],['study',/study|home office|work from home|wfh/i],['office',/office|workspace|meeting|conference/i],['cafe',/cafe|café|restaurant|shop|salon|store/i],['balcony',/balcony|terrace|sit.?out/i],['exterior',/exterior|outside|outer wall|facade|front wall/i],['living',/living|hall|drawing|lounge|sitting/i]];
+const LPAL={
+  kids:[['Jungle Leaf','#dfe8d3','#4f7f52','#fbfaf5','Calm greens with a playful leafy wall'],['Sunny Safari','#f6e6c4','#e0a03a','#fffdf7','Warm and bright for play'],['Sky Meadow','#dbeaf3','#7fb069','#ffffff','Airy blue with fresh green']],
+  teen:[['Midnight Focus','#3b4a5e','#c9a227','#f4f4f2','Deep and grown-up with a gold pop'],['Studio Sage','#c9d3c0','#2f4f4f','#fafaf7','Calm for study, cool for friends'],['Coral Beat','#f2d0c4','#d9534f','#ffffff','Bold energy without the glare']],
+  living:[['Warm Linen','#ece3d4','#b08a63','#fbf8f2','Soft warmth that makes rooms feel larger'],['Sage Calm','#d6dccd','#6f8a6b','#fafaf5','Fresh, natural and easy on the eye'],['Coastal Mist','#dfe7ea','#3f6c84','#ffffff','Light and airy with a deep accent']],
+  bedroom:[['Dusky Rose','#e8d6d0','#9c6b6b','#fbf8f6','Restful and romantic'],['Night Blue','#c8d2df','#2f4466','#f7f7f5','Deep calm for better sleep'],['Oat Milk','#efe6d8','#a68b6d','#fdfbf7','Warm, quiet and timeless']],
+  kitchen:[['Fresh Mint','#dcebe2','#3f8f6f','#ffffff','Clean and bright for cooking'],['Butter Cream','#f3e7c9','#c98f3a','#fffdf6','Sunny warmth for family meals'],['Graphite Chef','#d7d9db','#3a3f45','#fafafa','Modern and easy to keep clean']],
+  bath:[['Spa White','#eef1ef','#7aa6a1','#ffffff','Bright, fresh and hygienic'],['Sea Glass','#d4e6e3','#2f7f7a','#ffffff','Calm water tones'],['Warm Sand','#eadfcd','#9a7b56','#fffdf8','Cosy and natural']],
+  pooja:[['Temple Gold','#f3e2b8','#c8962e','#fffaf0','Warm, sacred and glowing'],['Lotus Pink','#f1d9d6','#c06c6c','#fffaf8','Soft devotion'],['Sandal Ivory','#efe5d3','#a5794a','#fffdf7','Pure and peaceful']],
+  balcony:[['Terracotta Sun','#e9cbb0','#b5603c','#fff8f1','Earthy and outdoor-ready'],['Leaf Green','#d4e0c8','#5d7f45','#fbfcf8','Blends with your plants'],['Sky Deck','#dbe7ee','#3b6e8f','#ffffff','Fresh and breezy']],
+  study:[['Focus Sage','#d5ddd0','#4f6b57','#fafaf7','Calm for long hours'],['Ink Blue','#cfd8e3','#283f63','#f8f8f6','Deep focus'],['Paper White','#f1efe9','#8a7a63','#ffffff','Bright and distraction-free']],
+  office:[['Brand Navy','#d9dee7','#1f3557','#ffffff','Professional and confident'],['Fresh Teal','#d5e8e5','#0f7f73','#ffffff','Energetic and modern'],['Warm Grey','#e2dfda','#6b645c','#fafaf8','Neutral and timeless']],
+  cafe:[['Espresso','#e4d6c8','#5a3e2b','#fbf7f2','Cosy coffee-house warmth'],['Garden Café','#d8e3cf','#4c7a45','#fbfcf8','Fresh and leafy'],['Terracotta Bistro','#ecd2bf','#b1563a','#fff8f2','Warm and inviting']],
+  exterior:[['Classic Cream','#efe4cc','#8b6b4a','#ffffff','Timeless and weatherproof'],['Stone Grey','#d6d5d1','#4d5257','#ffffff','Modern and low-maintenance'],['Terracotta','#e3c2a8','#a8532f','#fffaf4','Warm Indian charm']]
+};
+const LIVE={hist:[],st:{},pal:0,coat:'wall',room:null,ph:null,mine:null,mineMask:null,busy:false,shown:false,asked:false,cut:50,cache:new Map(),masks:new Map()};
+
+const liveRoomOf=t=>{for(const [k,re] of LKEYS)if(re.test(t))return k;return null};
+const lpals=room=>(LPAL[room]||LPAL.living).map(([name,wall,accent,trim,why])=>({name,wall,accent,trim,why}));
+function liveLocal(text){
+  const room=liveRoomOf(text)||LIVE.st.room||null;const damp=/damp|seep|leak|fung|mould|mold|peel|crack|patch/i.test(text);const small=/small|dark|tiny|cramped|bigger|larger/i.test(text);
+  const mural=(text.match(/jungle|space|ocean|cloud|rainbow|mandala|botanical|cartoon|animal/i)||[])[0];
+  return {room,ready:!!room,palettes:room?lpals(room):[],mural:mural?mural.toLowerCase():null,
+    problem:damp?'Damp patches':small?'Feels small and dark':'',solution:damp?'Treat the damp with an anti-damp primer first, then a washable finish.':small?'Light warm tones and a satin finish to bounce light and open the room up.':'',
+    finish:damp?'waterproof':small?'satin':'washable',
+    reply:room?`Got it. Here's your ${LROOM[room].n.toLowerCase()} in three looks Harry would pick.`:'Happy to help! Which room is it: living room, bedroom, kids\' room, kitchen, pooja room or office?',ask:room?null:'Which room is it?'};
+}
+
+/* ---------- Harry's face and voice ---------- */
+function harryTalk(on){const c=Q('#hCard'),v=Q('#hVid');if(c)c.dataset.st=on?'talking':'';if(!v||v.hidden)return;try{on?v.play():v.pause()}catch{}}
+async function harrySay(text,{voice=true}={}){
+  const p=Q('#hSay');if(p){p.classList.remove('thinking');p.textContent=text}
+  if(voice&&VO.speak){harryTalk(true);try{await speak(text)}catch{}harryTalk(false)}
+}
+function harryThink(){const p=Q('#hSay');if(p){p.textContent='Harry is thinking';p.classList.add('thinking')}}
+
+/* ---------- understanding ---------- */
+async function liveAsk(text){
+  text=String(text||'').trim();if(!text||LIVE.busy)return;LIVE.busy=true;
+  LIVE.hist.push({role:'you',text});drawHist();Q('#lIn').value='';harryThink();
+  let r=null;
+  if(onLive()){try{r=await api('harry/live',{method:'POST',body:JSON.stringify({text,history:LIVE.hist.slice(-6),state:LIVE.st})})}catch{}}
+  if(!r||!r.reply)r=liveLocal(LIVE.hist.filter(h=>h.role==='you').map(h=>h.text).join('. '));
+  if(r.room&&!LROOM[r.room])r.room=liveRoomOf(text);
+  const prevRoom=LIVE.st.room;
+  LIVE.st={...LIVE.st,...Object.fromEntries(Object.entries(r).filter(([k,v])=>v!==null&&v!==''&&k!=='reply'&&k!=='ask'))};
+  if(!LIVE.st.palettes||!LIVE.st.palettes.length)LIVE.st.palettes=LIVE.st.room?lpals(LIVE.st.room):[];
+  LIVE.hist.push({role:'harry',text:r.reply});drawHist();
+  LIVE.busy=false;
+  if(LIVE.st.room){
+    if(LIVE.st.room!==prevRoom){LIVE.room=LIVE.st.room;LIVE.ph=(LROOM[LIVE.room].ph[0]||[])[0];LIVE.mine=null}
+    LIVE.pal=0;LIVE.coat='wall';
+    await showPreview();
+    if(matchMedia('(max-width:980px)').matches)Q('#pv').scrollIntoView({behavior:'smooth',block:'start'});
+    await harrySay(r.reply);
+    if(!LIVE.asked){LIVE.asked=true;const said=Q('#hSay').textContent;setTimeout(()=>{if(!LIVE.mine&&!LIVE.busy&&Q('#hSay').textContent===said)harrySay("Like it? Tap “Use my photo” to see these colours on your own walls.",{voice:false})},9000)}
+  }else{
+    await harrySay(r.ask||r.reply);showChipsFor('room');
+  }
+}
+function drawHist(){const h=Q('#lHist');if(!h)return;const items=LIVE.hist.slice(-4);h.hidden=!items.length;h.innerHTML=items.map(x=>`<li><b>${x.role==='you'?'You':'Harry'}:</b> ${esc(x.text)}</li>`).join('')}
+function showChipsFor(kind){
+  const c=Q('#lChips');if(!c)return;
+  if(kind==='room')c.innerHTML=["Kids' room",'Living room','Bedroom','Kitchen','Pooja room','Office'].map(t=>`<button type="button">${t}</button>`).join('');
+  else c.innerHTML=['Make it brighter','Something bolder','More calm','Add a mural wall','Damp patches here'].map(t=>`<button type="button">${t}</button>`).join('');
+}
+
+/* ---------- photo-real preview ---------- */
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.decoding='async';i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+async function stockMask(name){
+  if(LIVE.masks.has(name))return LIVE.masks.get(name);
+  const key=MASKS[name];if(!key){LIVE.masks.set(name,null);return null}
+  const p=(async()=>{const im=await loadImg('/api/file/'+key+'.png');const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+    const d=x.getImageData(0,0,c.width,c.height).data;const out=new Uint8Array(c.width*c.height);for(let i=0;i<out.length;i++)out[i]=d[i*4];return {w:c.width,h:c.height,data:out}})().catch(()=>null);
+  LIVE.masks.set(name,p);return p;
+}
+async function paintedCanvas(hex){
+  const k=(LIVE.mine?'mine':LIVE.ph)+'|'+hex;if(LIVE.cache.has(k))return LIVE.cache.get(k);
+  let img,mask;
+  if(LIVE.mine){img=LIVE.mine.img;mask=LIVE.mineMask}
+  else{[img,mask]=await Promise.all([loadImg('img/'+LIVE.ph+'.jpg'),stockMask(LIVE.ph)])}
+  let c;
+  if(self.HPRecolor&&mask)c=HPRecolor.render(img,[],{maxW:1400,fill:{...mask,hex}});
+  else if(self.HPRecolor){const seeds=HPRecolor.autoSeeds(img).map(s=>({...s,hex}));c=HPRecolor.render(img,seeds,{maxW:1400})}
+  else{c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0)}
+  LIVE.cache.set(k,c);if(LIVE.cache.size>24)LIVE.cache.delete(LIVE.cache.keys().next().value);return c;
+}
+function curHex(){const p=(LIVE.st.palettes||[])[LIVE.pal]||{};return LIVE.coat==='accent'?(p.accent||p.wall):(p.wall||'#e8e2d6')}
+async function showPreview(){
+  const w=Q('#pvw'),b=Q('#pBody');if(!w)return;
+  Q('#pvHint')?.remove();clearInterval(LIVE.fadeT);
+  const before=LIVE.mine?LIVE.mine.url:'img/'+LIVE.ph+'.jpg';
+  if(!w.querySelector('.after')){w.innerHTML=`<img class="ph before" alt="Before"><span class="tag b">Before</span><span class="tag a">After</span><div class="handle"><span aria-hidden="true">⇆</span></div><div class="cap"><span id="pvCap"></span></div><div class="busy" id="pvBusy" hidden>Harry is painting…</div>`;wireCompare(w)}
+  w.querySelector('img.before').src=before;
+  w.classList.add('cmp');w.style.setProperty('--cut',LIVE.cut+'%');
+  Q('#pvBusy').hidden=false;
+  const c=await paintedCanvas(curHex());
+  const old=w.querySelector('canvas.after');const nc=document.createElement('canvas');nc.className='after';nc.width=c.width;nc.height=c.height;nc.getContext('2d').drawImage(c,0,0);nc.setAttribute('aria-label','Your room painted in '+((LIVE.st.palettes||[])[LIVE.pal]||{}).name);
+  if(old)old.replaceWith(nc);else w.querySelector('img.before').after(nc);
+  Q('#pvBusy').hidden=true;
+  const p=(LIVE.st.palettes||[])[LIVE.pal]||{};
+  Q('#pvCap').textContent=(LIVE.mine?'Your photo':((LROOM[LIVE.room]?.ph||[]).find(x=>x[0]===LIVE.ph)||[,LROOM[LIVE.room]?.n])[1])+' · '+(p.name||'')+(LIVE.coat==='accent'?' feature wall':'');
+  drawPanel();
+  if(!LIVE.shown){LIVE.shown=true;showChipsFor('refine');if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const t0=performance.now(),D=1200;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);w.style.setProperty('--cut',(100-(100-LIVE.cut)*e)+'%');if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}}
+  // prefetch the other two looks so switching is instant
+  setTimeout(()=>{(LIVE.st.palettes||[]).forEach(q=>q&&q.wall&&paintedCanvas(q.wall))},400);
+}
+function wireCompare(w){
+  let drag=false;const set=e=>{const r=w.getBoundingClientRect();const x=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width;LIVE.cut=Math.max(0,Math.min(100,Math.round(x*100)));w.style.setProperty('--cut',LIVE.cut+'%')};
+  w.addEventListener('pointerdown',e=>{if(e.target.closest('.cap'))return;drag=true;w.setPointerCapture(e.pointerId);set(e)});
+  w.addEventListener('pointermove',e=>{if(drag)set(e)});w.addEventListener('pointerup',()=>drag=false);w.addEventListener('pointercancel',()=>drag=false);
+  w.tabIndex=0;w.setAttribute('role','slider');w.setAttribute('aria-label','Before and after. Use arrow keys to compare');
+  w.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){LIVE.cut=Math.max(0,Math.min(100,LIVE.cut+(e.key==='ArrowLeft'?-5:5)));w.style.setProperty('--cut',LIVE.cut+'%');w.setAttribute('aria-valuenow',LIVE.cut)}});
+}
+function drawPanel(){
+  const b=Q('#pBody');if(!b)return;b.hidden=false;const S_=LIVE.st,R=LROOM[LIVE.room]||{ph:[]};
+  const pals=(S_.palettes||[]).map((p,i)=>`<button class="pal" data-pal="${i}" aria-pressed="${i===LIVE.pal}"><span class="sw"><i style="background:${esc(p.wall)}"></i><i style="background:${esc(p.accent||p.wall)}"></i><i style="background:${esc(p.trim||'#fff')}"></i></span><span><b>${esc(p.name)}</b><small>${esc(p.why||'')}</small></span></button>`).join('');
+  const thumbs=R.ph.filter(([k])=>MASKS[k]).map(([k,n])=>`<button data-ph="${k}" aria-pressed="${!LIVE.mine&&LIVE.ph===k}" title="${esc(n)}"><img src="img/${k}.jpg" alt="${esc(n)}" loading="lazy"></button>`).join('')
+    +(LIVE.mine?`<button data-ph="mine" aria-pressed="true" title="Your photo"><img src="${esc(LIVE.mine.url)}" alt="Your photo"></button>`:'')
+    +`<button class="up" data-up title="Use a photo of your room">+ My photo</button>`;
+  const lastH=[...LIVE.hist].reverse().find(h=>h.role==='harry');
+  b.innerHTML=`${lastH?`<p class="psay"><img src="img/mascot-avatar.jpg" alt=""><span>${esc(lastH.text)}</span></p>`:''}<div class="pals" role="group" aria-label="Harry's three looks">${pals}</div>
+  <div class="prow"><span class="seg" role="group" aria-label="Which wall"><button data-coat="wall" aria-pressed="${LIVE.coat==='wall'}">All walls</button><button data-coat="accent" aria-pressed="${LIVE.coat==='accent'}">Feature colour</button></span><div class="thumbs">${thumbs}</div></div>
+  <div class="plan"><div><b>What Harry heard</b>${esc([R.n,S_.who].filter(Boolean).join(', ')||'Your room')}${S_.problem?`<br><span class="muted">${esc(S_.problem)}</span>`:''}</div><div><b>Harry's fix</b>${esc(S_.solution||'Fresh finish in colours chosen for how the room is used.')}</div><div><b>Finish</b>${esc({matt:'Smooth matt',satin:'Soft satin',washable:'Washable matt',texture:'Texture',mural:'Mural wall',wallpaper:'Wallpaper',waterproof:'Waterproof, anti-damp'}[S_.finish]||'Washable matt')}${S_.mural?`<br><span class="muted">Mural idea: ${esc(S_.mural)}</span>`:''}</div></div>
+  <div class="pcta"><button class="ghost" data-up>Use my photo</button><button class="ghost" data-vr>Immersive view</button><button data-lead>Get a free call back</button></div>
+  <input type="file" accept="image/*" capture="environment" id="pvFile" hidden>`;
+}
+async function useMine(file){
+  if(!file||!/^image\//.test(file.type)){toast('Please choose a photo');return}
+  const url=URL.createObjectURL(file);const img=await loadImg(url).catch(()=>null);if(!img){toast('That photo could not be opened');return}
+  LIVE.mine={url,img,file};LIVE.mineMask=null;LIVE.cache.forEach((v,k)=>{if(k.startsWith('mine|'))LIVE.cache.delete(k)});
+  if(!LIVE.room){LIVE.room='living';LIVE.st.room='living';LIVE.st.palettes=lpals('living')}
+  const w=Q('#pvw');if(w&&!w.querySelector('.after'))await showPreview();
+  Q('#pvBusy').hidden=false;Q('#pvBusy').textContent='Harry is finding your walls…';
+  harrySay('Nice photo. Give me a few seconds to find your walls.',{voice:VO.speak});
+  try{
+    const seg=await Promise.race([segmenter(),new Promise((_,rj)=>setTimeout(()=>rj('slow'),30000))]);
+    const out=await seg(url);const wm=(out||[]).find(o=>o.label==='wall');
+    if(wm&&wm.mask){let on=0;const md=wm.mask.data;for(let i=0;i<md.length;i+=7)if(md[i]>127)on++;if(on/(md.length/7)>0.04)LIVE.mineMask={w:wm.mask.width,h:wm.mask.height,data:md}}
+  }catch{}
+  Q('#pvBusy').textContent='Harry is painting…';
+  await showPreview();
+  harrySay(LIVE.mineMask?`Here are your own walls in ${((LIVE.st.palettes||[])[LIVE.pal]||{}).name}. Drag the slider to compare, or try another look.`:'I painted the main wall area. For the most exact result, take the photo straight on in daylight.',{voice:VO.speak});
+}
+
+/* ---------- immersive view: step into the room ---------- */
+async function openVR(){
+  const vr=Q('#vr'),sc=Q('#vrScene');if(!vr)return;
+  const c=await paintedCanvas(curHex());const nc=document.createElement('canvas');nc.width=c.width;nc.height=c.height;nc.getContext('2d').drawImage(c,0,0);sc.innerHTML='';sc.appendChild(nc);
+  const pals=LIVE.st.palettes||[];
+  Q('#vrDock').innerHTML=pals.map((p,i)=>`<button data-vpal="${i}" aria-pressed="${i===LIVE.pal}"><i style="background:${esc(p.wall)}"></i>${esc(p.name)}</button>`).join('')+`<button data-vcoat aria-pressed="${LIVE.coat==='accent'}"><i style="background:${esc((pals[LIVE.pal]||{}).accent||'#888')}"></i>Feature colour</button>`;
+  Q('#vrSay').textContent=LIVE.st.solution||'Move your phone or mouse to look around the room.';
+  vr.classList.add('on');document.body.style.overflow='hidden';Q('#vrX').focus();
+  const look=Q('#vrLook');look.style.opacity=1;setTimeout(()=>look.style.opacity=0,2200);
+  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch{}
+}
+function closeVR(){Q('#vr').classList.remove('on');document.body.style.overflow='';Q('#vrScene').innerHTML=''}
+function vrMove(nx,ny){const sc=Q('#vrScene');if(sc&&Q('#vr').classList.contains('on'))sc.style.transform=`translate(${(-nx*5).toFixed(2)}%,${(-ny*4).toFixed(2)}%)`}
+
+/* ---------- call back with the design attached ---------- */
+async function liveLead(btn){
+  const p=(LIVE.st.palettes||[])[LIVE.pal]||{};
+  if(!custIn()){const r=await openLogin({},'Get your free call back');if(!r||(!r.token&&onLive()))return}
+  btn.disabled=true;btn.textContent='Sending…';
+  try{
+    const photos=[];
+    if(onLive()){
+      try{const c=await paintedCanvas(curHex());const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',.85));const up=blob&&await upload(new File([blob],'harry-preview.jpg',{type:'image/jpeg'}));
+        let orig=null;if(LIVE.mine)orig=await upload(LIVE.mine.file);photos.push({wall:p.name||'Preview',preview:up?{url:up.url}:null,photo:orig?{url:orig.url}:(up?{url:up.url}:null)})}catch{}
+    }
+    const plan={mode:LIVE.mine?'photo':'sample',services:[S_svc(LIVE.st)],home:'',house:LIVE.st.who?[LIVE.st.who]:[],notes:LIVE.hist.filter(h=>h.role==='you').map(h=>h.text).slice(-6),
+      rooms:[{n:(LROOM[LIVE.room]||{}).n||'Room',vibe:null,vibeName:p.name,hex:LIVE.coat==='accent'?(p.accent||p.wall):p.wall,colour:p.name,mural:LIVE.st.mural||null,photos}]};
+    const note=[LIVE.st.problem&&('Problem: '+LIVE.st.problem),LIVE.st.solution&&('Harry suggested: '+LIVE.st.solution),'Palette: '+p.name+' '+p.wall+' / '+p.accent].filter(Boolean).join(' | ');
+    if(onLive()){const j=await api('me/lead',{method:'PUT',body:JSON.stringify({plan,note,source:'harry-live'})});AUTH.lead=j.lead}
+    btn.textContent='Call back booked';harrySay(`Done${me?.name?', '+me.name.split(' ')[0]:''}! Our design executive will call you on ${me?.phone||'your number'} with this ${p.name} plan and book your free site visit.`);
+    harryCheer&&harryCheer('See you soon!',[p.wall,p.accent].filter(Boolean));
+  }catch(x){toast(x.message||'Could not send. Please try again.');btn.disabled=false;btn.textContent='Get a free call back'}
+}
+const S_svc=s=>s.mural||s.finish==='mural'?'Murals and wall art':s.finish==='texture'||s.finish==='wallpaper'?'Textures and wallpaper':'Fresh painting';
+
+/* ---------- gallery of real painted spaces ---------- */
+const GCATS=[['kids',"Kids' rooms",[['explorer',"Explorer's room",'kids'],['nursery','Nursery','kids'],['teen','Bunk room','kids'],['mural-jungle','Jungle mural',''],['mural-space','Space mural',''],['mural-clouds','Cloud ceiling','']]],
+ ['living','Living rooms',[['living','Living room','living'],['flat','Apartment living','living'],['hero-wall','Lounge wall','living'],['empty-room','Open hall','living'],['villa','Villa','']]],
+ ['bedroom','Bedrooms',[['master','Master bedroom','bedroom'],['bedroom2','Guest bedroom','bedroom'],['nursery','Nursery','kids']]],
+ ['kitchen','Kitchens and baths',[['kitchen','Kitchen','kitchen'],['bath','Bathroom','bath']]],
+ ['pooja','Pooja and balcony',[['pooja','Pooja room','pooja'],['balcony','Balcony','']]],
+ ['work','Study and office',[['study','Study','study'],['office','Office','office'],['meeting','Meeting room','office'],['cafe','Café','cafe']]],
+ ['murals','Murals',[['mural-jungle','Jungle',''],['mural-space','Space',''],['mural-ocean','Ocean',''],['mural-botanical','Botanical',''],['mural-mandala','Mandala',''],['mural-rainbow','Rainbow',''],['mural-town','Town',''],['mural-birds','Birds',''],['mural-indian','Indian folk','']]]];
+function drawGallery(k){
+  const t=Q('#gTabs'),g=Q('#gGrid');if(!t||!g)return;k=k||GCATS[0][0];
+  t.innerHTML=GCATS.map(([id,n])=>`<button role="tab" data-gcat="${id}" aria-selected="${id===k}" aria-pressed="${id===k}">${n}</button>`).join('');
+  const cat=GCATS.find(c=>c[0]===k);
+  g.innerHTML=cat[2].map(([img,n,room])=>`<figure><img src="img/${img}.jpg" alt="${esc(n)}" loading="lazy"><figcaption><span>${esc(n)}</span>${room&&MASKS[img]?`<button data-try="${img}|${room}">Try colours</button>`:''}</figcaption></figure>`).join('');
+}
+async function tryFromGallery(img,room){
+  LIVE.room=room;LIVE.ph=img;LIVE.mine=null;
+  if(LIVE.st.room!==room){LIVE.st={...LIVE.st,room,palettes:lpals(room)};LIVE.pal=0}
+  Q('#live').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  await showPreview();harrySay(`Here's the ${LROOM[room].n.toLowerCase()} in ${LIVE.st.palettes[LIVE.pal].name}. Tell me about your room and I'll tune it for you.`,{voice:VO.speak});
+}
+
+/* ---------- splash: Harry paints, then hands over ---------- */
+function splash(){
+  const s=Q('#splash');if(!s)return Promise.resolve(false);
+  let seen=false;try{seen=sessionStorage.getItem('hp_splash')==='1'}catch{}
+  if(seen||matchMedia('(prefers-reduced-motion:reduce)').matches)return Promise.resolve(false);
+  s.hidden=false;document.body.style.overflow='hidden';
+  const v=Q('#spV'),bar=Q('#spBar');
+  return new Promise(res=>{
+    const done=withVoice=>{try{sessionStorage.setItem('hp_splash','1')}catch{}s.classList.add('out');document.body.style.overflow='';setTimeout(()=>{s.hidden=true;try{v.pause()}catch{}},650);res(withVoice)};
+    Q('#spGo').onclick=()=>{audioCtx();try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{}VO.speak=true;ls.set('hp_speak',true);done(true)};
+    Q('#spSkip').onclick=()=>done(false);
+    s.addEventListener('keydown',e=>{if(e.key==='Escape')done(false)});
+    if(v){v.addEventListener('loadedmetadata',()=>{try{v.currentTime=1.1}catch{}},{once:true});v.addEventListener('timeupdate',()=>{if(v.duration)bar.style.width=(100*v.currentTime/v.duration)+'%'});v.play().catch(()=>{})}
+    Q('#spGo').focus();
+  });
+}
+
+function liveInit(){
+  if(!Q('#live'))return;
+  // a slow cross-fade of real rooms until Harry paints theirs
+  const fs=[...document.querySelectorAll('#pvw .fade')];let fi=0;LIVE.fadeT=setInterval(()=>{if(!fs.length)return;fs[fi].classList.remove('on');fi=(fi+1)%fs.length;fs[fi].classList.add('on')},3200);
+  const v=Q('#hVid');if(v){v.src='img/harry-talk.mp4';v.addEventListener('loadeddata',()=>{v.hidden=false;Q('#hStill').hidden=true},{once:true});v.addEventListener('error',()=>{v.hidden=true},{once:true});v.load()}
+  Q('#lForm').onsubmit=e=>{e.preventDefault();liveAsk(Q('#lIn').value)};
+  Q('#lChips').onclick=e=>{const b=e.target.closest('button');if(b)liveAsk(b.textContent)};
+  Q('#lMic').onclick=async()=>{
+    const m=Q('#lMic');if(VO.on){stopVoice();return}
+    if(!canRec()&&!SRec){toast('Voice works in Chrome, Edge and Safari. You can type instead.');return}
+    audioCtx();VO.speak=true;ls.set('hp_speak',true);VO.on=true;m.classList.add('on');Q('#hCard').dataset.st='listening';Q('#hSay').textContent='Listening… just speak';
+    let t='';try{t=await hear()}catch(e){if(e==='denied')toast('Please allow the microphone to talk with Harry')}
+    VO.on=false;m.classList.remove('on');Q('#hCard').dataset.st='';
+    t=(t||'').trim();if(t&&!/^(thank you|you)\.?$/i.test(t))liveAsk(t);else harrySay("I didn't catch that. Tap the mic and try again, or type it.",{voice:false});
+  };
+  Q('#pv').addEventListener('click',e=>{
+    const pl=e.target.closest('[data-pal]');if(pl){LIVE.pal=+pl.dataset.pal;showPreview();const p=LIVE.st.palettes[LIVE.pal];harrySay(`${p.name}: ${p.why}`,{voice:false});return}
+    const ct=e.target.closest('[data-coat]');if(ct){LIVE.coat=ct.dataset.coat;showPreview();return}
+    const ph=e.target.closest('[data-ph]');if(ph){if(ph.dataset.ph!=='mine'){LIVE.ph=ph.dataset.ph;LIVE.mine=null}showPreview();return}
+    if(e.target.closest('[data-up]')){Q('#pvFile').click();return}
+    if(e.target.closest('[data-vr]')){openVR();return}
+    const ld=e.target.closest('[data-lead]');if(ld)liveLead(ld);
+  });
+  Q('#pv').addEventListener('change',e=>{if(e.target.id==='pvFile'&&e.target.files[0])useMine(e.target.files[0])});
+  Q('#vrX').onclick=closeVR;Q('#vr').addEventListener('keydown',e=>{if(e.key==='Escape')closeVR()});
+  Q('#vrDock').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.vpal!==undefined)LIVE.pal=+b.dataset.vpal;if(b.hasAttribute('data-vcoat'))LIVE.coat=LIVE.coat==='accent'?'wall':'accent';await showPreview();openVR()};
+  addEventListener('pointermove',e=>vrMove(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5));
+  addEventListener('deviceorientation',e=>{if(e.gamma==null)return;vrMove(Math.max(-1,Math.min(1,e.gamma/30))/2,Math.max(-1,Math.min(1,(e.beta-45)/30))/2)});
+  drawGallery();
+  Q('#gTabs').onclick=e=>{const b=e.target.closest('[data-gcat]');if(b)drawGallery(b.dataset.gcat)};
+  Q('#gGrid').onclick=e=>{const b=e.target.closest('[data-try]');if(b){const [i,r]=b.dataset.try.split('|');tryFromGallery(i,r)}};
+  // Harry speaks first
+  splash().then(voice=>{const hello=me?.name?`Welcome back, ${me.name.split(' ')[0]}. Which room shall we make beautiful today?`:"Hi, I'm Harry. Tell me which room you want to change and what bothers you about it. I'll show it painted in seconds.";
+    harrySay(hello,{voice});if(!('ontouchstart' in window))Q('#lIn').focus({preventScroll:true})});
+  // warm the masks for the rooms people ask about most
+  setTimeout(()=>['explorer','living','master'].forEach(stockMask),2500);
 }
 
 /* ---------- data layer: the live site's API ---------- */

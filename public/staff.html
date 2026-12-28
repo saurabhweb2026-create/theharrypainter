@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Employee portal · The Harry Painter</title>
-<link rel="icon" href="img/mascot-avatar.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="img/favicon.png">
+
+
 <style>
-:root{color-scheme:light;--bg:#f6f8fc;--card:#fff;--ink:#1b2440;--muted:#5d6479;--line:#e3e8f2;--plum:#1c2f5e;--coral:#2a63c4;--teal:#2fb3a6;--sun:#f6c344;--orange:#f2802a}
+@font-face{font-family:Jakarta;font-weight:400;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Jakarta;font-weight:500;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-500-normal.woff2) format('woff2')}@font-face{font-family:Jakarta;font-weight:600;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2) format('woff2')}@font-face{font-family:Jakarta;font-weight:700;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2')}@font-face{font-family:Jakarta;font-weight:800;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2')}:root{color-scheme:light;--bg:#f6f7fa;--card:#fff;--ink:#1b2340;--muted:#5b6275;--line:#e4e7ee;--plum:#1b2340;--coral:#1f52c7;--teal:#1f52c7;--sun:#f7a21b;--orange:#f47b20}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-h1,h2,h3{font-family:Fredoka,sans-serif;font-weight:600;line-height:1.2;margin:0 0 8px}
-button,.btn{font:700 15px Nunito,sans-serif;border:0;border-radius:12px;padding:10px 16px;min-height:42px;background:var(--coral);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 0 #1d4a99}
+body{margin:0;font:16px/1.5 Jakarta,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2,h3{font-family:Jakarta,sans-serif;font-weight:600;line-height:1.2;margin:0 0 8px}
+button,.btn{font:700 15px Jakarta,sans-serif;border:0;border-radius:12px;padding:10px 16px;min-height:42px;background:var(--coral);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;box-shadow:none}
 button:disabled{opacity:.6;cursor:default}
 button.ghost,.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 button.small,.btn.small{min-height:34px;padding:6px 12px;font-size:14px;border-radius:10px}
@@ -23,7 +23,7 @@ label{display:block;font-weight:700;font-size:14px;margin:0 0 12px}label input,l
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .top{background:var(--plum);color:#fff;position:sticky;top:0;z-index:5}
 .top .in{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px}
-.top img.logo{height:40px;width:auto}
+.top img.logo{height:46px;width:auto;display:block}
 .top .who{margin-left:auto;display:flex;gap:10px;align-items:center;font-weight:700}
 .top button.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
 main{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
@@ -53,7 +53,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
 .st button[aria-pressed=true]{background:var(--plum);color:#fff;box-shadow:none}
 .addn{display:flex;gap:6px}.addn input{min-height:38px}
 .alerts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:16px;padding:12px 16px;margin:0 0 14px;box-shadow:0 1px 0 var(--line)}
-.alerts b{font-family:Fredoka}.alerts .on{color:#0c5a3a}
+.alerts b{font-family:Jakarta}.alerts .on{color:#0c5a3a}
 .feed{background:#fff8dc;border-radius:16px;padding:12px 16px;margin:0 0 14px;box-shadow:inset 0 0 0 2px var(--sun)}.feed ul{margin:6px 0 0;padding-left:18px}
 .lead.fresh{box-shadow:0 0 0 3px var(--sun),0 8px 24px rgba(28,47,94,.08)}
 .empty{text-align:center;padding:50px 20px;color:var(--muted);background:var(--card);border-radius:18px}
@@ -65,7 +65,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 </style>
 </head>
 <body>
-<header class="top"><div class="in"><a href="/"><img class="logo" src="img/logo-paint-sm.webp" alt="The Harry Painter"></a><b class="pt" style="font-family:Fredoka;font-size:18px">Employee portal</b><div class="who" id="who"></div></div></header>
+<header class="top"><div class="in"><a href="/"><img class="logo" src="img/logo-light.webp" alt="The Harry Painter"></a><b class="pt" style="font-family:Jakarta;font-size:18px">Employee portal</b><div class="who" id="who"></div></div></header>
 <main id="main"></main>
 <script>
 (()=>{

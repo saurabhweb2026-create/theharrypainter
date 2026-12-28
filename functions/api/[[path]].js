@@ -74,6 +74,7 @@ export async function onRequest({request:req,env,params}){
   const P=params.path||[];const [a,b,c]=P;const m=req.method;
   try{
     await schema(env);
+    if(a==='harry'&&b==='live'&&m==='POST')return live(req,env);
     if(a==='harry'&&m==='POST')return harry(req,env);
     if(a==='stt'&&m==='POST')return stt(req,env);
     if(a==='tts'&&m==='POST')return tts(req,env);
@@ -266,4 +267,51 @@ async function harry(req,env){
   if(typeof out.reply==='string')out.reply=out.reply.slice(0,400);
   const key=v=>typeof v==='string'?v.split(':')[0].trim():v;for(const f of ['home','vibe','mural','room'])out[f]=key(out[f]);for(const f of ['services','house','vibes'])if(Array.isArray(out[f]))out[f]=out[f].map(key);
   return J(out);
+}
+
+/* ---------- Harry Live: understand the need in one or two messages, name the problem, propose the fix and three palettes ---------- */
+const ROOMS=['living','bedroom','kids','teen','kitchen','bath','pooja','balcony','study','office','cafe','exterior'];
+const FINISH=['matt','satin','washable','texture','mural','wallpaper','waterproof'];
+const LIVE_SYS=`You are Harry, the design expert of The Harry Painter, a painting, interiors and murals company in India.
+A customer tells you, in text or voice, what they want. Understand it with as few questions as possible and return ONLY JSON.
+
+Fields:
+- reply: 1 or 2 short, warm, confident sentences in the customer's language (English, Hindi or Hinglish). Say what you understood and what you will show. Ask a question ONLY if the room is truly unknown, and then ask only that.
+- room: one of ${JSON.stringify(ROOMS)}. Infer it: "my 5 year old's room" = kids, "hall" or "drawing room" = living, "mandir" = pooja, "outside walls" = exterior, "teenager" = teen. null only if impossible to guess.
+- who: who uses the space, a few words, or "".
+- problem: the real problem in a few words (e.g. "small dark room", "damp patches near window", "faded walls", "kids draw on walls", "bland plain walls", "wants a theme"). "" if none stated.
+- solution: one concrete sentence a painting expert would give for that problem (e.g. "Anti-damp primer, then a washable matt finish in light warm tones to bounce light."). Never name paint brands, prices, discounts or timelines.
+- finish: one of ${JSON.stringify(FINISH)}.
+- mural: a short theme for a mural or feature wall if it fits (e.g. "jungle", "space", "ocean", "botanical", "mandala", "clouds"), else null.
+- palettes: exactly 3 options, each {"name": 2-3 words, "wall": main wall hex, "accent": feature wall hex, "trim": trim hex, "why": under 12 words}. Real, livable paint colours that suit the room, the people and the problem. Give hex as #rrggbb.
+- ask: one short follow-up question or null. Use null whenever room is known.
+- ready: true when room is known.
+
+If the customer asks about price or cost, the reply says our design executive shares it after a free site visit.
+If the message is not about painting or interiors, reply politely and steer back, keep room null.
+
+Example: "my daughter is 6, her room feels dull and she loves animals" ->
+{"reply":"A cheerful jungle room for your little explorer coming up. Here are three looks on a real kids' room.","room":"kids","who":"6 year old girl","problem":"dull walls","solution":"Washable matt in soft greens with a jungle feature wall she can enjoy for years.","finish":"washable","mural":"jungle","palettes":[{"name":"Jungle Leaf","wall":"#dfe8d3","accent":"#4f7f52","trim":"#fbfaf5","why":"Calm greens with a playful leafy feature wall"},{"name":"Sunny Safari","wall":"#f6e6c4","accent":"#e0a03a","trim":"#fffdf7","why":"Warm and bright for play and reading"},{"name":"Sky Meadow","wall":"#dbeaf3","accent":"#7fb069","trim":"#ffffff","why":"Airy blue with fresh meadow green"}],"ask":null,"ready":true}`;
+async function live(req,env){
+  if(!env.AI)return J({error:'AI is not connected'},503);
+  if(!await aiOk(req,env))return J({error:'Harry needs a short break. Try again in a while.'},429);
+  const q=await req.json().catch(()=>null);if(!q||typeof q.text!=='string'||!q.text.trim())return J({error:'Tell Harry what you need'},400);
+  const hist=(Array.isArray(q.history)?q.history:[]).slice(-6).map(h=>({role:h.role==='harry'?'assistant':'user',content:String(h.text||'').slice(0,400)}));
+  const known=q.state&&typeof q.state==='object'?JSON.stringify(q.state).slice(0,600):'{}';
+  const messages=[{role:'system',content:LIVE_SYS},...hist,{role:'user',content:`What we know so far: ${known}\nCustomer: ${q.text.slice(0,600)}`}];
+  const S_=t=>({type:t}),N=t=>({type:[t,'null']});
+  const pal={type:'object',properties:{name:S_('string'),wall:S_('string'),accent:S_('string'),trim:S_('string'),why:S_('string')},required:['name','wall','accent','trim','why']};
+  const schema={type:'object',properties:{reply:S_('string'),room:N('string'),who:S_('string'),problem:S_('string'),solution:S_('string'),finish:S_('string'),mural:N('string'),palettes:{type:'array',items:pal},ask:N('string'),ready:S_('boolean')},required:['reply','room','palettes','ready']};
+  let out=null;
+  for(const model of ['@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/meta/llama-3.1-8b-instruct']){
+    try{const r=await env.AI.run(model,{messages,max_tokens:700,temperature:0.35,response_format:{type:'json_schema',json_schema:schema}});
+      const raw=typeof r.response==='string'?r.response:JSON.stringify(r.response||'');const mm=raw.match(/\{[\s\S]*\}/);out=JSON.parse(mm?mm[0]:raw);if(out&&typeof out.reply==='string')break}catch(e){out=null}
+  }
+  if(!out)return J({reply:'',error:'no answer'},200);
+  const hex=v=>{const m=String(v||'').trim().match(/^#?([0-9a-f]{6})$/i);return m?'#'+m[1].toLowerCase():null};
+  const clean={reply:str(out.reply,400),room:ROOMS.includes(out.room)?out.room:null,who:str(out.who,60),problem:str(out.problem,80),solution:str(out.solution,220),
+    finish:FINISH.includes(out.finish)?out.finish:'matt',mural:out.mural?str(out.mural,30).toLowerCase():null,ask:out.ask?str(out.ask,140):null,
+    palettes:(Array.isArray(out.palettes)?out.palettes:[]).map(p=>({name:str(p?.name,30),wall:hex(p?.wall),accent:hex(p?.accent),trim:hex(p?.trim)||'#ffffff',why:str(p?.why,90)})).filter(p=>p.name&&p.wall).slice(0,3)};
+  clean.ready=!!clean.room;if(clean.ready)clean.ask=null;
+  return J(clean);
 }
