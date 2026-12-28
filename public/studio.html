@@ -1626,7 +1626,11 @@ async function liveAsk(text){
   text=String(text||'').trim();if(!text||LIVE.busy)return;LIVE.busy=true;
   LIVE.hist.push({role:'you',text});drawHist();Q('#lIn').value='';harryThink();
   let r=null;
-  if(onLive()){try{r=await api('harry/live',{method:'POST',body:JSON.stringify({text,history:LIVE.hist.slice(-6),state:LIVE.st})})}catch{}}
+  // instant first look from a quick local reading, refined by the AI a moment later
+  const quick=liveLocal(LIVE.hist.filter(h=>h.role==='you').map(h=>h.text).join('. '));
+  const aiP=onLive()?api('harry/live',{method:'POST',body:JSON.stringify({text,history:LIVE.hist.slice(-6),state:LIVE.st})}).catch(()=>null):Promise.resolve(null);
+  if(quick.room&&quick.room!==LIVE.st.room&&!LIVE.mine){LIVE.room=quick.room;LIVE.ph=(LROOM[quick.room].ph[0]||[])[0];LIVE.st={...LIVE.st,room:quick.room,palettes:lpals(quick.room)};LIVE.pal=0;showPreview();const p=Q('#hSay');if(p){p.textContent=`Painting your ${LROOM[quick.room].n.toLowerCase()}… now tuning the colours for you`;p.classList.add('thinking')}}
+  r=await aiP;
   if(!r||!r.reply)r=liveLocal(LIVE.hist.filter(h=>h.role==='you').map(h=>h.text).join('. '));
   if(r.room&&!LROOM[r.room])r.room=liveRoomOf(text);
   const prevRoom=LIVE.st.room;

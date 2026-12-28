@@ -304,7 +304,7 @@ async function live(req,env){
   const schema={type:'object',properties:{reply:S_('string'),room:N('string'),who:S_('string'),problem:S_('string'),solution:S_('string'),finish:S_('string'),mural:N('string'),palettes:{type:'array',items:pal},ask:N('string'),ready:S_('boolean')},required:['reply','room','palettes','ready']};
   let out=null;
   for(const model of ['@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/meta/llama-3.1-8b-instruct']){
-    try{const r=await env.AI.run(model,{messages,max_tokens:700,temperature:0.35,response_format:{type:'json_schema',json_schema:schema}});
+    try{const r=await env.AI.run(model,{messages,max_tokens:520,temperature:0.35,response_format:{type:'json_schema',json_schema:schema}});
       const raw=typeof r.response==='string'?r.response:JSON.stringify(r.response||'');const mm=raw.match(/\{[\s\S]*\}/);out=JSON.parse(mm?mm[0]:raw);if(out&&typeof out.reply==='string')break}catch(e){out=null}
   }
   if(!out)return J({reply:'',error:'no answer'},200);
