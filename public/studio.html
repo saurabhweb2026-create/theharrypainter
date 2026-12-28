@@ -1920,6 +1920,7 @@ const GSAY={
   photo:{en:"Now take a photo of your own room, or upload one. I'll paint your chosen colour on your real wall.",hi:'अब अपने घर की एक फ़ोटो लीजिए या अपलोड कीजिए। मैं आपकी असली दीवार पर आपका चुना हुआ रंग लगाकर दिखाऊँगा।',hn:'Ab apne ghar ki ek photo lijiye ya upload kijiye. Main aapki asli deewar par aapka chuna hua rang laga kar dikhaunga.'},
   photoBusy:{en:'Nice photo! Give me a few seconds to find your walls.',hi:'बढ़िया फ़ोटो! बस कुछ सेकंड, मैं आपकी दीवारें ढूँढ रहा हूँ।',hn:'Badhiya photo! Bas kuch second, main aapki deewarein dhoondh raha hoon.'},
   photoDone:{en:'Here is your own wall in your colour. Tap Before to compare, or add a photo of another room.',hi:'ये रही आपकी अपनी दीवार, आपके रंग में। तुलना के लिए "पहले" दबाइए, या दूसरे कमरे की फ़ोटो जोड़िए।',hn:'Ye rahi aapki apni deewar, aapke rang mein. Compare karne ke liye "Pehle" dabaiye, ya doosre kamre ki photo jodiye.'},
+  sketch:{en:"Now, like an interior designer, I've drawn your room to scale. Check the size, the door and the window, and tell me what stays in the room.",hi:'अब एक इंटीरियर डिज़ाइनर की तरह मैंने आपके कमरे का नक्शा बनाया है। साइज़, दरवाज़ा और खिड़की देख लीजिए, और बताइए कमरे में क्या रहेगा।',hn:'Ab ek interior designer ki tarah maine aapke kamre ka naksha banaya hai. Size, darwaza aur khidki dekh lijiye, aur bataiye kamre mein kya rahega.'},
   tier:{en:'Which paint quality would you like? Premium is the best value for most homes.',hi:'पेंट की कौन सी क्वालिटी चाहिए? ज़्यादातर घरों के लिए प्रीमियम सबसे सही रहता है।',hn:'Paint ki kaun si quality chahiye? Zyaadatar gharon ke liye Premium sabse sahi rehta hai.'},
   brand:{en:'Any favourite paint company? I work with all the big brands, or I can choose for you.',hi:'कोई पसंदीदा पेंट कंपनी? मैं सभी बड़े ब्रांड के साथ काम करता हूँ, या मैं आपके लिए चुन दूँ।',hn:'Koi pasandeeda paint company? Main sabhi bade brands ke saath kaam karta hoon, ya main aapke liye chun doon.'},
   finish:{en:'Last choice: what kind of finish do you like?',hi:'आख़िरी सवाल: कैसी फ़िनिश पसंद है?',hn:'Aakhri sawaal: kaisi finish pasand hai?'},
@@ -1933,6 +1934,7 @@ const GSTEPS=[
   {id:'cond',title:{en:'How are the walls now?',hi:'दीवारों की हालत'},show:()=>G.a.need!=='fresh'},
   {id:'col',title:{en:'Pick your colours',hi:'रंग चुनिए'},show:()=>G.a.rooms.some(k=>gRoom(k).ph)},
   {id:'photo',title:{en:'Your own home photo',hi:'अपने घर की फ़ोटो'},show:()=>true},
+  {id:'sketch',title:{en:'Design sketch',hi:'डिज़ाइन स्केच'},show:()=>skRooms().length>0},
   {id:'tier',title:{en:'Paint quality',hi:'पेंट क्वालिटी'},show:()=>true},
   {id:'brand',title:{en:'Paint company',hi:'पेंट कंपनी'},show:()=>true},
   {id:'finish',title:{en:'Finish',hi:'फ़िनिश'},show:()=>true},
@@ -2010,6 +2012,7 @@ async function gDraw(say=true){
   if(st.id==='cond')body=`<div class="cards">${GCOND.map(o=>card(o,{pressed:a.cond.includes(o.k),attr:`data-multi="cond:${o.k}"`,img:false})).join('')}</div>`;
   if(st.id==='col')body=gColBody();
   if(st.id==='photo')body=gPhotoBody();
+  if(st.id==='sketch')body=skBody();
   if(st.id==='tier')body=`<div class="cards big">${GTIER.map(o=>card(o,{pressed:a.tier===o.k,attr:`data-pick="tier:${o.k}"`,img:false,badge:o.badge})).join('')}</div>`;
   if(st.id==='brand')body=`<div class="cards brands">${GBRAND.map(o=>{const prod=o.p?o.p[a.tier||'premium']:null;return `<button class="card2" data-pick="brand:${o.k}" aria-pressed="${a.brand===o.k}"><span class="lg" style="background:${o.k==='harry'?'var(--orange)':'var(--plum)'}">${esc(TL(o))}</span><span class="t"><b>${prod?esc(prod):esc(G.lang==='hi'?'सबसे सही प्रोडक्ट मैं चुनूँगा':'I pick the best product for each room')}</b>${o.p&&hasExt()?`<small>${G.lang==='hi'?'बाहर':'Outside'}: ${esc(o.p.ext)}</small>`:''}</span></button>`}).join('')}</div>`;
   if(st.id==='finish')body=`<div class="cards big">${GFIN.map(o=>card(o,{pressed:a.finish===o.k,attr:`data-pick="finish:${o.k}"`,img:false,badge:o.badge})).join('')}</div>`;
@@ -2136,9 +2139,10 @@ function gPlanBody(){
   const a=G.a,P=gProduct(),hi=G.lang==='hi';
   if(G.booked)return `<div class="done2"><img src="img/harry.webp" alt=""><h3>${hi?'आपकी रिक्वेस्ट मिल गई':'Your request is booked'}</h3><p class="muted">${hi?'हमारे डिज़ाइन एक्ज़ीक्यूटिव जल्दी कॉल करेंगे और फ्री साइट विज़िट तय करेंगे।':'Our design executive will call you soon to fix your free site visit.'}</p><a class="btn" href="./">${hi?'होम पर जाएँ':'Back to home'}</a></div>`;
   const rows=[[hi?'काम':'Job',TL(GNEED.find(x=>x.k===a.need))],[hi?'जगह':'Place',[TL(GPROP.find(x=>x.k===a.prop)),TL([...GSIZE.home,...GSIZE.office].find(x=>x.k===a.size))].filter(Boolean).join(', ')],
-    [hi?'कमरे':'Spaces',a.rooms.map(k=>TL(gRoom(k))).join(', ')],[hi?'क्वालिटी':'Quality',TL(GTIER.find(x=>x.k===a.tier))],[hi?'ब्रांड':'Brand',P.brand],[hi?'अंदर का पेंट':'Inside paint',P.int],hasExt()?[hi?'बाहर का पेंट':'Outside paint',P.ext]:null,[hi?'फ़िनिश':'Finish',TL(GFIN.find(x=>x.k===a.finish))]].filter(r=>r&&r[1]);
+    [hi?'कमरे':'Spaces',a.rooms.map(k=>TL(gRoom(k))).join(', ')],...(skRooms().length?[[hi?'पेंट एरिया':'Paint area',(()=>{let w=0,c=0;skRooms().forEach(k=>{const x=skArea(skGet(k));w+=x.walls;c+=x.ceil});return `${w} sq ft ${hi?'दीवारें':'walls'} + ${c} sq ft ${hi?'छत':'ceiling'}`})()]]:[]),[hi?'क्वालिटी':'Quality',TL(GTIER.find(x=>x.k===a.tier))],[hi?'ब्रांड':'Brand',P.brand],[hi?'अंदर का पेंट':'Inside paint',P.int],hasExt()?[hi?'बाहर का पेंट':'Outside paint',P.ext]:null,[hi?'फ़िनिश':'Finish',TL(GFIN.find(x=>x.k===a.finish))]].filter(r=>r&&r[1]);
   return `<div class="plan2"><div class="box"><h3>${hi?'आपके चुनाव':'Your choices'}</h3><dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
    <div class="box"><h3>${hi?'आपके रंग':'Your colours'}</h3><div class="rcol" id="gRcol">${gColRooms().map(k=>`<div data-rc="${k}"><img src="img/${gRoom(k).ph}.jpg" alt=""><p><i style="background:${esc((a.col[k]||{}).hex||'#eee')}"></i>${esc(TL(gRoom(k)))}</p></div>`).join('')||`<p class="muted">${hi?'साइट विज़िट पर रंग तय करेंगे':'We will choose colours at the site visit'}</p>`}</div></div></div>
+   ${skRooms().length?`<h3 style="margin:20px 0 10px;font-size:18px">${hi?'डिज़ाइन स्केच':'Design sketches'}</h3><div class="skplan">${skRooms().map(k=>{const a=skArea(skGet(k));return `<figure class="skpaper">${skSvgPlan(k,{small:true})}<figcaption><b>${esc(TL(gRoom(k)))}</b> · ${skGet(k).L} × ${skGet(k).W} ft · ${a.walls} sq ft ${hi?'दीवारें':'walls'}</figcaption></figure>`}).join('')}</div><p class="note">${hi?'नक्शे अनुमानित हैं; साइट विज़िट पर हमारी टीम सही नाप लेगी।':'Sketches use your sizes or our estimates; our team measures exactly at the site visit.'}</p>`:''}
    <h3 style="margin:20px 0 10px;font-size:18px">${hi?'हम कैसे पेंट करेंगे':'How we will paint, step by step'}</h3>
    <ol class="tl">${gProcess().map(([b,s])=>`<li><div><b>${esc(b)}</b><span>${esc(s)}</span></div></li>`).join('')}</ol>
    <div class="gnav" style="position:static;margin:20px 0 0;padding:16px 0 0"><button class="ghost" data-gback>${hi?'← बदलें':'← Change something'}</button><button class="go" data-glead>${hi?'फ्री कॉल बैक लें':'Get a free call back'}</button></div>
@@ -2154,7 +2158,7 @@ async function gLead(btn){
   const a=G.a,P=gProduct();
   const plan={mode:'sample',services:[TL(GNEED.find(x=>x.k===a.need))],home:[TL(GPROP.find(x=>x.k===a.prop)),TL([...GSIZE.home,...GSIZE.office].find(x=>x.k===a.size))].filter(Boolean).join(' '),house:[],
     rooms:a.rooms.map(k=>({n:TL(gRoom(k)),vibeName:(a.col[k]||{}).name||'',hex:(a.col[k]||{}).hex||null,colour:(a.col[k]||{}).name||'',photos:(a.photos||[]).filter(p=>p.room===k&&p.up).map(p=>p.up)}))};
-  const note=[`Quality: ${a.tier||'-'}`,`Brand: ${P.brand}`,`Product: ${P.int}`,hasExt()?`Exterior: ${P.ext}`:'',`Finish: ${a.finish||'-'}`,a.cond.length?`Walls: ${a.cond.join(', ')}`:'',`Language: ${G.lang}`].filter(Boolean).join(' | ');
+  const note=[`Quality: ${a.tier||'-'}`,`Brand: ${P.brand}`,`Product: ${P.int}`,hasExt()?`Exterior: ${P.ext}`:'',`Finish: ${a.finish||'-'}`,a.cond.length?`Walls: ${a.cond.join(', ')}`:'',`Language: ${G.lang}`,skRooms().length?`Sketch: ${skNote()}`:''].filter(Boolean).join(' | ');
   try{if(onLive()){const j=await api('me/lead',{method:'PUT',body:JSON.stringify({plan,note,source:'harry-window'})});AUTH.lead=j.lead}
     G.booked=true;gDraw(false);gSay(GSAY.done);harryCheer&&harryCheer(G.lang==='hi'?'फिर मिलेंगे!':'See you soon!');
   }catch(x){toast(x.message||'Could not send');btn.disabled=false}
@@ -2192,6 +2196,7 @@ function guideInit(){
     const m=e.target.closest('[data-multi]');if(m){const [k,val]=m.dataset.multi.split(':');const arr=G.a[k];const i=arr.indexOf(val);
       if(k==='cond'&&val==='good'){G.a.cond=i<0?['good']:[]}else{if(i<0)arr.push(val);else arr.splice(i,1);if(k==='cond')G.a.cond=G.a.cond.filter(x=>x!=='good')}gDraw(false);return}
     const cr=e.target.closest('[data-croom]');if(cr){G.croom=cr.dataset.croom;gDraw(false);return}
+    if(skClick(e))return;
     const pr=e.target.closest('[data-proom]');if(pr){G.proom=pr.dataset.proom;gDraw(false);return}
     const hx=e.target.closest('[data-hex]');if(hx){const [fam,hex]=hx.dataset.hex.split('|');const f=GFAM.find(x=>x.k===fam);const nm=fam==='pick'?((LPAL[gRoom(G.croom).live]||LPAL.living).find(x=>x[1]===hex)||[TL(f)])[0]:TL(f);G.a.col[G.croom]={fam,hex,name:nm};gDraw(false);
       const rs=gColRooms();const i=rs.indexOf(G.croom);if(i<rs.length-1)setTimeout(()=>{gSay(G.lang==='hi'?`बढ़िया! अब ${TL(gRoom(rs[i+1]))} के लिए रंग चुनिए।`:G.lang==='hn'?`Badhiya! Ab ${TL(gRoom(rs[i+1]))} ke liye rang chuniye.`:`Lovely! Now pick one for the ${TL(gRoom(rs[i+1])).toLowerCase()}.`);G.croom=rs[i+1];gDraw(false)},900);return}
@@ -2215,6 +2220,138 @@ function guideInit(){
   gDraw();
   setTimeout(()=>['living','master','explorer','kitchen'].forEach(stockMask),1500);
 }
+
+/* ---------- Harry the designer: measured sketches (method adapted from Roomsmith, MIT licence) ----------
+   brief -> what stays -> measure and count openings -> scaled plan, wall elevations, cutaway -> paint area */
+const SKH=10; // ceiling height, ft
+const SKDIM={living:[16,12],master:[13,12],bed2:[12,11],kids:[11,10],kitchen:[10,8],bath:[8,5],pooja:[5,4],study:[10,9],balcony:[10,4],work:[24,18],cabin:[11,10],cafe:[14,10]};
+const SKF={ // furniture: w x d in ft, label, preferred walls (relative: back = opposite door, win = window wall, side = others)
+  bed:{w:6.5,d:6.3,en:'Bed',hi:'बेड',pref:['back','side']},bedS:{w:4,d:6.3,en:'Bed',hi:'बेड',pref:['side','back']},
+  ward:{w:6,d:2,en:'Wardrobe',hi:'अलमारी',pref:['side','back']},sofa:{w:7,d:3,en:'Sofa',hi:'सोफ़ा',pref:['back','side']},
+  tv:{w:6,d:1.5,en:'TV unit',hi:'टीवी यूनिट',pref:['opp:sofa','side']},dining:{w:5,d:3,en:'Dining',hi:'डाइनिंग',pref:['free']},
+  desk:{w:4,d:2,en:'Study table',hi:'स्टडी टेबल',pref:['win','side']},pooja:{w:3,d:1.5,en:'Pooja unit',hi:'पूजा यूनिट',pref:['back','side']},
+  shelf:{w:4,d:1.2,en:'Book shelf',hi:'बुक शेल्फ',pref:['side']},toy:{w:3,d:1.5,en:'Toy shelf',hi:'खिलौना शेल्फ',pref:['side']},
+  counter:{w:9,d:2,en:'Kitchen platform',hi:'किचन प्लेटफ़ॉर्म',pref:['back','side']},fridge:{w:2.5,d:2.5,en:'Fridge',hi:'फ़्रिज',pref:['side']},
+  wc:{w:1.5,d:2.3,en:'WC',hi:'WC',pref:['back']},basin:{w:2,d:1.5,en:'Basin',hi:'बेसिन',pref:['side']},
+  plants:{w:3,d:1.2,en:'Plants',hi:'पौधे',pref:['side','back']},chairs:{w:3.5,d:2.5,en:'Seating',hi:'बैठक',pref:['back']},
+  desks:{w:10,d:2.5,en:'Work desks',hi:'वर्क डेस्क',pref:['back','side']},meet:{w:6,d:3,en:'Meeting table',hi:'मीटिंग टेबल',pref:['free']},
+  cabdesk:{w:5,d:2.5,en:'Desk',hi:'डेस्क',pref:['back']},cafet:{w:3,d:3,en:'Café table',hi:'कैफ़े टेबल',pref:['free']}};
+const SKSET={living:['sofa','tv','dining'],master:['bed','ward','desk'],bed2:['bed','ward'],kids:['bedS','toy','desk','ward'],kitchen:['counter','fridge'],
+  bath:['wc','basin'],pooja:['pooja'],study:['desk','shelf'],balcony:['plants','chairs'],work:['desks','meet'],cabin:['cabdesk','shelf'],cafe:['counter','cafet']};
+const SKW=['A','B','C','D'];
+const skOk=k=>!!SKDIM[k];
+function skRooms(){return G.a.rooms.filter(skOk)}
+function skGet(k){
+  G.a.sk=G.a.sk||{};if(G.a.sk[k])return G.a.sk[k];
+  const f={'1rk':.85,'1bhk':.9,'2bhk':1,'3bhk':1.08,'4bhk':1.15}[G.a.size]||1;const [L,W]=SKDIM[k];
+  return G.a.sk[k]={L:Math.round(L*f),W:Math.round(W*f),door:'C',win:'A',feat:['living','master','bed2','kids'].includes(k)?'A':null,keep:(SKSET[k]||[]).slice()};
+}
+function skCol(k){const c=(typeof gPhHex==='function'?gPhHex(k):null)||{hex:'#ece3d4',name:''};const pals=LPAL[gRoom(k).live]||LPAL.living;
+  const p=pals.find(x=>x[1].toLowerCase()===String(c.hex).toLowerCase())||pals[0];return {wall:c.hex,name:c.name,accent:p[2],ceil:p[3]||'#ffffff'}}
+const skWlen=(s,w)=>w==='A'||w==='C'?s.L:s.W;
+function skArea(s){let a=2*(s.L+s.W)*SKH-21-(s.win?16:0);return {walls:Math.round(a),ceil:Math.round(s.L*s.W)}}
+/* place furniture along walls, keeping clear of the door swing and the window */
+function skLayout(k,s){
+  const opp={A:'C',C:'A',B:'D',D:'B'};const back=opp[s.door];const sides=SKW.filter(w=>w!==s.door&&w!==back);
+  const used={A:[],B:[],C:[],D:[]};
+  const block=(w,a,b)=>used[w].push([a,b]);const len=w=>skWlen(s,w);
+  block(s.door,len(s.door)*.7-3.3,len(s.door)*.7+.3); // door near one end
+  const out=[];const placed={};
+  for(const id of s.keep){const f=SKF[id];if(!f)continue;
+    if(f.pref[0]==='free'){out.push({id,f,free:true});continue}
+    let walls=[];f.pref.forEach(p=>{if(p==='back')walls.push(back);else if(p==='win')walls.push(s.win);else if(p==='side')walls.push(...sides);else if(p.startsWith('opp:')&&placed[p.slice(4)])walls.push(opp[placed[p.slice(4)]])});
+    walls=[...new Set(walls.concat(SKW))].filter(w=>w!==s.door||walls.length===0);
+    let done=false;
+    for(const w of walls){const L=len(w);if(f.w>L-0.5)continue;
+      const tryAt=[ (L-f.w)/2, 0.3, L-f.w-0.3 ];
+      for(const a of tryAt){const b=a+f.w;const winHit=(w===s.win&&['bed','bedS','ward','sofa','tv','counter','fridge','shelf','toy'].includes(id))?[L/2-2,L/2+2]:null;
+        if(used[w].some(([x,y])=>a<y&&b>x))continue;if(winHit&&a<winHit[1]&&b>winHit[0])continue;
+        block(w,a,b);out.push({id,f,w,a});placed[id]=w;done=true;break}
+      if(done)break}
+    if(!done)out.push({id,f,free:true});
+  }
+  return out;
+}
+function skSvgPlan(k,{small=false}={}){
+  const s=skGet(k),c=skCol(k),hi=G.lang==='hi';const S=Math.min((small?300:380)/s.L,(small?230:300)/s.W);
+  const ox=40,oy=34,PW=s.L*S,PH=s.W*S,VW=PW+ox+58,VH=PH+oy+58;
+  const P=(w,a,d)=>w==='A'?[ox+a*S,oy+d*S]:w==='C'?[ox+PW-a*S,oy+PH-d*S]:w==='B'?[ox+PW-d*S,oy+a*S]:[ox+d*S,oy+PH-a*S];
+  let g='';
+  // floor, wall paint band, feature wall
+  g+=`<rect x="${ox}" y="${oy}" width="${PW}" height="${PH}" fill="#fbf8f1"/>`;
+  const band=(w,col,t)=>{const L=skWlen(s,w);const [x1,y1]=P(w,0,0),[x2,y2]=P(w,L,t);g+=`<rect x="${Math.min(x1,x2)}" y="${Math.min(y1,y2)}" width="${Math.abs(x2-x1)}" height="${Math.abs(y2-y1)}" fill="${col}"/>`};
+  SKW.forEach(w=>band(w,c.wall,.55));if(s.feat)band(s.feat,c.accent,1.1);
+  g+=`<rect x="${ox}" y="${oy}" width="${PW}" height="${PH}" fill="none" stroke="#1b2340" stroke-width="5" filter="url(#pen)"/>`;
+  // window
+  if(s.win){const L=skWlen(s,s.win);const [x1,y1]=P(s.win,L/2-2,0),[x2,y2]=P(s.win,L/2+2,0);g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fbf8f1" stroke-width="6"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#3f6c84" stroke-width="2.2" stroke-dasharray="0" filter="url(#pen)"/>`;
+    const mid=P(s.win,L/2,1.6);g+=`<text x="${mid[0]}" y="${mid[1]+4}" class="sk-s" text-anchor="middle" fill-opacity=".7">${hi?'खिड़की':'window'}</text>`}
+  // door with swing
+  {const L=skWlen(s,s.door),a=L*.7-3,b=a+3;const [x1,y1]=P(s.door,a,0),[x2,y2]=P(s.door,b,0),[x3,y3]=P(s.door,a,3);
+    g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fbf8f1" stroke-width="7"/><line x1="${x1}" y1="${y1}" x2="${x3}" y2="${y3}" stroke="#1b2340" stroke-width="1.4" filter="url(#pen)"/><path d="M${x3},${y3} A${3*S},${3*S} 0 0 ${s.door==='A'||s.door==='B'?0:0} ${x2},${y2}" fill="none" stroke="#1b2340" stroke-width=".9" stroke-dasharray="3 3"/>`}
+  // furniture
+  const lay=skLayout(k,s);let fx=0;
+  lay.forEach(o=>{let x,y,w,h;
+    if(o.free){w=o.f.w*S;h=o.f.d*S;x=ox+PW/2-w/2+fx*S;y=oy+PH/2-h/2;fx+=o.f.w+.8}
+    else{const p1=P(o.w,o.a,.6),p2=P(o.w,o.a+o.f.w,.6+o.f.d);x=Math.min(p1[0],p2[0]);y=Math.min(p1[1],p2[1]);w=Math.abs(p2[0]-p1[0]);h=Math.abs(p2[1]-p1[1])}
+    g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#fff" stroke="#1b2340" stroke-width="1.3" filter="url(#pen)"/><text x="${x+w/2}" y="${y+h/2+4}" class="sk-s" text-anchor="middle">${esc(hi?o.f.hi:o.f.en)}</text>`});
+  // wall letters and dimensions
+  const NRM={A:[0,-1],C:[0,1],B:[1,0],D:[-1,0]};SKW.forEach(w=>{const L=skWlen(s,w);let [x,y]=P(w,L/2,0);x+=NRM[w][0]*16;y+=NRM[w][1]*16;g+=`<circle cx="${x}" cy="${y}" r="9" fill="${w===s.feat?c.accent:'#1b2340'}"/><text x="${x}" y="${y+4}" text-anchor="middle" class="sk-l">${w}</text>`});
+  g+=`<line x1="${ox}" y1="${oy+PH+34}" x2="${ox+PW}" y2="${oy+PH+34}" stroke="#5b6275" stroke-width="1" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="${ox+PW/2}" y="${oy+PH+50}" text-anchor="middle" class="sk-d">${s.L} ft</text>`;
+  g+=`<line x1="${ox+PW+34}" y1="${oy}" x2="${ox+PW+34}" y2="${oy+PH}" stroke="#5b6275" stroke-width="1" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="${ox+PW+44}" y="${oy+PH/2}" class="sk-d" transform="rotate(90 ${ox+PW+44} ${oy+PH/2})" text-anchor="middle">${s.W} ft</text>`;
+  return skWrap(VW,VH,g,`${TL(gRoom(k))}: ${hi?'नक्शा':'floor plan'}, ${s.L} × ${s.W} ft`);
+}
+function skWrap(w,h,g,label){return `<svg class="sk" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}"><defs>
+  <filter id="pen" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
+  <marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,2 L5,5 L0,8" fill="none" stroke="#5b6275"/></marker></defs>
+  <rect width="${w}" height="${h}" fill="#fffdf8"/>${g}</svg>`}
+function skSvgElev(k,w){
+  const s=skGet(k),c=skCol(k),hi=G.lang==='hi';const L=skWlen(s,w),S=Math.min(26,240/L),ox=18,oy=16,PW=L*S,PH=SKH*S;
+  let g=`<rect x="${ox}" y="${oy}" width="${PW}" height="${PH}" fill="${w===s.feat?c.accent:c.wall}" stroke="#1b2340" stroke-width="1.6" filter="url(#pen)"/>`;
+  g+=`<rect x="${ox}" y="${oy+PH-.4*S}" width="${PW}" height="${.4*S}" fill="#d9d3c7" stroke="#1b2340" stroke-width=".8"/>`;
+  if(w===s.win)g+=`<rect x="${ox+(L/2-2)*S}" y="${oy+(SKH-7)*S}" width="${4*S}" height="${4*S}" fill="#dfeaf2" stroke="#1b2340" stroke-width="1.3" filter="url(#pen)"/><line x1="${ox+L/2*S}" y1="${oy+(SKH-7)*S}" x2="${ox+L/2*S}" y2="${oy+(SKH-3)*S}" stroke="#1b2340"/>`;
+  if(w===s.door){const a=L*.7-3;g+=`<rect x="${ox+a*S}" y="${oy+(SKH-7)*S}" width="${3*S}" height="${7*S}" fill="#c9a77f" stroke="#1b2340" stroke-width="1.3" filter="url(#pen)"/>`}
+  const ar=Math.round(L*SKH-(w===s.win?16:0)-(w===s.door?21:0));
+  g+=`<text x="${ox}" y="${oy+PH+24}" class="sk-e">${hi?'दीवार':'Wall'} ${w} · ${L} × ${SKH} ft · ${ar} sq ft</text>${w===s.feat?`<text x="${ox}" y="${oy+PH+42}" class="sk-e" fill="${c.accent}">${hi?'फीचर वॉल':'Feature wall'}</text>`:''}`;
+  return skWrap(PW+ox*2+10,PH+oy+50,g,`${hi?'दीवार':'Wall'} ${w}`);
+}
+function skSvgIso(k){
+  const s=skGet(k),c=skCol(k);const S=Math.min(13,200/(s.L+s.W));const cx=Math.cos(Math.PI/6)*S,cy=Math.sin(Math.PI/6)*S,z=S*.95;
+  const ox=s.W*cx+20,oy=SKH*z+20;const p=(x,y,h)=>[ox+(x-y)*cx,oy+(x+y)*cy-h*z];const pt=a=>a.map(q=>q.join(',')).join(' ');
+  const wA=s.feat==='A'?c.accent:c.wall,wD=s.feat==='D'?c.accent:c.wall;
+  let g=`<polygon points="${pt([p(0,0,0),p(s.L,0,0),p(s.L,s.W,0),p(0,s.W,0)])}" fill="#e9dcc6" stroke="#1b2340" stroke-width="1.2"/>`;
+  g+=`<polygon points="${pt([p(0,0,0),p(s.L,0,0),p(s.L,0,SKH),p(0,0,SKH)])}" fill="${wA}" stroke="#1b2340" stroke-width="1.2" filter="url(#pen)"/>`;
+  g+=`<polygon points="${pt([p(0,0,0),p(0,s.W,0),p(0,s.W,SKH),p(0,0,SKH)])}" fill="${wD}" stroke="#1b2340" stroke-width="1.2" filter="url(#pen)" style="filter:url(#pen) brightness(.93)"/>`;
+  if(s.win==='A')g+=`<polygon points="${pt([p(s.L/2-2,0,3),p(s.L/2+2,0,3),p(s.L/2+2,0,7),p(s.L/2-2,0,7)])}" fill="#dfeaf2" stroke="#1b2340"/>`;
+  if(s.win==='D')g+=`<polygon points="${pt([p(0,s.W/2-2,3),p(0,s.W/2+2,3),p(0,s.W/2+2,7),p(0,s.W/2-2,7)])}" fill="#dfeaf2" stroke="#1b2340"/>`;
+  const X=p(s.L,s.W,0)[0]+20,Y=p(s.L,s.W,0)[1]+10;
+  return skWrap(Math.max(X,p(s.L,0,0)[0]+20),Y+10,g,'3D cutaway');
+}
+function skBody(){
+  const rs=skRooms();if(!rs.length)return `<p class="muted">${G.lang==='hi'?'इस काम के लिए नक्शे की ज़रूरत नहीं।':'No room sketch needed for this job.'}</p>`;
+  if(!G.sroom||!rs.includes(G.sroom))G.sroom=rs[0];const k=G.sroom,s=skGet(k),hi=G.lang==='hi',ar=skArea(s);
+  const chip=(name,val,cur,lab)=>`<button class="chip" data-sk="${name}:${val}" aria-pressed="${cur===val}">${esc(lab||val)}</button>`;
+  const step=(name,v)=>`<span class="stp"><button data-skn="${name}:-1" aria-label="less">−</button><b>${v} ft</b><button data-skn="${name}:1" aria-label="more">+</button></span>`;
+  return `<div class="ctabs">${rs.map(r=>`<button data-sroom="${r}" aria-pressed="${r===k}">${esc(TL(gRoom(r)))}</button>`).join('')}</div>
+  <div class="skgrid"><div class="skpaper">${skSvgPlan(k)}</div>
+  <div class="skctl">
+    <div><p class="lbl">${hi?'कमरे का साइज़':'Room size'}</p><div class="row2">${hi?'लंबाई':'Length'} ${step('L',s.L)}</div><div class="row2">${hi?'चौड़ाई':'Width'} ${step('W',s.W)}</div></div>
+    <div><p class="lbl">${hi?'दरवाज़ा किस दीवार पर?':'Door on wall'}</p>${SKW.map(w=>chip('door',w,s.door)).join('')}</div>
+    <div><p class="lbl">${hi?'खिड़की किस दीवार पर?':'Window on wall'}</p>${SKW.map(w=>chip('win',w,s.win)).join('')}${chip('win','',s.win||'',hi?'कोई नहीं':'None')}</div>
+    <div><p class="lbl">${hi?'फीचर वॉल (गहरा रंग)':'Feature wall (deeper colour)'}</p>${SKW.map(w=>chip('feat',w,s.feat)).join('')}${chip('feat','',s.feat||'',hi?'नहीं':'None')}</div>
+    <div><p class="lbl">${hi?'कमरे में क्या रहेगा?':'What stays in the room?'}</p>${(SKSET[k]||[]).concat(['pooja','shelf','desk'].filter(x=>!(SKSET[k]||[]).includes(x)&&['living','master','bed2','kids','study'].includes(k))).map(id=>`<button class="chip" data-skk="${id}" aria-pressed="${s.keep.includes(id)}">${esc(hi?SKF[id].hi:SKF[id].en)}</button>`).join('')}</div>
+    <p class="skarea">${hi?'पेंट एरिया':'Paint area'}: <b>${ar.walls} sq ft</b> ${hi?'दीवारें':'walls'} + <b>${ar.ceil} sq ft</b> ${hi?'छत':'ceiling'}</p>
+  </div></div>
+  <h3 class="skh">${hi?'हर दीवार':'Every wall'}</h3><div class="skelev">${SKW.map(w=>`<div class="skpaper">${skSvgElev(k,w)}</div>`).join('')}</div>
+  <h3 class="skh">${hi?'3D झलक':'3D cutaway'}</h3><div class="skpaper skiso">${skSvgIso(k)}</div>`;
+}
+function skClick(e){
+  const r=e.target.closest('[data-sroom]');if(r){G.sroom=r.dataset.sroom;gDraw(false);return true}
+  const n=e.target.closest('[data-skn]');if(n){const [f,d]=n.dataset.skn.split(':');const s=skGet(G.sroom);s[f]=Math.max(4,Math.min(40,s[f]+ +d));gDraw(false);return true}
+  const c=e.target.closest('[data-sk]');if(c){const [f,v]=c.dataset.sk.split(':');const s=skGet(G.sroom);s[f]=v||null;if(f==='door'&&s.win===v)s.win=SKW.find(w=>w!==v);gDraw(false);return true}
+  const kk=e.target.closest('[data-skk]');if(kk){const s=skGet(G.sroom),id=kk.dataset.skk,i=s.keep.indexOf(id);i<0?s.keep.push(id):s.keep.splice(i,1);gDraw(false);return true}
+  return false;
+}
+function skNote(){return skRooms().map(k=>{const s=skGet(k),a=skArea(s);return `${TL(gRoom(k))} ${s.L}x${s.W}ft door ${s.door} window ${s.win||'-'} feature ${s.feat||'-'} walls ${a.walls}sqft ceiling ${a.ceil}sqft keep ${s.keep.join('/')}`}).join(' ; ')}
 
 /* ---------- data layer: the live site's API ---------- */
 const onLive=()=>!self.claude?.use&&/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname)||/[?&]api=1/.test(location.search);
