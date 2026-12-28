@@ -280,9 +280,9 @@ footer .flogo{width:190px;height:104px;color:#fff}
     <div class="hlangs" role="group" aria-label="Language"><span>Harry speaks</span><button data-hl="hn" aria-pressed="true">Hinglish</button><button data-hl="hi" aria-pressed="false">हिंदी</button><button data-hl="en" aria-pressed="false">English</button><a href="harry.html" class="more">+ 6 more</a></div>
   </div>
   <div class="startbox">
-    <p class="kick2">Step 1 of 9 · takes about 2 minutes</p>
+    <p class="kick2">Takes about 2 minutes</p>
     <h1 class="lh1">What would you like to do?</h1>
-    <p class="lsub">Tap one. Harry guides you through rooms, colours, paint brand, putty and primer, then gives you a complete plan and a free site visit.</p>
+    <p class="lsub">Tap one. Harry guides you through rooms and colours, shows them on a photo of your own home, then gives you a complete plan and a free site visit.</p>
     <div class="cards big" id="hNeeds"></div>
   </div>
 </div></section>
@@ -1924,7 +1924,7 @@ function homeInit(){
 }
 
 /* ---------- Harry's window: a guided, visual painting planner ---------- */
-const G={lang:ls.get('hp_glang')||'hn',step:0,a:{need:null,prop:null,size:null,rooms:[],cond:[],col:{},tier:null,brand:null,finish:null},croom:null,sound:true,last:'',busy:false};
+const G={lang:ls.get('hp_glang')||'hn',step:0,a:{need:null,prop:null,size:null,rooms:[],cond:[],col:{},tier:null,brand:null,finish:null,photos:[]},croom:null,proom:null,sound:true,last:'',busy:false};
 const T=(o)=>o?(o[G.lang]||(G.lang==='hi'?o.hi:null)||(['hn','en'].includes(G.lang)?o.en:o.en)||''):'';
 const TL=(o)=>o?(G.lang==='hi'?(o.hi||o.en):o.en):'';
 const GNEED=[
@@ -1968,6 +1968,9 @@ const GSAY={
   rooms:{en:"I've picked the usual rooms for your home. Tap to add or remove any.",hi:'मैंने आपके घर के हिसाब से कमरे चुन लिए हैं। जो चाहिए जोड़िए, जो नहीं चाहिए हटा दीजिए।',hn:'Maine aapke ghar ke hisaab se kamre chun liye hain. Jo chahiye jodiye, jo nahi chahiye hata dijiye.'},
   cond:{en:'How do the walls look right now? Pick everything you can see.',hi:'अभी दीवारों की हालत कैसी है? जो-जो दिख रहा है, सब चुनिए।',hn:'Abhi deewaron ki haalat kaisi hai? Jo-jo dikh raha hai, sab chuniye.'},
   col:{en:"Now the fun part, colours! Pick a shade for each room and I'll show it on a real room.",hi:'अब मज़ेदार काम, रंग! हर कमरे के लिए एक रंग चुनिए, मैं आपको असली कमरे में दिखाता हूँ।',hn:'Ab mazedaar kaam, rang! Har kamre ke liye ek rang chuniye, main aapko asli kamre mein dikhata hoon.'},
+  photo:{en:"Now take a photo of your own room, or upload one. I'll paint your chosen colour on your real wall.",hi:'अब अपने घर की एक फ़ोटो लीजिए या अपलोड कीजिए। मैं आपकी असली दीवार पर आपका चुना हुआ रंग लगाकर दिखाऊँगा।',hn:'Ab apne ghar ki ek photo lijiye ya upload kijiye. Main aapki asli deewar par aapka chuna hua rang laga kar dikhaunga.'},
+  photoBusy:{en:'Nice photo! Give me a few seconds to find your walls.',hi:'बढ़िया फ़ोटो! बस कुछ सेकंड, मैं आपकी दीवारें ढूँढ रहा हूँ।',hn:'Badhiya photo! Bas kuch second, main aapki deewarein dhoondh raha hoon.'},
+  photoDone:{en:'Here is your own wall in your colour. Tap Before to compare, or add a photo of another room.',hi:'ये रही आपकी अपनी दीवार, आपके रंग में। तुलना के लिए "पहले" दबाइए, या दूसरे कमरे की फ़ोटो जोड़िए।',hn:'Ye rahi aapki apni deewar, aapke rang mein. Compare karne ke liye "Pehle" dabaiye, ya doosre kamre ki photo jodiye.'},
   tier:{en:'Which paint quality would you like? Premium is the best value for most homes.',hi:'पेंट की कौन सी क्वालिटी चाहिए? ज़्यादातर घरों के लिए प्रीमियम सबसे सही रहता है।',hn:'Paint ki kaun si quality chahiye? Zyaadatar gharon ke liye Premium sabse sahi rehta hai.'},
   brand:{en:'Any favourite paint company? I work with all the big brands, or I can choose for you.',hi:'कोई पसंदीदा पेंट कंपनी? मैं सभी बड़े ब्रांड के साथ काम करता हूँ, या मैं आपके लिए चुन दूँ।',hn:'Koi pasandeeda paint company? Main sabhi bade brands ke saath kaam karta hoon, ya main aapke liye chun doon.'},
   finish:{en:'Last choice: what kind of finish do you like?',hi:'आख़िरी सवाल: कैसी फ़िनिश पसंद है?',hn:'Aakhri sawaal: kaisi finish pasand hai?'},
@@ -1980,6 +1983,7 @@ const GSTEPS=[
   {id:'rooms',title:{en:'Which spaces?',hi:'कौन-कौन सी जगह?'},show:()=>true},
   {id:'cond',title:{en:'How are the walls now?',hi:'दीवारों की हालत'},show:()=>G.a.need!=='fresh'},
   {id:'col',title:{en:'Pick your colours',hi:'रंग चुनिए'},show:()=>G.a.rooms.some(k=>gRoom(k).ph)},
+  {id:'photo',title:{en:'Your own home photo',hi:'अपने घर की फ़ोटो'},show:()=>true},
   {id:'tier',title:{en:'Paint quality',hi:'पेंट क्वालिटी'},show:()=>true},
   {id:'brand',title:{en:'Paint company',hi:'पेंट कंपनी'},show:()=>true},
   {id:'finish',title:{en:'Finish',hi:'फ़िनिश'},show:()=>true},
@@ -2056,6 +2060,7 @@ async function gDraw(say=true){
     body=`<div class="cards">${list.map(o=>card(o,{pressed:a.rooms.includes(o.k),attr:`data-multi="rooms:${o.k}"`})).join('')}</div>`}
   if(st.id==='cond')body=`<div class="cards">${GCOND.map(o=>card(o,{pressed:a.cond.includes(o.k),attr:`data-multi="cond:${o.k}"`,img:false})).join('')}</div>`;
   if(st.id==='col')body=gColBody();
+  if(st.id==='photo')body=gPhotoBody();
   if(st.id==='tier')body=`<div class="cards big">${GTIER.map(o=>card(o,{pressed:a.tier===o.k,attr:`data-pick="tier:${o.k}"`,img:false,badge:o.badge})).join('')}</div>`;
   if(st.id==='brand')body=`<div class="cards brands">${GBRAND.map(o=>{const prod=o.p?o.p[a.tier||'premium']:null;return `<button class="card2" data-pick="brand:${o.k}" aria-pressed="${a.brand===o.k}"><span class="lg" style="background:${o.k==='harry'?'var(--orange)':'var(--plum)'}">${esc(TL(o))}</span><span class="t"><b>${prod?esc(prod):esc(G.lang==='hi'?'सबसे सही प्रोडक्ट मैं चुनूँगा':'I pick the best product for each room')}</b>${o.p&&hasExt()?`<small>${G.lang==='hi'?'बाहर':'Outside'}: ${esc(o.p.ext)}</small>`:''}</span></button>`}).join('')}</div>`;
   if(st.id==='finish')body=`<div class="cards big">${GFIN.map(o=>card(o,{pressed:a.finish===o.k,attr:`data-pick="finish:${o.k}"`,img:false,badge:o.badge})).join('')}</div>`;
@@ -2065,6 +2070,7 @@ async function gDraw(say=true){
   Q('#gs').innerHTML=`<p class="kick">${G.lang==='hi'?'स्टेप':'Step'} ${n+1} / ${steps.length}</p><h2>${esc(TL(st.title))}</h2>${gSummary()}<div class="gbody">${body}</div>
    <div class="gnav"><button class="ghost" data-gback ${n===0?'disabled':''}>${G.lang==='hi'?'← पीछे':'← Back'}</button>${last?'':`<button class="go" data-gnext ${gReady()?'':'disabled'}>${G.lang==='hi'?'आगे →':'Continue →'}</button>`}</div>`;
   if(st.id==='col')gPaintPreview();
+  if(st.id==='photo')gPhotoWire();
   if(st.id==='plan')gPlanPreviews();
   if(say)gSay(GSAY[st.id]);
 }
@@ -2085,6 +2091,49 @@ async function gPaintPreview(){
   try{const [img,mask]=await Promise.all([loadImg('img/'+r.ph+'.jpg'),stockMask(r.ph)]);if(G.croom!==k)return;
     const cv=self.HPRecolor?(mask?HPRecolor.render(img,[],{maxW:1100,fill:{...mask,hex:c.hex}}):HPRecolor.render(img,HPRecolor.autoSeeds(img).map(s=>({...s,hex:c.hex})),{maxW:1100})):null;
     if(cv){box.querySelector('canvas,img')?.replaceWith(cv)}Q('#gPvCap').textContent=TL(r)+' · '+(c.name||c.hex)}catch{}
+}
+/* your own home photo: camera or gallery, painted in the chosen colour */
+const HI=()=>G.lang==='hi';
+function gPhRooms(){return G.a.rooms.length?G.a.rooms:['living']}
+function gPhHex(k){const c=G.a.col[k];if(c&&c.hex)return c;const r=gRoom(k);const p=(LPAL[r.live]||LPAL.living)[0];return {hex:p[1],name:p[0]}}
+function gPhotoBody(){
+  const rs=gPhRooms();if(!G.proom||!rs.includes(G.proom))G.proom=rs[0];
+  const k=G.proom,c=gPhHex(k),list=G.a.photos||[],mine=list.filter(p=>p.room===k).slice(-1)[0];
+  const t=(e,h,n)=>G.lang==='hi'?h:G.lang==='hn'?n:e;
+  return `<div class="ctabs">${rs.map(r=>`<button data-proom="${r}" aria-pressed="${r===k}">${list.some(p=>p.room===r)?'✓ ':''}${esc(TL(gRoom(r)))}</button>`).join('')}</div>
+  <div class="phbox">
+    <div class="phv" id="gPhV">${mine?'':`<div class="phempty"><b>${t('Photo of your','आपके','Aapke')} ${esc(TL(gRoom(k)))}</b><span>${t('Stand back, take the whole wall in daylight.','थोड़ा पीछे खड़े होकर, दिन की रोशनी में पूरी दीवार लीजिए।','Thoda peeche khade hokar, din ki roshni mein poori deewar lijiye.')}</span></div>`}</div>
+    <div class="phact">
+      <label class="btn phb"><input type="file" accept="image/*" capture="environment" data-phin hidden>📷 ${t('Take a photo','फ़ोटो खींचिए','Photo kheenchiye')}</label>
+      <label class="btn ghost phb"><input type="file" accept="image/*" data-phin hidden>🖼️ ${t('Upload from gallery','गैलरी से अपलोड','Gallery se upload')}</label>
+      <p class="phc"><i style="background:${esc(c.hex)}"></i>${t('Colour','रंग','Rang')}: <b>${esc(c.name||c.hex)}</b></p>
+      ${mine?`<button class="ghost" data-phba aria-pressed="false">${t('Before','पहले','Pehle')}</button>`:''}
+      <p class="muted" style="font-size:13px;margin:4px 0 0">${t('Optional. You can also continue without a photo.','ज़रूरी नहीं। आप बिना फ़ोटो के भी आगे बढ़ सकते हैं।','Zaroori nahi. Aap bina photo ke bhi aage badh sakte hain.')}</p>
+    </div>
+  </div>`;
+}
+async function gPhotoWire(){
+  QA('[data-phin]').forEach(i=>i.onchange=()=>{const f=i.files&&i.files[0];i.value='';if(f)gPhotoAdd(f)});
+  const mine=(G.a.photos||[]).filter(p=>p.room===G.proom).slice(-1)[0];if(mine)gPhotoShow(mine);
+  const ba=Q('[data-phba]');if(ba)ba.onclick=()=>{const on=ba.getAttribute('aria-pressed')!=='true';ba.setAttribute('aria-pressed',on);const v=Q('#gPhV');v.querySelector('.before').hidden=!on;v.querySelector('canvas').hidden=on};
+}
+async function gPhotoAdd(file){
+  if(!/^image\//.test(file.type)){toast(HI()?'कृपया फ़ोटो चुनिए':'Please choose a photo');return}
+  const url=URL.createObjectURL(file);const img=await loadImg(url).catch(()=>null);if(!img){toast(HI()?'फ़ोटो खुल नहीं पाई':'That photo could not be opened');return}
+  const p={room:G.proom,url,img,mask:null,up:null};G.a.photos=(G.a.photos||[]).filter(x=>x.room!==p.room).concat([p]);
+  upload(file).then(m=>{if(m&&!m.local)p.up=m});
+  gDraw(false);const v=Q('#gPhV');v.innerHTML=`<img class="before" src="${url}" alt=""><div class="phbusy">${HI()?'हैरी आपकी दीवारें ढूँढ रहा है…':'Harry is finding your walls…'}</div>`;
+  gSay(GSAY.photoBusy);
+  try{const seg=await Promise.race([segmenter(),new Promise((_,rj)=>setTimeout(()=>rj('slow'),30000))]);
+    const out=await seg(url);const wm=(out||[]).find(o=>o.label==='wall');
+    if(wm&&wm.mask){let on=0;const md=wm.mask.data;for(let i=0;i<md.length;i+=7)if(md[i]>127)on++;if(on/(md.length/7)>0.04)p.mask={w:wm.mask.width,h:wm.mask.height,data:md}}
+  }catch{}
+  if(G.proom===p.room&&gCur().id==='photo'){gDraw(false);gSay(GSAY.photoDone)}
+}
+function gPhotoShow(p){
+  const v=Q('#gPhV');if(!v||!self.HPRecolor)return;const c=gPhHex(p.room);
+  const cv=p.mask?HPRecolor.render(p.img,[],{maxW:1100,fill:{...p.mask,hex:c.hex}}):HPRecolor.render(p.img,HPRecolor.autoSeeds(p.img).map(s=>({...s,hex:c.hex})),{maxW:1100});
+  v.innerHTML=`<img class="before" src="${p.url}" alt="" hidden>`;if(cv)v.appendChild(cv);
 }
 /* plan */
 function gProduct(){const b=GBRAND.find(x=>x.k===G.a.brand);const tier=G.a.tier||'premium';
@@ -2133,7 +2182,7 @@ async function gLead(btn){
   btn.disabled=true;btn.textContent=G.lang==='hi'?'भेज रहे हैं…':'Sending…';
   const a=G.a,P=gProduct();
   const plan={mode:'sample',services:[TL(GNEED.find(x=>x.k===a.need))],home:[TL(GPROP.find(x=>x.k===a.prop)),TL([...GSIZE.home,...GSIZE.office].find(x=>x.k===a.size))].filter(Boolean).join(' '),house:[],
-    rooms:a.rooms.map(k=>({n:TL(gRoom(k)),vibeName:(a.col[k]||{}).name||'',hex:(a.col[k]||{}).hex||null,colour:(a.col[k]||{}).name||'',photos:[]}))};
+    rooms:a.rooms.map(k=>({n:TL(gRoom(k)),vibeName:(a.col[k]||{}).name||'',hex:(a.col[k]||{}).hex||null,colour:(a.col[k]||{}).name||'',photos:(a.photos||[]).filter(p=>p.room===k&&p.up).map(p=>p.up)}))};
   const note=[`Quality: ${a.tier||'-'}`,`Brand: ${P.brand}`,`Product: ${P.int}`,hasExt()?`Exterior: ${P.ext}`:'',`Finish: ${a.finish||'-'}`,a.cond.length?`Walls: ${a.cond.join(', ')}`:'',`Language: ${G.lang}`].filter(Boolean).join(' | ');
   try{if(onLive()){const j=await api('me/lead',{method:'PUT',body:JSON.stringify({plan,note,source:'harry-window'})});AUTH.lead=j.lead}
     G.booked=true;gDraw(false);gSay(GSAY.done);harryCheer&&harryCheer(G.lang==='hi'?'फिर मिलेंगे!':'See you soon!');
@@ -2172,6 +2221,7 @@ function guideInit(){
     const m=e.target.closest('[data-multi]');if(m){const [k,val]=m.dataset.multi.split(':');const arr=G.a[k];const i=arr.indexOf(val);
       if(k==='cond'&&val==='good'){G.a.cond=i<0?['good']:[]}else{if(i<0)arr.push(val);else arr.splice(i,1);if(k==='cond')G.a.cond=G.a.cond.filter(x=>x!=='good')}gDraw(false);return}
     const cr=e.target.closest('[data-croom]');if(cr){G.croom=cr.dataset.croom;gDraw(false);return}
+    const pr=e.target.closest('[data-proom]');if(pr){G.proom=pr.dataset.proom;gDraw(false);return}
     const hx=e.target.closest('[data-hex]');if(hx){const [fam,hex]=hx.dataset.hex.split('|');const f=GFAM.find(x=>x.k===fam);const nm=fam==='pick'?((LPAL[gRoom(G.croom).live]||LPAL.living).find(x=>x[1]===hex)||[TL(f)])[0]:TL(f);G.a.col[G.croom]={fam,hex,name:nm};gDraw(false);
       const rs=gColRooms();const i=rs.indexOf(G.croom);if(i<rs.length-1)setTimeout(()=>{gSay(G.lang==='hi'?`बढ़िया! अब ${TL(gRoom(rs[i+1]))} के लिए रंग चुनिए।`:G.lang==='hn'?`Badhiya! Ab ${TL(gRoom(rs[i+1]))} ke liye rang chuniye.`:`Lovely! Now pick one for the ${TL(gRoom(rs[i+1])).toLowerCase()}.`);G.croom=rs[i+1];gDraw(false)},900);return}
     if(e.target.closest('[data-gnext]'))return gNext();
