@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Design studio · The Harry Painter</title>
+<meta property="og:title" content="The Harry Painter · Painting, interiors and murals"><meta property="og:description" content="Plan your painting with Harry, our AI painting expert. See your walls painted, then get a free site visit."><meta property="og:image" content="https://theharrypainter.com/img/og.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="claude:search" content="Website and design studio for The Harry Painter, a painting, interior design and mural company that paints by vibe, from kids' rooms to grown-up homes, villas and offices. A guided chat asks what you want, builds your home room by room and paints a live visual of each room with your chosen vibe, feature wall and mural, then writes your home's story and books a site visit. Includes an employee portal for leads and a customer account. White wall hero where a paint roller paints the logo, coral and plum colours, Jakarta and Jakarta type.">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -1533,7 +1534,7 @@ function heroVideo(){
   addEventListener('resize',place);place();
   const showLogo=()=>box.classList.add('logo');
   const finish=()=>{showLogo();setTimeout(()=>box.classList.add('done'),700)};
-  const fallback=()=>{poster.src='img/harry-paints-end.jpg';poster.style.opacity='1';finish()};
+  const fallback=()=>{poster.src='img/harry-splash-poster.jpg';poster.style.opacity='1';finish()};
   const play=()=>{box.classList.remove('done','logo');try{v.currentTime=0}catch{}v.play().then(()=>{poster.style.opacity='0'}).catch(fallback)};
   v.addEventListener('timeupdate',()=>{if(v.currentTime>6.3)showLogo()});
   v.addEventListener('ended',finish);v.querySelector('source').addEventListener('error',fallback);
