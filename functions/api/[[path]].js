@@ -220,15 +220,33 @@ async function audioOut(r){
   if(/^https?:\/\//.test(a)){const f=await fetch(a);if(!f.ok)return null;return new Response(f.body,{headers:{'content-type':f.headers.get('content-type')||(/\.wav/.test(a)?'audio/wav':'audio/mpeg'),'cache-control':'no-store'}})}
   const bin=Uint8Array.from(atob(a),c=>c.charCodeAt(0));const wav=bin[0]===0x52&&bin[1]===0x49;return new Response(bin,{headers:{'content-type':wav?'audio/wav':'audio/mpeg','cache-control':'no-store'}});
 }
+/* Harry's voice. Sarvam Bulbul (Indian voices, Hindi/English/Hinglish) first; every line is stored in KV so it is made only once. */
+const SV_LANG={en:'en-IN',hi:'hi-IN',hn:'hi-IN',mr:'mr-IN',bn:'bn-IN',ta:'ta-IN',te:'te-IN',gu:'gu-IN',kn:'kn-IN'};
+const SV_VOICE='anand';
+async function sarvam(env,text,lang,voice){
+  const r=await fetch('https://api.sarvam.ai/text-to-speech',{method:'POST',headers:{'api-subscription-key':env.SARVAM_KEY,'content-type':'application/json'},
+    body:JSON.stringify({text,language_code:SV_LANG[lang]||'hi-IN',model:'bulbul:v3',speaker:voice,pace:lang==='en'?1.0:0.95,temperature:0.6,output_audio_codec:'mp3',speech_sample_rate:24000})});
+  if(!r.ok)throw new Error('sarvam '+r.status+' '+(await r.text()).slice(0,140));
+  const j=await r.json();const b64=j&&j.audios&&j.audios[0];if(!b64)throw new Error('sarvam empty');
+  const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;
+}
+const AUD=(u,n,hit)=>new Response(u,{headers:{'content-type':'audio/mpeg','cache-control':'public, max-age=31536000, immutable','x-voice':n,'x-cache':hit?'hit':'miss'}});
 async function tts(req,env){
-  if(!env.AI)return J({error:'AI is not connected'},503);if(!await aiOk(req,env))return J({error:'later'},429);
   const q=await req.json().catch(()=>({}));const text=str(q.text,600);if(!text)return J({error:'No text'},400);
   const lang=VLANG[q.lang]?q.lang:'en';const force=str(q.p,10);const errs=[];
+  if(env.SARVAM_KEY&&(!force||force==='sarvam')){
+    const voice=/^[a-z]{2,12}$/.test(str(q.voice,12))?q.voice:SV_VOICE;
+    const key='tts:sv:'+voice+':'+lang+':'+(await sha(text)).slice(0,32);
+    const got=await env.FILES.get(key,'arrayBuffer');if(got)return AUD(got,'sarvam',true);
+    if(!await aiOk(req,env))return J({error:'later'},429);
+    try{const u=await sarvam(env,text,lang,voice);await env.FILES.put(key,u);return AUD(u,'sarvam',false)}catch(e){errs.push(String(e.message||e).slice(0,180))}
+  }
+  if(!env.AI)return J({error:'No voice',tried:errs},503);if(!await aiOk(req,env))return J({error:'later'},429);
   const tries=[
     ['gemini',()=>env.AI.run('google/gemini-3.8-flash-lite-tts',{text:`Speak as Harry, a warm, friendly, middle-aged Indian painter from a small town, in natural ${VLANG[lang]} with an everyday Indian accent, calm and helpful: ${text}`,voice:str(q.voice,20)||'Charon'})],
     ['grok',()=>env.AI.run('xai/grok-tts',{text,language:lang==='hn'?'hi':(['en','hi','bn'].includes(lang)?lang:'auto'),voice_id:'rex',output_format:{codec:'mp3'}})],
     ['aura',()=>lang==='en'?env.AI.run('@cf/deepgram/aura-1',{text,speaker:'orion'},{returnRawResponse:true}):Promise.reject('english only')]
-  ].filter(([n])=>!force||n===force);
+  ].filter(([n])=>!force||n===force).filter(()=>force!=='sarvam');
   for(const [n,run] of tries){try{const out=await audioOut(await run());if(out){out.headers.set('x-voice',n);return out}errs.push(n+': empty')}catch(e){errs.push(n+': '+String(e&&e.message||e).slice(0,160))}}
   return J({error:'No voice',tried:errs},503);
 }

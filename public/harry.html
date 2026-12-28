@@ -1850,13 +1850,26 @@ function gVoice(){const vs=speechSynthesis.getVoices();const lc=GLC[G.lang];cons
   const same=vs.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(lc.toLowerCase()));const pool=same.length?same:vs.filter(v=>/-IN|_IN/i.test(v.lang));
   return pool.find(v=>male.test(v.name))||pool.find(v=>/natural|online|google/i.test(v.name))||pool[0]||null}
 function gTalk(on){const h=Q('#gh'),v=Q('#gVid');if(h)h.dataset.st=on?'talking':'';if(v&&!v.hidden){try{on?v.play():v.pause()}catch{}}}
+/* Harry's natural voice: one request per line, kept in memory; next lines are fetched ahead */
+const GAUD=new Map();
+function gAudio(text,lang){
+  const k=lang+'|'+text.slice(0,560);if(GAUD.has(k))return GAUD.get(k);
+  const p=fetch('/api/tts',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:text.slice(0,560),lang})})
+    .then(async r=>{if(r.ok&&/audio/.test(r.headers.get('content-type')||''))return r.arrayBuffer();if(r.status===503)G_TTS_OK=false;GAUD.delete(k);return null})
+    .catch(()=>{GAUD.delete(k);return null});
+  GAUD.set(k,p);return p;
+}
+let G_PRE='';
+async function gPreload(){
+  if(!G.sound||G_TTS_OK===false||!onLive()||!['en','hi','hn'].includes(G.lang)||G_PRE===G.lang)return;G_PRE=G.lang;
+  for(const o of Object.values(GSAY)){if(G_TTS_OK===false||G_PRE!==G.lang)return;const t=T(o);if(t)await gAudio(t,G.lang)}
+}
 async function gSpeak(text){
   if(!G.sound||!text)return;stopTalk();gTalk(true);
   try{
     if(G_TTS_OK!==false&&onLive()){
-      const r=await fetch('/api/tts',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:text.slice(0,560),lang:G.lang})});
-      if(r.ok&&/audio/.test(r.headers.get('content-type')||'')){G_TTS_OK=true;const ac=audioCtx();const ab=await ac.decodeAudioData(await r.arrayBuffer());await new Promise(res=>{const n=ac.createBufferSource();n.buffer=ab;n.connect(ac.destination);VO.node=n;n.onended=res;n.start()});gTalk(false);return}
-      if(r.status===503)G_TTS_OK=false;
+      const buf=await gAudio(text,G.lang);
+      if(buf){G_TTS_OK=true;const ac=audioCtx();const ab=await ac.decodeAudioData(buf.slice(0));await new Promise(res=>{const n=ac.createBufferSource();n.buffer=ab;n.connect(ac.destination);VO.node=n;n.onended=res;n.start()});gTalk(false);return}
     }
   }catch{}
   if('speechSynthesis' in self)await new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=GLC[G.lang];const v=gVoice();if(v)u.voice=v;u.rate=.98;u.pitch=v&&/madhur|hemant|prabhat|rishi|ravi|male/i.test(v.name)?1:.88;u.onend=u.onerror=res;speechSynthesis.speak(u);setTimeout(res,Math.min(45000,text.length*110+3000))}catch{res()}});
@@ -1873,7 +1886,7 @@ async function gText(o){
 }
 async function gSay(o,{speak=true}={}){
   const text=typeof o==='string'?o:await gText(o);G.last=text;const p=Q('#gSay');if(p){p.classList.remove('th');p.textContent=text}
-  if(speak)await gSpeak(text);
+  if(speak){const p=gSpeak(text);setTimeout(gPreload,1200);await p}
 }
 
 /* ---------- drawing the steps ---------- */
