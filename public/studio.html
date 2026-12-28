@@ -940,6 +940,7 @@ function initSite(){
   document.addEventListener('click',e=>{if(!e.target.closest('#mainNav,#menuBtn'))closeNav()})}
   // a fresh visit to the studio from the 'Talk to Harry' buttons keeps any design in progress
   document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(a&&!IS_STUDIO){saveS()}});
+  if(Q('#guide')){guideInit();return}
   if(Q('#live')){Q('#hLogo').innerHTML='<img src="img/logo-paint-sm.webp" alt="The Harry Painter">';Q('#fLogo').innerHTML='<img src="img/logo-light.webp" alt="The Harry Painter">';liveInit();cityList();visitForm();return}
   loadMascot();harryHero();harryGuide();paintRun();heroVideo();askHarry();cityList();visitForm();studioQuery();
   Q('#hLogo').innerHTML=`<img src="img/${IS_STUDIO?'logo-light':'logo-paint-sm'}.webp" alt="The Harry Painter">`;Q('#fLogo').innerHTML='<img src="img/logo-light.webp" alt="The Harry Painter">';
@@ -1845,6 +1846,265 @@ function liveInit(){
     harrySay(hello,{voice});if(!('ontouchstart' in window))Q('#lIn').focus({preventScroll:true})});
   // warm the masks for the rooms people ask about most
   setTimeout(()=>['explorer','living','master'].forEach(stockMask),2500);
+}
+
+/* ---------- Harry's window: a guided, visual painting planner ---------- */
+const G={lang:ls.get('hp_glang')||'hn',step:0,a:{need:null,prop:null,size:null,rooms:[],cond:[],col:{},tier:null,brand:null,finish:null},croom:null,sound:true,last:'',busy:false};
+const T=(o)=>o?(o[G.lang]||(G.lang==='hi'?o.hi:null)||(['hn','en'].includes(G.lang)?o.en:o.en)||''):'';
+const TL=(o)=>o?(G.lang==='hi'?(o.hi||o.en):o.en):'';
+const GNEED=[
+  {k:'fresh',img:'empty-room',en:'New house, fresh paint',hi:'नया घर, फ्रेश पेंट',s:{en:'New plaster, first time painting',hi:'नया प्लास्टर, पहली बार पेंट'}},
+  {k:'repaint',img:'living',en:'Repaint my home',hi:'घर दोबारा पेंट',s:{en:'Old walls, fresh new look',hi:'पुरानी दीवारें, नया लुक'}},
+  {k:'damp',img:'bath',en:'Damp and waterproofing',hi:'सीलन और वॉटरप्रूफिंग',s:{en:'Patches, seepage, fungus',hi:'धब्बे, सीलन, फंगस'}},
+  {k:'texture',img:'hero-wall',en:'Textures and designer walls',hi:'टेक्सचर और डिज़ाइनर दीवार',s:{en:'Feature walls, panels, wallpaper',hi:'फीचर वॉल, पैनल, वॉलपेपर'}},
+  {k:'kids',img:'mural-jungle',en:"Kids' room and murals",hi:'बच्चों का कमरा और म्यूरल',s:{en:'Safe, washable, fun walls',hi:'सुरक्षित, धुलने वाली, मज़ेदार दीवारें'}}];
+const GPROP=[{k:'flat',img:'flat',en:'Flat / apartment',hi:'फ्लैट'},{k:'house',img:'empty-room',en:'Independent house',hi:'इंडिपेंडेंट घर'},{k:'villa',img:'villa',en:'Villa / bungalow',hi:'विला / बंगला'},{k:'office',img:'office',en:'Office / shop',hi:'ऑफिस / दुकान'}];
+const GSIZE={home:[{k:'1rk',en:'1 RK',hi:'1 RK'},{k:'1bhk',en:'1 BHK',hi:'1 BHK'},{k:'2bhk',en:'2 BHK',hi:'2 BHK'},{k:'3bhk',en:'3 BHK',hi:'3 BHK'},{k:'4bhk',en:'4 BHK or more',hi:'4 BHK या ज़्यादा'}],
+  office:[{k:'s',en:'Small',hi:'छोटा',s:{en:'Up to 1,000 sq ft',hi:'1,000 sq ft तक'}},{k:'m',en:'Medium',hi:'मीडियम',s:{en:'1,000 to 3,000 sq ft',hi:'1,000 से 3,000 sq ft'}},{k:'l',en:'Large',hi:'बड़ा',s:{en:'Above 3,000 sq ft',hi:'3,000 sq ft से ज़्यादा'}}]};
+const GROOM=[{k:'living',img:'living',en:'Living room',hi:'लिविंग रूम',live:'living',ph:'living'},{k:'master',img:'master',en:'Master bedroom',hi:'मास्टर बेडरूम',live:'bedroom',ph:'master'},{k:'bed2',img:'bedroom2',en:'Bedroom',hi:'बेडरूम',live:'bedroom',ph:'bedroom2'},
+  {k:'kids',img:'explorer',en:"Kids' room",hi:'बच्चों का कमरा',live:'kids',ph:'explorer'},{k:'kitchen',img:'kitchen',en:'Kitchen',hi:'किचन',live:'kitchen',ph:'kitchen'},{k:'bath',img:'bath',en:'Bathroom',hi:'बाथरूम',live:'bath',ph:'bath'},
+  {k:'pooja',img:'pooja',en:'Pooja room',hi:'पूजा घर',live:'pooja',ph:'pooja'},{k:'study',img:'study',en:'Study',hi:'स्टडी',live:'study',ph:'study'},{k:'balcony',img:'balcony',en:'Balcony',hi:'बालकनी',live:'balcony',ph:'hero-wall'},
+  {k:'ceiling',img:'empty-room',en:'Ceilings',hi:'छत (सीलिंग)'},{k:'exterior',img:'villa',en:'Outside walls',hi:'बाहर की दीवारें'},{k:'doors',img:'painter',en:'Doors and grills',hi:'दरवाज़े और ग्रिल'},
+  {k:'work',img:'office',en:'Work area',hi:'वर्क एरिया',live:'office',ph:'office'},{k:'cabin',img:'meeting',en:'Cabins and meeting room',hi:'केबिन और मीटिंग रूम',live:'office',ph:'meeting'},{k:'cafe',img:'cafe',en:'Pantry / café',hi:'पैंट्री / कैफ़े',live:'cafe',ph:'cafe'}];
+const GRPRE={'1rk':['living','kitchen','bath'],'1bhk':['living','master','kitchen','bath'],'2bhk':['living','master','bed2','kitchen','bath','balcony'],'3bhk':['living','master','bed2','kids','kitchen','bath','pooja','balcony'],'4bhk':['living','master','bed2','kids','study','kitchen','bath','pooja','balcony'],s:['work','cafe'],m:['work','cabin','cafe'],l:['work','cabin','cafe','exterior']};
+const GCOND=[{k:'good',ic:'✅',en:'Walls look fine',hi:'दीवारें ठीक हैं'},{k:'cracks',ic:'〰️',en:'Hairline cracks',hi:'बारीक दरारें'},{k:'damp',ic:'💧',en:'Damp or seepage',hi:'सीलन / पानी रिसना'},{k:'peel',ic:'🧱',en:'Peeling or flaking',hi:'पेंट उखड़ रहा है'},{k:'fungus',ic:'⚫',en:'Black spots / fungus',hi:'काले धब्बे / फंगस'}];
+const GFAM=[{k:'pick',en:"Harry's pick",hi:'हैरी की पसंद'},{k:'white',en:'Classic whites',hi:'क्लासिक सफ़ेद',c:['#f6f3ec','#efe8da','#f2efe6','#e9e4d8']},{k:'neutral',en:'Warm neutrals',hi:'हल्के गर्म रंग',c:['#e8dccb','#ddcbb2','#cbb593','#b9a07c']},
+  {k:'green',en:'Soft greens',hi:'हल्के हरे',c:['#dfe8d3','#c9d6bd','#a9bf9e','#6f8a6b']},{k:'blue',en:'Calm blues',hi:'शांत नीले',c:['#dbe7ee','#c3d4e2','#9fbad2','#3f6c84']},
+  {k:'blush',en:'Blush and peach',hi:'गुलाबी और पीच',c:['#f2ddd3','#ecc8b6','#e3b19c','#c98b75']},{k:'yellow',en:'Sunny yellows',hi:'धूप जैसे पीले',c:['#f7ecc4','#f2dd98','#e9c46a','#d9a441']},{k:'bold',en:'Bold accents',hi:'गहरे रंग',c:['#2f4466','#4f7f52','#9c3d2e','#5a3e2b']}];
+const GTIER=[{k:'economy',ic:'🙂',en:'Economy',hi:'इकॉनमी',s:{en:'Good finish that is easy on the pocket. Best for rented homes and less-used rooms.',hi:'कम खर्च में अच्छी फ़िनिश। किराये के घर और कम इस्तेमाल वाले कमरों के लिए।'}},
+  {k:'premium',ic:'👍',en:'Premium',hi:'प्रीमियम',s:{en:'Washable and stain resistant. Best value for most family homes.',hi:'धुलने लायक, दाग़ नहीं पकड़ता। ज़्यादातर घरों के लिए सबसे सही।'},badge:{en:'Most chosen',hi:'सबसे ज़्यादा पसंद'}},
+  {k:'luxury',ic:'✨',en:'Luxury',hi:'लक्ज़री',s:{en:'Richest, smoothest finish with the best stain resistance and longest life.',hi:'सबसे स्मूद और रिच फ़िनिश, सबसे टिकाऊ।'}}];
+const GBRAND=[{k:'asian',en:'Asian Paints',p:{economy:'Tractor Emulsion',premium:'Apcolite Premium Emulsion',luxury:'Royale Luxury Emulsion',ext:'Apex exterior emulsion'}},
+  {k:'berger',en:'Berger',p:{economy:'Bison Emulsion',premium:'Easy Clean',luxury:'Silk Glamor',ext:'WeatherCoat'}},
+  {k:'dulux',en:'Dulux',p:{economy:'Promise Interior',premium:'SuperClean',luxury:'Velvet Touch',ext:'Weathershield'}},
+  {k:'nerolac',en:'Nerolac',p:{economy:'Beauty Smooth Finish',premium:'Impressions HD',luxury:'Impressions Kashmir',ext:'Excel exterior'}},
+  {k:'harry',en:"Let Harry choose",hi:'हैरी चुनें'}];
+const GFIN=[{k:'matt',ic:'▭',en:'Smooth matt',hi:'स्मूद मैट',s:{en:'Elegant, hides small marks. Great for living and bedrooms.',hi:'सुंदर, छोटे निशान छुपाता है। लिविंग और बेडरूम के लिए।'}},
+  {k:'soft',ic:'◐',en:'Soft sheen',hi:'सॉफ़्ट शीन',s:{en:'Light glow and easy to wipe. Great for kids and kitchens.',hi:'हल्की चमक, आसानी से साफ़। बच्चों और किचन के लिए।'},badge:{en:'Harry suggests',hi:'हैरी की सलाह'}},
+  {k:'high',ic:'●',en:'High sheen',hi:'हाई शीन',s:{en:'Rich shine for a luxury look.',hi:'लक्ज़री लुक के लिए रिच चमक।'}},
+  {k:'texture',ic:'▦',en:'Texture finish',hi:'टेक्सचर फ़िनिश',s:{en:'Designer patterns for one feature wall.',hi:'एक फीचर वॉल पर डिज़ाइनर पैटर्न।'}}];
+const isOffice=()=>G.a.prop==='office';
+const hasExt=()=>G.a.rooms.includes('exterior');
+/* Harry's words for each step */
+const GSAY={
+  need:{en:"Namaste! I'm Harry. Let's plan your painting together, step by step. First, what would you like to do?",hi:'नमस्ते जी! मैं हैरी हूँ। चलिए मिलकर आपकी पेंटिंग, स्टेप बाय स्टेप प्लान करते हैं। पहले बताइए, क्या करवाना है?',hn:'Namaste ji! Main Harry hoon. Chaliye milkar aapki painting step by step plan karte hain. Pehle bataiye, kya karwana hai?'},
+  prop:{en:'Great. What kind of place is it?',hi:'बढ़िया। जगह कैसी है? फ्लैट, इंडिपेंडेंट घर, विला या ऑफिस?',hn:'Badhiya. Jagah kaisi hai? Flat, independent ghar, villa ya office?'},
+  size:{en:'And how big is it?',hi:'और कितना बड़ा है?',hn:'Aur kitna bada hai?'},
+  rooms:{en:"I've picked the usual rooms for your home. Tap to add or remove any.",hi:'मैंने आपके घर के हिसाब से कमरे चुन लिए हैं। जो चाहिए जोड़िए, जो नहीं चाहिए हटा दीजिए।',hn:'Maine aapke ghar ke hisaab se kamre chun liye hain. Jo chahiye jodiye, jo nahi chahiye hata dijiye.'},
+  cond:{en:'How do the walls look right now? Pick everything you can see.',hi:'अभी दीवारों की हालत कैसी है? जो-जो दिख रहा है, सब चुनिए।',hn:'Abhi deewaron ki haalat kaisi hai? Jo-jo dikh raha hai, sab chuniye.'},
+  col:{en:"Now the fun part, colours! Pick a shade for each room and I'll show it on a real room.",hi:'अब मज़ेदार काम, रंग! हर कमरे के लिए एक रंग चुनिए, मैं आपको असली कमरे में दिखाता हूँ।',hn:'Ab mazedaar kaam, rang! Har kamre ke liye ek rang chuniye, main aapko asli kamre mein dikhata hoon.'},
+  tier:{en:'Which paint quality would you like? Premium is the best value for most homes.',hi:'पेंट की कौन सी क्वालिटी चाहिए? ज़्यादातर घरों के लिए प्रीमियम सबसे सही रहता है।',hn:'Paint ki kaun si quality chahiye? Zyaadatar gharon ke liye Premium sabse sahi rehta hai.'},
+  brand:{en:'Any favourite paint company? I work with all the big brands, or I can choose for you.',hi:'कोई पसंदीदा पेंट कंपनी? मैं सभी बड़े ब्रांड के साथ काम करता हूँ, या मैं आपके लिए चुन दूँ।',hn:'Koi pasandeeda paint company? Main sabhi bade brands ke saath kaam karta hoon, ya main aapke liye chun doon.'},
+  finish:{en:'Last choice: what kind of finish do you like?',hi:'आख़िरी सवाल: कैसी फ़िनिश पसंद है?',hn:'Aakhri sawaal: kaisi finish pasand hai?'},
+  plan:{en:"Here's your complete paint plan, with every step from putty to the final coat. Shall our design executive call you to book a free site visit?",hi:'ये रहा आपका पूरा पेंट प्लान, पुट्टी से लेकर आख़िरी कोट तक हर स्टेप के साथ। क्या हमारे डिज़ाइन एक्ज़ीक्यूटिव आपको फ्री साइट विज़िट के लिए कॉल करें?',hn:'Ye raha aapka poora paint plan, putty se lekar aakhri coat tak har step ke saath. Kya hamare design executive aapko free site visit ke liye call karein?'},
+  done:{en:'Done! Our design executive will call you soon. Thank you for choosing The Harry Painter.',hi:'हो गया! हमारे डिज़ाइन एक्ज़ीक्यूटिव जल्दी ही आपको कॉल करेंगे। The Harry Painter चुनने के लिए धन्यवाद।',hn:'Ho gaya! Hamare design executive jaldi hi aapko call karenge. The Harry Painter chunne ke liye dhanyavaad.'}};
+const GSTEPS=[
+  {id:'need',title:{en:'What would you like to do?',hi:'क्या करवाना है?'},show:()=>true},
+  {id:'prop',title:{en:'What kind of place?',hi:'जगह कैसी है?'},show:()=>true},
+  {id:'size',title:{en:'How big is it?',hi:'कितना बड़ा है?'},show:()=>true},
+  {id:'rooms',title:{en:'Which spaces?',hi:'कौन-कौन सी जगह?'},show:()=>true},
+  {id:'cond',title:{en:'How are the walls now?',hi:'दीवारों की हालत'},show:()=>G.a.need!=='fresh'},
+  {id:'col',title:{en:'Pick your colours',hi:'रंग चुनिए'},show:()=>G.a.rooms.some(k=>gRoom(k).ph)},
+  {id:'tier',title:{en:'Paint quality',hi:'पेंट क्वालिटी'},show:()=>true},
+  {id:'brand',title:{en:'Paint company',hi:'पेंट कंपनी'},show:()=>true},
+  {id:'finish',title:{en:'Finish',hi:'फ़िनिश'},show:()=>true},
+  {id:'plan',title:{en:'Your paint plan',hi:'आपका पेंट प्लान'},show:()=>true}];
+const gRoom=k=>GROOM.find(r=>r.k===k)||{};
+const gSteps=()=>GSTEPS.filter(s=>s.show());
+const gCur=()=>gSteps()[G.step]||gSteps()[0];
+
+/* ---------- voice: a warm male Indian voice ---------- */
+let G_TTS_OK=null;const GLC={en:'en-IN',hi:'hi-IN',hn:'hi-IN',mr:'mr-IN',bn:'bn-IN',ta:'ta-IN',te:'te-IN',gu:'gu-IN',kn:'kn-IN'};
+function gVoice(){const vs=speechSynthesis.getVoices();const lc=GLC[G.lang];const male=/madhur|hemant|prabhat|rishi|ravi|male|aarav|kunal|valluvar|mohan|manohar/i;
+  const same=vs.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(lc.toLowerCase()));const pool=same.length?same:vs.filter(v=>/-IN|_IN/i.test(v.lang));
+  return pool.find(v=>male.test(v.name))||pool.find(v=>/natural|online|google/i.test(v.name))||pool[0]||null}
+function gTalk(on){const h=Q('#gh'),v=Q('#gVid');if(h)h.dataset.st=on?'talking':'';if(v&&!v.hidden){try{on?v.play():v.pause()}catch{}}}
+async function gSpeak(text){
+  if(!G.sound||!text)return;stopTalk();gTalk(true);
+  try{
+    if(G_TTS_OK!==false&&onLive()){
+      const r=await fetch('/api/tts',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:text.slice(0,560),lang:G.lang})});
+      if(r.ok&&/audio/.test(r.headers.get('content-type')||'')){G_TTS_OK=true;const ac=audioCtx();const ab=await ac.decodeAudioData(await r.arrayBuffer());await new Promise(res=>{const n=ac.createBufferSource();n.buffer=ab;n.connect(ac.destination);VO.node=n;n.onended=res;n.start()});gTalk(false);return}
+      if(r.status===503)G_TTS_OK=false;
+    }
+  }catch{}
+  if('speechSynthesis' in self)await new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=GLC[G.lang];const v=gVoice();if(v)u.voice=v;u.rate=.98;u.pitch=v&&/madhur|hemant|prabhat|rishi|ravi|male/i.test(v.name)?1:.88;u.onend=u.onerror=res;speechSynthesis.speak(u);setTimeout(res,Math.min(45000,text.length*110+3000))}catch{res()}});
+  gTalk(false);
+}
+if('speechSynthesis' in self)try{speechSynthesis.onvoiceschanged=()=>{}}catch{}
+/* other Indian languages: Harry's lines are translated by the AI and kept */
+const GTR=new Map();
+async function gText(o){
+  if(['en','hi','hn'].includes(G.lang))return T(o);
+  const base=o.en,k=G.lang+'|'+base;if(GTR.has(k))return GTR.get(k);
+  let out=base;try{const r=await api('translate',{method:'POST',body:JSON.stringify({text:base,to:G.lang})});if(r.text)out=r.text}catch{}
+  GTR.set(k,out);return out;
+}
+async function gSay(o,{speak=true}={}){
+  const text=typeof o==='string'?o:await gText(o);G.last=text;const p=Q('#gSay');if(p){p.classList.remove('th');p.textContent=text}
+  if(speak)await gSpeak(text);
+}
+
+/* ---------- drawing the steps ---------- */
+function card(o,{pressed=false,attr='',img=true,small=null,badge=null}={}){
+  return `<button class="card2${!o.img||!img?' txt':''}" ${attr} aria-pressed="${pressed}">${badge?`<span class="badge">${esc(TL(badge))}</span>`:''}${o.img&&img?`<img src="img/${o.img}.jpg" alt="" loading="lazy">`:(o.ic?`<span class="ic" aria-hidden="true">${o.ic}</span>`:'')}<span class="t"><b>${esc(TL(o))}</b>${small||o.s?`<small>${esc(small||TL(o.s))}</small>`:''}</span></button>`;
+}
+function gSummary(){
+  const a=G.a,bits=[];
+  if(a.need)bits.push(TL(GNEED.find(x=>x.k===a.need)));if(a.prop)bits.push(TL(GPROP.find(x=>x.k===a.prop)));
+  if(a.size)bits.push(TL([...GSIZE.home,...GSIZE.office].find(x=>x.k===a.size)));if(a.rooms.length)bits.push(a.rooms.length+(G.lang==='hi'?' जगह':' spaces'));
+  if(a.tier)bits.push(TL(GTIER.find(x=>x.k===a.tier)));if(a.brand&&a.brand!=='harry')bits.push(GBRAND.find(x=>x.k===a.brand).en);
+  return bits.length?`<div class="gsum">${bits.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:'';
+}
+function gReady(){const a=G.a,id=gCur().id;return id==='need'?!!a.need:id==='prop'?!!a.prop:id==='size'?!!a.size:id==='rooms'?a.rooms.length>0:id==='cond'?a.cond.length>0:id==='tier'?!!a.tier:id==='brand'?!!a.brand:id==='finish'?!!a.finish:true}
+async function gDraw(say=true){
+  const st=gCur(),a=G.a,steps=gSteps(),n=steps.indexOf(st);
+  Q('#gSteps').innerHTML=steps.map((s,i)=>`<i class="${i<n?'on':i===n?'now':''}"></i>`).join('');
+  let body='';
+  if(st.id==='need')body=`<div class="cards big">${GNEED.map(o=>card(o,{pressed:a.need===o.k,attr:`data-pick="need:${o.k}"`})).join('')}</div>`;
+  if(st.id==='prop')body=`<div class="cards big">${GPROP.map(o=>card(o,{pressed:a.prop===o.k,attr:`data-pick="prop:${o.k}"`})).join('')}</div>`;
+  if(st.id==='size')body=`<div class="cards">${(isOffice()?GSIZE.office:GSIZE.home).map(o=>card(o,{pressed:a.size===o.k,attr:`data-pick="size:${o.k}"`,img:false})).join('')}</div>`;
+  if(st.id==='rooms'){const list=GROOM.filter(r=>isOffice()?['work','cabin','cafe','exterior','ceiling','doors','bath'].includes(r.k):!['work','cabin','cafe'].includes(r.k));
+    body=`<div class="cards">${list.map(o=>card(o,{pressed:a.rooms.includes(o.k),attr:`data-multi="rooms:${o.k}"`})).join('')}</div>`}
+  if(st.id==='cond')body=`<div class="cards">${GCOND.map(o=>card(o,{pressed:a.cond.includes(o.k),attr:`data-multi="cond:${o.k}"`,img:false})).join('')}</div>`;
+  if(st.id==='col')body=gColBody();
+  if(st.id==='tier')body=`<div class="cards big">${GTIER.map(o=>card(o,{pressed:a.tier===o.k,attr:`data-pick="tier:${o.k}"`,img:false,badge:o.badge})).join('')}</div>`;
+  if(st.id==='brand')body=`<div class="cards brands">${GBRAND.map(o=>{const prod=o.p?o.p[a.tier||'premium']:null;return `<button class="card2" data-pick="brand:${o.k}" aria-pressed="${a.brand===o.k}"><span class="lg" style="background:${o.k==='harry'?'var(--orange)':'var(--plum)'}">${esc(TL(o))}</span><span class="t"><b>${prod?esc(prod):esc(G.lang==='hi'?'सबसे सही प्रोडक्ट मैं चुनूँगा':'I pick the best product for each room')}</b>${o.p&&hasExt()?`<small>${G.lang==='hi'?'बाहर':'Outside'}: ${esc(o.p.ext)}</small>`:''}</span></button>`}).join('')}</div>`;
+  if(st.id==='finish')body=`<div class="cards big">${GFIN.map(o=>card(o,{pressed:a.finish===o.k,attr:`data-pick="finish:${o.k}"`,img:false,badge:o.badge})).join('')}</div>`;
+  if(st.id==='plan')body=gPlanBody();
+  const last=st.id==='plan';
+  const ml={hi:'🎤 बोलिए',hn:'🎤 Boliye',en:'🎤 Speak',mr:'🎤 बोला',bn:'🎤 বলুন',ta:'🎤 பேசுங்கள்',te:'🎤 మాట్లాడండి',gu:'🎤 બોલો',kn:'🎤 ಮಾತನಾಡಿ'};const mb=Q('#gMic');if(mb&&!mb.classList.contains('on'))mb.textContent=ml[G.lang]||ml.en;
+  Q('#gs').innerHTML=`<p class="kick">${G.lang==='hi'?'स्टेप':'Step'} ${n+1} / ${steps.length}</p><h2>${esc(TL(st.title))}</h2>${gSummary()}<div class="gbody">${body}</div>
+   <div class="gnav"><button class="ghost" data-gback ${n===0?'disabled':''}>${G.lang==='hi'?'← पीछे':'← Back'}</button>${last?'':`<button class="go" data-gnext ${gReady()?'':'disabled'}>${G.lang==='hi'?'आगे →':'Continue →'}</button>`}</div>`;
+  if(st.id==='col')gPaintPreview();
+  if(st.id==='plan')gPlanPreviews();
+  if(say)gSay(GSAY[st.id]);
+}
+/* colours */
+function gColRooms(){return G.a.rooms.filter(k=>gRoom(k).ph)}
+function gPick(k){const r=gRoom(k);const p=(LPAL[r.live]||LPAL.living)[0];return {fam:'pick',hex:p[1],name:p[0]}}
+function gColBody(){
+  const rs=gColRooms();if(!G.croom||!rs.includes(G.croom))G.croom=rs[0];
+  rs.forEach(k=>{if(!G.a.col[k])G.a.col[k]=gPick(k)});
+  const cur=G.a.col[G.croom],r=gRoom(G.croom);const harry=(LPAL[r.live]||LPAL.living).map(x=>x[1]);
+  return `<div class="ctabs">${rs.map(k=>`<button data-croom="${k}" aria-pressed="${k===G.croom}"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${esc(G.a.col[k].hex)};margin-right:6px;vertical-align:-1px"></i>${esc(TL(gRoom(k)))}</button>`).join('')}</div>
+  <div class="cprev"><div class="ph" id="gPv"><img src="img/${r.ph}.jpg" alt=""><span id="gPvCap">${esc(TL(r))} · ${esc(cur.name||'')}</span></div>
+  <div class="fams">${GFAM.map(f=>{const cs=f.k==='pick'?harry:f.c;return `<div class="fam" role="group" aria-pressed="${cur.fam===f.k}">${esc(TL(f))}<span class="sw">${cs.map(h=>`<i role="button" tabindex="0" aria-label="${esc(h)}" data-hex="${f.k}|${h}" class="${cur.hex===h?'sel':''}" style="background:${h}"></i>`).join('')}</span></div>`}).join('')}</div></div>`;
+}
+async function gPaintPreview(){
+  const k=G.croom,r=gRoom(k),c=G.a.col[k];if(!r.ph||!c)return;
+  const box=Q('#gPv');if(!box)return;
+  try{const [img,mask]=await Promise.all([loadImg('img/'+r.ph+'.jpg'),stockMask(r.ph)]);if(G.croom!==k)return;
+    const cv=self.HPRecolor?(mask?HPRecolor.render(img,[],{maxW:1100,fill:{...mask,hex:c.hex}}):HPRecolor.render(img,HPRecolor.autoSeeds(img).map(s=>({...s,hex:c.hex})),{maxW:1100})):null;
+    if(cv){box.querySelector('canvas,img')?.replaceWith(cv)}Q('#gPvCap').textContent=TL(r)+' · '+(c.name||c.hex)}catch{}
+}
+/* plan */
+function gProduct(){const b=GBRAND.find(x=>x.k===G.a.brand);const tier=G.a.tier||'premium';
+  if(!b||!b.p){const kids=G.a.need==='kids'||G.a.rooms.includes('kids');return {brand:'Asian Paints / Berger / Dulux / Nerolac',int:tier==='luxury'?'Royale Luxury Emulsion or Velvet Touch':tier==='economy'?'Tractor Emulsion or Bison Emulsion':(kids?'Easy Clean or SuperClean (washable)':'Apcolite Premium Emulsion or Easy Clean'),ext:'Apex or Weathershield',chosenBy:'harry'}}
+  return {brand:b.en,int:b.p[tier],ext:b.p.ext}}
+function gProcess(){
+  const a=G.a,P=gProduct(),hi=G.lang==='hi';const prim=(P.chosenBy?'':P.brand+' ')+(hi?'इंटीरियर प्राइमर':'interior primer');
+  const putty=hi?'व्हाइट सीमेंट वॉल पुट्टी (बिरला व्हाइट / JK व्हाइट या ब्रांड की अपनी)':'White cement wall putty (Birla White / JK White or the brand\'s own)';
+  const L=[];const add=(en,h,sen,shi)=>L.push([hi?h:en,hi?shi:sen]);
+  add('Cover and protect','फ़र्नीचर और फ़र्श ढकना','Furniture, floors and switches are covered before work starts.','काम शुरू होने से पहले फ़र्नीचर, फ़र्श और स्विच ढके जाते हैं।');
+  if(a.need==='fresh'){add('Check new plaster','नए प्लास्टर की जाँच','Plaster must be fully cured, usually about 4 weeks old, and dry.','प्लास्टर पूरी तरह सूखा होना चाहिए, आमतौर पर लगभग 4 हफ़्ते पुराना।');
+    add('Wall putty, 2 coats','वॉल पुट्टी, 2 कोट',putty+' for a smooth, even wall.',putty+', दीवार को स्मूद और बराबर करने के लिए।')}
+  else{add('Scrape and sand','खुरचना और घिसाई','Loose and old flaking paint is scraped off, walls are sanded and cleaned.','ढीला और उखड़ा पेंट खुरचकर हटाया जाता है, दीवार घिसकर साफ़ की जाती है।');
+    if(a.cond.includes('cracks'))add('Fill cracks','दरारें भरना','Cracks are opened slightly and filled with crack filler.','दरारों को हल्का खोलकर क्रैक फ़िलर से भरा जाता है।');
+    if(a.cond.includes('damp')||a.need==='damp')add('Fix the damp first','पहले सीलन ठीक करना','We find the water source, let the wall dry and apply a damp-proof coat.','पानी कहाँ से आ रहा है, यह पता करके दीवार सुखाई जाती है और डैम्प-प्रूफ़ कोट लगाया जाता है।');
+    if(a.cond.includes('fungus'))add('Treat fungus','फंगस का इलाज','Black spots are cleaned with an anti-fungal wash before painting.','पेंट से पहले काले धब्बों को एंटी-फंगल वॉश से साफ़ किया जाता है।');
+    add('Spot putty','जगह-जगह पुट्टी','Dents and patches are filled with '+putty+'.','गड्ढे और धब्बे '+putty+' से भरे जाते हैं।')}
+  add('Sand smooth','चिकनी घिसाई','Putty is sanded smooth with fine emery paper.','पुट्टी को बारीक रेगमाल से चिकना किया जाता है।');
+  add('Primer, 1 coat','प्राइमर, 1 कोट',prim+' so the colour sticks well and looks even.',prim+', ताकि रंग अच्छे से चिपके और एक जैसा दिखे।');
+  if(a.finish==='texture'||a.need==='texture')add('Texture on feature wall','फीचर वॉल पर टेक्सचर','A base coat, then the texture pattern by our trained applicator.','पहले बेस कोट, फिर हमारे ट्रेंड कारीगर द्वारा टेक्सचर डिज़ाइन।');
+  add('Top coat, 2 coats','टॉप कोट, 2 कोट',P.int+' in your chosen colours'+(a.finish?', '+TL(GFIN.find(x=>x.k===a.finish)).toLowerCase()+' finish':'')+'.',P.int+', आपके चुने रंगों में।');
+  if(hasExt())add('Outside walls','बाहर की दीवारें','Crack filling, exterior primer, then 2 coats of '+P.ext+'.','दरारें भरना, एक्सटीरियर प्राइमर, फिर '+P.ext+' के 2 कोट।');
+  if(a.rooms.includes('doors'))add('Doors and grills','दरवाज़े और ग्रिल','Sanding, primer and enamel paint on wood and metal.','लकड़ी और लोहे पर घिसाई, प्राइमर और एनामेल पेंट।');
+  if(a.need==='kids'||a.rooms.includes('kids'))add('Safe for kids','बच्चों के लिए सुरक्षित','Low-odour, washable paint, and a mural sketch you approve first.','कम गंध वाला, धुलने लायक पेंट, और म्यूरल का स्केच पहले आपकी मंज़ूरी से।');
+  add('Clean-up and handover','सफ़ाई और हैंडओवर','Everything is cleaned and we walk you through the finished rooms.','सब कुछ साफ़ करके तैयार कमरे आपको दिखाए जाते हैं।');
+  return L;
+}
+function gPlanBody(){
+  const a=G.a,P=gProduct(),hi=G.lang==='hi';
+  if(G.booked)return `<div class="done2"><img src="img/harry.webp" alt=""><h3>${hi?'आपकी रिक्वेस्ट मिल गई':'Your request is booked'}</h3><p class="muted">${hi?'हमारे डिज़ाइन एक्ज़ीक्यूटिव जल्दी कॉल करेंगे और फ्री साइट विज़िट तय करेंगे।':'Our design executive will call you soon to fix your free site visit.'}</p><a class="btn" href="./">${hi?'होम पर जाएँ':'Back to home'}</a></div>`;
+  const rows=[[hi?'काम':'Job',TL(GNEED.find(x=>x.k===a.need))],[hi?'जगह':'Place',[TL(GPROP.find(x=>x.k===a.prop)),TL([...GSIZE.home,...GSIZE.office].find(x=>x.k===a.size))].filter(Boolean).join(', ')],
+    [hi?'कमरे':'Spaces',a.rooms.map(k=>TL(gRoom(k))).join(', ')],[hi?'क्वालिटी':'Quality',TL(GTIER.find(x=>x.k===a.tier))],[hi?'ब्रांड':'Brand',P.brand],[hi?'अंदर का पेंट':'Inside paint',P.int],hasExt()?[hi?'बाहर का पेंट':'Outside paint',P.ext]:null,[hi?'फ़िनिश':'Finish',TL(GFIN.find(x=>x.k===a.finish))]].filter(r=>r&&r[1]);
+  return `<div class="plan2"><div class="box"><h3>${hi?'आपके चुनाव':'Your choices'}</h3><dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
+   <div class="box"><h3>${hi?'आपके रंग':'Your colours'}</h3><div class="rcol" id="gRcol">${gColRooms().map(k=>`<div data-rc="${k}"><img src="img/${gRoom(k).ph}.jpg" alt=""><p><i style="background:${esc((a.col[k]||{}).hex||'#eee')}"></i>${esc(TL(gRoom(k)))}</p></div>`).join('')||`<p class="muted">${hi?'साइट विज़िट पर रंग तय करेंगे':'We will choose colours at the site visit'}</p>`}</div></div></div>
+   <h3 style="margin:20px 0 10px;font-size:18px">${hi?'हम कैसे पेंट करेंगे':'How we will paint, step by step'}</h3>
+   <ol class="tl">${gProcess().map(([b,s])=>`<li><div><b>${esc(b)}</b><span>${esc(s)}</span></div></li>`).join('')}</ol>
+   <div class="gnav" style="position:static;margin:20px 0 0;padding:16px 0 0"><button class="ghost" data-gback>${hi?'← बदलें':'← Change something'}</button><button class="go" data-glead>${hi?'फ्री कॉल बैक लें':'Get a free call back'}</button></div>
+   <p class="note" style="margin-top:10px">${hi?'कीमत साइट विज़िट के बाद हमारे एक्ज़ीक्यूटिव बताएँगे। ब्रांड के नाम उनके मालिकों के ट्रेडमार्क हैं।':'Our executive shares the cost after the free site visit. Brand names belong to their owners.'}</p>`;
+}
+async function gPlanPreviews(){
+  for(const k of gColRooms()){const r=gRoom(k),c=G.a.col[k];const el=Q(`[data-rc="${k}"]`);if(!el||!c)continue;
+    try{const [img,mask]=await Promise.all([loadImg('img/'+r.ph+'.jpg'),stockMask(r.ph)]);const cv=self.HPRecolor&&mask?HPRecolor.render(img,[],{maxW:520,fill:{...mask,hex:c.hex}}):null;if(cv)el.querySelector('img').replaceWith(cv)}catch{}}
+}
+async function gLead(btn){
+  if(!custIn()){const r=await openLogin({},G.lang==='hi'?'फ्री कॉल बैक':'Get your free call back');if(!r||(!r.token&&onLive()))return}
+  btn.disabled=true;btn.textContent=G.lang==='hi'?'भेज रहे हैं…':'Sending…';
+  const a=G.a,P=gProduct();
+  const plan={mode:'sample',services:[TL(GNEED.find(x=>x.k===a.need))],home:[TL(GPROP.find(x=>x.k===a.prop)),TL([...GSIZE.home,...GSIZE.office].find(x=>x.k===a.size))].filter(Boolean).join(' '),house:[],
+    rooms:a.rooms.map(k=>({n:TL(gRoom(k)),vibeName:(a.col[k]||{}).name||'',hex:(a.col[k]||{}).hex||null,colour:(a.col[k]||{}).name||'',photos:[]}))};
+  const note=[`Quality: ${a.tier||'-'}`,`Brand: ${P.brand}`,`Product: ${P.int}`,hasExt()?`Exterior: ${P.ext}`:'',`Finish: ${a.finish||'-'}`,a.cond.length?`Walls: ${a.cond.join(', ')}`:'',`Language: ${G.lang}`].filter(Boolean).join(' | ');
+  try{if(onLive()){const j=await api('me/lead',{method:'PUT',body:JSON.stringify({plan,note,source:'harry-window'})});AUTH.lead=j.lead}
+    G.booked=true;gDraw(false);gSay(GSAY.done);harryCheer&&harryCheer(G.lang==='hi'?'फिर मिलेंगे!':'See you soon!');
+  }catch(x){toast(x.message||'Could not send');btn.disabled=false}
+}
+/* free talk: Harry understands what is said and picks for the person */
+async function gListen(text){
+  text=String(text||'').trim();if(!text)return;const st=gCur();Q('#gSay').textContent=(G.lang==='hi'?'हैरी सोच रहा है':'Harry is thinking');Q('#gSay').classList.add('th');
+  const opts={need:GNEED,prop:GPROP,size:isOffice()?GSIZE.office:GSIZE.home,rooms:GROOM,cond:GCOND,tier:GTIER,brand:GBRAND,finish:GFIN}[st.id]||[];
+  let r=null;
+  if(onLive()){try{r=await api('harry/guide',{method:'POST',body:JSON.stringify({text,step:st.id,lang:G.lang,options:opts.map(o=>({k:o.k,label:o.en})),plan:G.a})})}catch{}}
+  if(!r){const t=text.toLowerCase();const hit=opts.filter(o=>t.includes(o.en.toLowerCase().split(/[ /]/)[0])||t.replace(/\s/g,'').includes(o.k));r={picks:hit.map(o=>o.k),reply:''}}
+  const picks=(r.picks||[]).filter(k=>opts.some(o=>o.k===k));
+  if(picks.length){if(['rooms','cond'].includes(st.id)){picks.forEach(k=>{if(!G.a[st.id].includes(k))G.a[st.id].push(k)})}else gSet(st.id,picks[0],false)}
+  if(r.reply)await gSay(r.reply);else Q('#gSay').classList.remove('th');
+  gDraw(false);
+  if(picks.length&&!['rooms','cond','col','plan'].includes(st.id))setTimeout(gNext,700);
+}
+function gSet(key,val,draw=true){
+  G.a[key]=val;
+  if(key==='prop'){G.a.size=null;G.a.rooms=[]}
+  if(key==='size'){G.a.rooms=[...(GRPRE[val]||[])];if(G.a.need==='kids'&&!G.a.rooms.includes('kids'))G.a.rooms.push('kids')}
+  if(key==='need'&&val==='fresh')G.a.cond=[];
+  if(key==='tier'&&!G.a.finish)G.a.finish=null;
+  if(draw)gDraw(false);
+}
+function gNext(){const s=gSteps();if(G.step<s.length-1){G.step++;gDraw();Q('#gs').scrollIntoView({behavior:'smooth',block:'start'})}}
+function gBack(){if(G.step>0){G.step--;gDraw(false)}}
+function guideInit(){
+  if(!Q('#guide'))return;document.body.classList.add('guide');
+  Q('#hLogo').innerHTML='<img src="img/logo-paint-sm.webp" alt="The Harry Painter">';
+  const sel=Q('#gLang');sel.value=G.lang;sel.onchange=()=>{G.lang=sel.value;ls.set('hp_glang',G.lang);gDraw()};
+  const v=Q('#gVid');v.src='img/harry-talk.mp4';v.addEventListener('loadeddata',()=>{v.hidden=false;Q('#gStill').hidden=true},{once:true});v.load();
+  Q('#gs').addEventListener('click',e=>{
+    const p=e.target.closest('[data-pick]');if(p){const [k,val]=p.dataset.pick.split(':');gSet(k,val);setTimeout(gNext,380);return}
+    const m=e.target.closest('[data-multi]');if(m){const [k,val]=m.dataset.multi.split(':');const arr=G.a[k];const i=arr.indexOf(val);
+      if(k==='cond'&&val==='good'){G.a.cond=i<0?['good']:[]}else{if(i<0)arr.push(val);else arr.splice(i,1);if(k==='cond')G.a.cond=G.a.cond.filter(x=>x!=='good')}gDraw(false);return}
+    const cr=e.target.closest('[data-croom]');if(cr){G.croom=cr.dataset.croom;gDraw(false);return}
+    const hx=e.target.closest('[data-hex]');if(hx){const [fam,hex]=hx.dataset.hex.split('|');const f=GFAM.find(x=>x.k===fam);const nm=fam==='pick'?((LPAL[gRoom(G.croom).live]||LPAL.living).find(x=>x[1]===hex)||[TL(f)])[0]:TL(f);G.a.col[G.croom]={fam,hex,name:nm};gDraw(false);
+      const rs=gColRooms();const i=rs.indexOf(G.croom);if(i<rs.length-1)setTimeout(()=>{gSay(G.lang==='hi'?`बढ़िया! अब ${TL(gRoom(rs[i+1]))} के लिए रंग चुनिए।`:G.lang==='hn'?`Badhiya! Ab ${TL(gRoom(rs[i+1]))} ke liye rang chuniye.`:`Lovely! Now pick one for the ${TL(gRoom(rs[i+1])).toLowerCase()}.`);G.croom=rs[i+1];gDraw(false)},900);return}
+    if(e.target.closest('[data-gnext]'))return gNext();
+    if(e.target.closest('[data-gback]'))return gBack();
+    const ld=e.target.closest('[data-glead]');if(ld)gLead(ld);
+  });
+  Q('#gs').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.hex){e.preventDefault();e.target.click()}});
+  Q('#gRep').onclick=()=>gSpeak(G.last);
+  Q('#gMute').onclick=()=>{G.sound=!G.sound;Q('#gMute').textContent=G.sound?'🔊':'🔇';if(!G.sound){stopTalk();try{speechSynthesis.cancel()}catch{}gTalk(false)}};
+  Q('#gAsk').onsubmit=e=>{e.preventDefault();const t=Q('#gIn').value;Q('#gIn').value='';gListen(t)};
+  Q('#gMic').onclick=async()=>{const m=Q('#gMic');if(VO.on){stopVoice();return}
+    if(!canRec()&&!SRec){toast('Voice works in Chrome, Edge and Safari');return}
+    audioCtx();VO.on=true;m.classList.add('on');Q('#gh').dataset.st='listening';const keep=Q('#gSay').textContent;Q('#gSay').textContent=G.lang==='hi'?'सुन रहा हूँ… बोलिए':'Listening… go ahead';
+    let t='';try{t=await hear()}catch(e){if(e==='denied')toast('Please allow the microphone')}
+    VO.on=false;m.classList.remove('on');Q('#gh').dataset.st='';
+    if(t&&t.trim())gListen(t);else Q('#gSay').textContent=keep};
+  // the first tap anywhere unlocks Harry's voice in the browser
+  const unlock=()=>{audioCtx();try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{}removeEventListener('pointerdown',unlock,true)};addEventListener('pointerdown',unlock,true);
+  try{const q=new URLSearchParams(location.search).get('need');if(q&&GNEED.some(x=>x.k===q)){G.a.need=q;G.step=1}}catch{}
+  gDraw();
+  setTimeout(()=>['living','master','explorer','kitchen'].forEach(stockMask),1500);
 }
 
 /* ---------- data layer: the live site's API ---------- */

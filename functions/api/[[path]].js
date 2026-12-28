@@ -75,6 +75,8 @@ export async function onRequest({request:req,env,params}){
   try{
     await schema(env);
     if(a==='harry'&&b==='live'&&m==='POST')return live(req,env);
+    if(a==='harry'&&b==='guide'&&m==='POST')return guide(req,env);
+    if(a==='translate'&&m==='POST')return translate(req,env);
     if(a==='harry'&&m==='POST')return harry(req,env);
     if(a==='stt'&&m==='POST')return stt(req,env);
     if(a==='tts'&&m==='POST')return tts(req,env);
@@ -325,4 +327,38 @@ async function live(req,env){
     palettes:(Array.isArray(out.palettes)?out.palettes:[]).map(p=>({name:str(p?.name,30),wall:hex(p?.wall),accent:hex(p?.accent),trim:hex(p?.trim)||'#ffffff',why:str(p?.why,90)})).filter(p=>p.name&&p.wall).slice(0,3)};
   clean.ready=!!clean.room;if(clean.ready)clean.ask=null;
   return J(clean);
+}
+
+/* ---------- Harry's window: understand free speech at any step, answer painting questions ---------- */
+const LNAME={en:'simple Indian English',hi:'Hindi in Devanagari script',hn:'Hinglish (Hindi words written in English letters)',mr:'Marathi',bn:'Bengali',ta:'Tamil',te:'Telugu',gu:'Gujarati',kn:'Kannada'};
+async function guide(req,env){
+  if(!env.AI)return J({error:'AI is not connected'},503);if(!await aiOk(req,env))return J({error:'Harry needs a short break'},429);
+  const q=await req.json().catch(()=>null);if(!q||typeof q.text!=='string')return J({error:'Bad request'},400);
+  const lang=LNAME[q.lang]?q.lang:'hn';const opts=(Array.isArray(q.options)?q.options:[]).slice(0,20).map(o=>({k:str(o.k,20),label:str(o.label,60)}));
+  const sys=`You are Harry, a friendly, experienced painter and interior expert from India working for The Harry Painter. You talk like a helpful, down-to-earth Indian painting contractor: warm, simple, respectful (use "ji" in Hindi).
+The customer is filling a painting plan. Current step: "${str(q.step,20)}". Options on screen (key: label): ${JSON.stringify(opts)}.
+Plan so far: ${JSON.stringify(q.plan||{}).slice(0,700)}
+Return ONLY JSON {"reply": string, "picks": [option keys]}.
+- picks: the option keys the customer clearly chose by what they said (for example "do bhk" = 2bhk, "Asian" = asian, "sab kamre" = all rooms, "bathroom mein seelan" = damp). Empty if they only asked a question.
+- reply: 1 to 3 short sentences in ${LNAME[lang]}. If they chose something, confirm it in a few words. If they asked a question about painting (putty, primer, coats, brands like Asian Paints, Berger, Dulux, Nerolac, Birla White, JK White, finishes, damp, curing time, colours), answer it simply and correctly like an expert painter.
+- Never give prices, rates or discounts: say our design executive shares the cost after the free site visit.`;
+  const schema={type:'object',properties:{reply:{type:'string'},picks:{type:'array',items:{type:'string'}}},required:['reply','picks']};
+  let out=null;
+  for(const model of ['@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/meta/llama-3.1-8b-instruct']){
+    try{const r=await env.AI.run(model,{messages:[{role:'system',content:sys},{role:'user',content:str(q.text,500)}],max_tokens:260,temperature:.3,response_format:{type:'json_schema',json_schema:schema}});
+      const raw=typeof r.response==='string'?r.response:JSON.stringify(r.response||'');const mm=raw.match(/\{[\s\S]*\}/);out=JSON.parse(mm?mm[0]:raw);if(out&&typeof out.reply==='string')break}catch(e){out=null}
+  }
+  if(!out)return J({reply:'',picks:[]});
+  const keys=new Set(opts.map(o=>o.k));
+  return J({reply:str(out.reply,500),picks:(Array.isArray(out.picks)?out.picks:[]).map(x=>str(String(x),20)).filter(x=>keys.has(x))});
+}
+const TCODE={hi:'hin_Deva',mr:'mar_Deva',bn:'ben_Beng',ta:'tam_Taml',te:'tel_Telu',gu:'guj_Gujr',kn:'kan_Knda'};
+async function translate(req,env){
+  if(!env.AI)return J({error:'AI is not connected'},503);
+  const q=await req.json().catch(()=>({}));const text=str(q.text,600),to=TCODE[q.to];if(!text||!to)return J({error:'Bad request'},400);
+  const key='tr:'+to+':'+(await sha(text)).slice(0,32);const hit=await env.FILES.get(key);if(hit)return J({text:hit,cached:true});
+  if(!await aiOk(req,env))return J({error:'later'},429);
+  try{const r=await env.AI.run('@cf/ai4bharat/indictrans2-en-indic-1B',{text,target_language:to});const t=Array.isArray(r?.translations)?r.translations[0]:(r?.translated_text||'');
+    if(t){await env.FILES.put(key,String(t).slice(0,1500),{expirationTtl:90*86400});return J({text:String(t)})}}catch(e){return J({error:String(e.message||e).slice(0,120)},502)}
+  return J({error:'No translation'},502);
 }
