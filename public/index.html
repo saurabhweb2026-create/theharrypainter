@@ -101,7 +101,7 @@ nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;te
 </style>
 <header class="top"><div class="wrap">
   <a class="hlogo" href="./" id="hLogo" aria-label="The Harry Painter, home"></a>
-  <nav class="main" id="mainNav"><a href="harry.html">Plan with Harry</a><a href="./#live">Quick preview</a><a href="./#gallery">Gallery</a><a href="./#how">How it works</a><a href="./#visit">Free visit</a><a href="studio.html" class="navcta" data-go>Plan every room</a></nav>
+  <nav class="main" id="mainNav"><a href="./#gallery">Gallery</a><a href="./#how">How it works</a><a href="harry.html" class="navcta">Plan with Harry</a></nav>
   <div id="who"><button class="ghost small" id="loginBtn">Log in</button></div>
   <button class="menuBtn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
 </div></header>
@@ -153,6 +153,17 @@ nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;te
 .lhist{font-size:14px;color:var(--muted);margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;max-height:120px;overflow:auto}
 .lhist li b{color:var(--ink);font-weight:600}
 .lh1{font-size:clamp(30px,3.6vw,46px);margin:0 0 6px}
+.startbox{background:#fff;border-radius:18px;padding:26px;box-shadow:0 1px 0 var(--line),0 20px 50px rgba(20,33,61,.08)}
+.kick2{margin:0 0 6px;color:var(--orange);font-weight:700;font-size:13px}
+.startbox .lsub{margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.cards.big{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.card2{position:relative;display:flex;flex-direction:column;text-align:left;background:#fff;color:var(--ink);border-radius:14px;padding:0;min-height:0;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:400;text-decoration:none;transition:box-shadow .15s,transform .15s}
+.card2:hover{box-shadow:inset 0 0 0 2px #b9c6ec;transform:translateY(-1px)}
+.card2 img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.card2 .t{padding:10px 12px 12px}.card2 b{display:block;font-size:15.5px}.card2 small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.hlangs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hlangs span{font-size:14px;color:var(--muted);font-weight:600}
+.hlangs button{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);min-height:36px;padding:6px 14px;border-radius:999px;font-size:14px}
+.hlangs button[aria-pressed=true]{background:var(--plum);color:#fff;box-shadow:none}.hlangs .more{font-size:14px;font-weight:600;color:var(--coral)}
+@media(max-width:620px){.startbox{padding:16px}.cards,.cards.big{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card2 b{font-size:14px}.card2 small{font-size:12px}.card2 .t{padding:8px 10px}}
 .lsub{margin:0 0 4px;color:var(--muted);font-size:17px;max-width:34em}
 /* preview stage */
 .stage2{background:#fff;border-radius:18px;box-shadow:0 1px 0 var(--line),0 20px 50px rgba(20,33,61,.08);overflow:hidden}
@@ -250,60 +261,42 @@ footer .flogo{width:190px;height:104px;color:#fff}
   <div class="spIn">
     <img src="img/logo-light.webp" alt="The Harry Painter">
     <h1>Meet Harry, your AI painting and interiors expert</h1>
-    <p>Tell him about your room. He finds what's wrong, suggests the fix and shows your walls painted, before anyone visits.</p>
-    <div class="row"><button id="spGo">Meet Harry</button><a class="btn" href="harry.html" style="background:var(--orange)">Plan my painting</a><button class="ghost" id="spSkip">Skip intro</button></div>
+    <p>He plans your painting with you step by step, in Hindi or English: rooms, colours, paint brand, putty and primer, and shows your colours on real rooms.</p>
+    <div class="row"><button id="spGo">Meet Harry</button><button class="ghost" id="spSkip">Skip intro</button></div>
   </div>
   <div class="vid"><video id="spV" muted playsinline preload="auto" poster="img/harry-splash-poster.jpg"><source src="img/harry-splash.mp4" type="video/mp4"></video></div>
   <div class="bar" id="spBar"></div>
 </div>
 
-<section class="live" id="live"><div class="wrap lgrid">
+<section class="live" id="home"><div class="wrap lgrid">
   <div class="hpanel">
-    <div>
-      <h1 class="lh1">Tell Harry about your room</h1>
-      <p class="lsub">Type or talk. In a message or two, he shows it painted.</p>
-      <p style="margin:10px 0 0"><a class="btn" href="harry.html">Plan step by step with Harry</a> <span class="note" style="margin-left:6px">Hindi, English and more</span></p>
-    </div>
     <div class="hcard" id="hCard">
-      <div class="hvid"><img src="img/harry-talk-start.jpg" alt="Harry, our AI design expert" id="hStill"><video id="hVid" muted playsinline loop preload="none" hidden></video><span class="live-dot" id="hDot">Harry is online</span></div>
-      <div class="hsay" aria-live="polite"><p class="who">Harry</p><p id="hSay">Hi, I'm Harry. Which room are we making beautiful, and what bothers you about it today?</p></div>
+      <div class="hvid"><img src="img/harry-talk-start.jpg" alt="Harry, your painting expert" id="hStill"><video id="hVid" muted playsinline loop preload="none" hidden></video><span class="live-dot" id="hDot">Harry</span></div>
+      <div class="hsay"><p class="who">Harry</p><p id="hSay">Namaste ji! Main Harry hoon. Aapki painting ka poora plan, step by step, main banaunga. Bas neeche se shuru kijiye.</p></div>
     </div>
-    <form class="lform" id="lForm" autocomplete="off">
-      <button type="button" class="mic" id="lMic" aria-label="Talk to Harry"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg></button>
-      <input id="lIn" placeholder="e.g. My 6 year old's room feels dull" aria-label="Tell Harry what you need" maxlength="500">
-      <button class="send">Send</button>
-    </form>
-    <div class="lchips" id="lChips">
-      <button type="button">My kids' room feels dull</button>
-      <button type="button">Damp patches in the bedroom</button>
-      <button type="button">Make my living room look bigger</button>
-      <button type="button">A jungle mural for my son</button>
-      <button type="button">Refresh our office</button>
-    </div>
-    <ul class="lhist" id="lHist" hidden></ul>
+    <div class="hlangs" role="group" aria-label="Language"><span>Harry speaks</span><button data-hl="hn" aria-pressed="true">Hinglish</button><button data-hl="hi" aria-pressed="false">हिंदी</button><button data-hl="en" aria-pressed="false">English</button><a href="harry.html" class="more">+ 6 more</a></div>
   </div>
-  <div class="stage2" id="pv">
-    <div class="pvw" id="pvw">
-      <img class="fade on" src="img/living.jpg" alt=""><img class="fade" src="img/explorer.jpg" alt=""><img class="fade" src="img/master.jpg" alt=""><img class="fade" src="img/kitchen.jpg" alt="">
-      <span class="hint" id="pvHint">Your room appears here, painted</span>
-    </div>
-    <div class="pbody" id="pBody" hidden></div>
+  <div class="startbox">
+    <p class="kick2">Step 1 of 9 · takes about 2 minutes</p>
+    <h1 class="lh1">What would you like to do?</h1>
+    <p class="lsub">Tap one. Harry guides you through rooms, colours, paint brand, putty and primer, then gives you a complete plan and a free site visit.</p>
+    <div class="cards big" id="hNeeds"></div>
   </div>
 </div></section>
 
 <section class="band" id="gallery" style="padding-top:40px"><div class="wrap">
   <h2>Real painted spaces</h2>
-  <p>Browse by room. Tap a photo to see it in your colours with Harry.</p>
+  <p>Real rooms, by category. Start your plan and Harry shows your own choices on rooms like these.</p>
   <div class="gtabs" id="gTabs" role="tablist"></div>
   <div class="ggrid" id="gGrid"></div>
 </div></section>
 
 <section class="band" id="how" style="background:#fff"><div class="wrap">
   <h2>How it works</h2>
-  <p>No forms to fill and no long questions. Harry does the thinking, our team does the painting.</p>
+  <p>No forms and no long questions. Tap through Harry's steps, our team does the painting.</p>
   <div class="how3">
-    <article><img src="img/harry-wall.jpg" alt="" loading="lazy" style="object-position:50% 25%"><div><b>Step 1</b><h3>Tell Harry</h3><p>Describe the room or just talk. Harry understands the problem and plans the fix.</p></div></article>
-    <article><img src="img/explorer.jpg" alt="" loading="lazy"><div><b>Step 2</b><h3>See it painted</h3><p>Pick from three palettes on a real room, then try them on a photo of your own walls.</p></div></article>
+    <article><img src="img/harry-wall.jpg" alt="" loading="lazy" style="object-position:50% 25%"><div><b>Step 1</b><h3>Plan with Harry</h3><p>Tap your rooms, colours, paint brand and finish. Harry explains every choice in Hindi or English.</p></div></article>
+    <article><img src="img/explorer.jpg" alt="" loading="lazy"><div><b>Step 2</b><h3>See your colours</h3><p>Every colour you pick is shown on a real room, and you get a full plan from putty to the final coat.</p></div></article>
     <article><img src="img/painter.jpg" alt="" loading="lazy" style="object-position:50% 30%"><div><b>Step 3</b><h3>Free visit, then we paint</h3><p>Our design executive calls you, visits for free and one team handles prep to cleanup.</p></div></article>
   </div>
   <div class="trust2">
@@ -314,31 +307,16 @@ footer .flogo{width:190px;height:104px;color:#fff}
   </div>
 </div></section>
 
-<div class="vr" id="vr" role="dialog" aria-label="Immersive view" aria-modal="true">
-  <div class="scene" id="vrScene"></div>
-  <div class="vtop"><div class="vh"><img src="img/mascot-avatar.jpg" alt=""><p id="vrSay">Move your phone or mouse to look around the room.</p></div><button class="x" id="vrX">Close</button></div>
-  <span class="look" id="vrLook">Move to look around</span>
-  <div class="vdock" id="vrDock"></div>
-</div>
+
 
 <section class="band" id="cities" style="padding-top:0"><div class="wrap">
   <h2>Painting homes across India</h2>
   <p>Our teams work in these cities. Not listed? Ask Harry and we'll check.</p>
   <div class="cities" id="cityList"></div>
 </div></section>
-<section class="band visit" id="visit"><div class="wrap vgrid">
-  <img src="img/harry.webp" alt="Harry, our design expert, with a roller and paint bucket" loading="lazy">
-  <form class="vform" id="visitForm" novalidate>
-    <h2 class="full" style="font-size:clamp(26px,3vw,36px);margin:0 0 6px">Get a free call back</h2>
-    <p class="full muted" style="margin:0 0 16px">Leave your number. Our design executive calls you, understands what you need and plans a free site visit.</p>
-    <label>Your name<input id="vName" autocomplete="name"></label>
-    <label>Mobile number<input id="vPhone" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></label>
-    <label class="full">Email <span class="optl">(optional)</span><input id="vEmail" type="email" autocomplete="email"></label>
-    <label>City<select id="vCity"></select></label>
-    <label>Best day for a visit <span class="optl">(optional)</span><input type="date" id="vDate"></label>
-    <div class="full"><button type="submit" id="vSend">Get my free call back</button></div>
-    <p class="full note" id="vMsg" role="status" style="margin:10px 0 0"></p>
-  </form>
+<section class="band" id="visit" style="background:var(--plum);color:#fff"><div class="wrap" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px;align-items:center">
+  <div><h2 style="color:#fff;text-align:left;margin:0 0 8px">Ready for your free site visit?</h2><p style="color:#c9d3ea;text-align:left;margin:0;font-size:18px;max-width:34em">Plan with Harry in about 2 minutes. Our design executive calls you with your plan and books a free visit.</p></div>
+  <a class="btn" href="harry.html" style="background:var(--orange);font-size:17px;padding:16px 28px">Start planning with Harry</a>
 </div></section>
 <style>
 footer{background:var(--plum);color:#fff;padding:40px 0}
@@ -1012,7 +990,7 @@ function initSite(){
   // a fresh visit to the studio from the 'Talk to Harry' buttons keeps any design in progress
   document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(a&&!IS_STUDIO){saveS()}});
   if(Q('#guide')){guideInit();return}
-  if(Q('#live')){Q('#hLogo').innerHTML='<img src="img/logo-paint-sm.webp" alt="The Harry Painter">';Q('#fLogo').innerHTML='<img src="img/logo-light.webp" alt="The Harry Painter">';liveInit();cityList();visitForm();return}
+  if(Q('#home')){Q('#hLogo').innerHTML='<img src="img/logo-paint-sm.webp" alt="The Harry Painter">';Q('#fLogo').innerHTML='<img src="img/logo-light.webp" alt="The Harry Painter">';homeInit();cityList();return}
   loadMascot();harryHero();harryGuide();paintRun();heroVideo();askHarry();cityList();visitForm();studioQuery();
   Q('#hLogo').innerHTML=`<img src="img/${IS_STUDIO?'logo-light':'logo-paint-sm'}.webp" alt="The Harry Painter">`;Q('#fLogo').innerHTML='<img src="img/logo-light.webp" alt="The Harry Painter">';
   const big=Q('#bigLogo');if(big){const rp=()=>replay(big,'b'+Date.now());big.onclick=rp;big.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rp()}}}
@@ -1919,6 +1897,22 @@ function liveInit(){
   setTimeout(()=>['explorer','living','master'].forEach(stockMask),2500);
 }
 
+/* ---------- home page: Harry greets, the first step starts the planner ---------- */
+function homeInit(){
+  if(!Q('#home'))return;
+  const lang=()=>ls.get('hp_glang')||'hn';
+  const sayText=()=>({hn:GSAY.need.hn,hi:GSAY.need.hi,en:GSAY.need.en}[lang()]||GSAY.need.hn);
+  const drawNeeds=()=>{const L=lang();Q('#hNeeds').innerHTML=GNEED.map(o=>`<a class="card2" href="harry.html?need=${o.k}"><img src="img/${o.img}.jpg" alt="" loading="lazy"><span class="t"><b>${esc(L==='hi'?o.hi:o.en)}</b><small>${esc(L==='hi'?o.s.hi:o.s.en)}</small></span></a>`).join('');
+    QA('.hlangs [data-hl]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hl===L));Q('#hSay').textContent=sayText()};
+  drawNeeds();
+  Q('.hlangs').onclick=e=>{const b=e.target.closest('[data-hl]');if(!b)return;ls.set('hp_glang',b.dataset.hl);G.lang=b.dataset.hl;drawNeeds();audioCtx();G.sound=true;harryTalk(true);gSpeak(sayText()).then(()=>harryTalk(false))};
+  const v=Q('#hVid');if(v){v.src='img/harry-talk.mp4';v.addEventListener('loadeddata',()=>{v.hidden=false;Q('#hStill').hidden=true},{once:true});v.load()}
+  drawGallery();QA('#gGrid [data-try]').forEach(b=>b.remove());
+  Q('#gTabs').onclick=e=>{const b=e.target.closest('[data-gcat]');if(b){drawGallery(b.dataset.gcat);QA('#gGrid [data-try]').forEach(x=>x.remove())}};
+  splash().then(voice=>{G.lang=lang();if(voice){G.sound=true;harryTalk(true);gSpeak(sayText()).then(()=>harryTalk(false))}else{harryTalk(true);setTimeout(()=>harryTalk(false),5000)}});
+  setTimeout(()=>['living','master','explorer'].forEach(stockMask),3000);
+}
+
 /* ---------- Harry's window: a guided, visual painting planner ---------- */
 const G={lang:ls.get('hp_glang')||'hn',step:0,a:{need:null,prop:null,size:null,rooms:[],cond:[],col:{},tier:null,brand:null,finish:null},croom:null,sound:true,last:'',busy:false};
 const T=(o)=>o?(o[G.lang]||(G.lang==='hi'?o.hi:null)||(['hn','en'].includes(G.lang)?o.en:o.en)||''):'';
@@ -2173,7 +2167,7 @@ function guideInit(){
     if(t&&t.trim())gListen(t);else Q('#gSay').textContent=keep};
   // the first tap anywhere unlocks Harry's voice in the browser
   const unlock=()=>{audioCtx();try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{}removeEventListener('pointerdown',unlock,true)};addEventListener('pointerdown',unlock,true);
-  try{const q=new URLSearchParams(location.search).get('need');if(q&&GNEED.some(x=>x.k===q)){G.a.need=q;G.step=1}}catch{}
+  try{const sp=new URLSearchParams(location.search);const q=sp.get('need');const lg=sp.get('lang');if(lg&&GLC[lg]){G.lang=lg;ls.set('hp_glang',lg);sel.value=lg}if(q&&GNEED.some(x=>x.k===q)){G.a.need=q;G.step=1}}catch{}
   gDraw();
   setTimeout(()=>['living','master','explorer','kitchen'].forEach(stockMask),1500);
 }
@@ -2272,13 +2266,13 @@ addEventListener('hashchange',()=>{route();if(location.hash==='#account')scrollT
 const ASTEPS=[['new','Request received'],['called','Our executive calls you'],['visit','Free site visit'],['won','Work begins']];
 function drawAccount(){
   const l=AUTH.lead,p=l?.plan;const n=Math.max(0,ASTEPS.findIndex(s=>s[0]===(l?.status||'new')));
-  Q('#appIn').innerHTML=`<div class="apphead"><div><p class="muted" style="margin:0">My requests</p><h2>Hi ${esc(me.name)}</h2></div><a class="btn" href="studio.html">Open the design studio</a></div>
+  Q('#appIn').innerHTML=`<div class="apphead"><div><p class="muted" style="margin:0">My requests</p><h2>Hi ${esc(me.name)}</h2></div><a class="btn" href="harry.html">Plan with Harry</a></div>
   ${l?`<div class="card acc"><h3>${l.request?'Your free call back is booked':'We have your details'}</h3>
     <p>Our design executive will call you on <b>${esc(me.phone)}</b>${l.date?` to confirm your visit on <b>${esc(l.date)}</b>`:''}. There is nothing to pay to plan with us.</p>
     <ol class="asteps">${ASTEPS.map((s,i)=>`<li class="${i<=n?'on':''}">${esc(s[1])}</li>`).join('')}</ol>
     ${p&&Array.isArray(p.rooms)&&p.rooms.length?`<h4>Your design</h4><div class="aplan">${p.rooms.map(r=>{const v=VIBES.find(x=>x.k===r.vibe);const ph=(r.photos||[])[0];return `<div><img src="${esc(ph&&src(ph.preview)||'img/'+(v?.img||'living')+'.jpg')}" alt="" loading="lazy"><b>${esc(r.n)}</b><span>${esc(v?.n||'')}${r.hex?` <i style="background:${esc(r.hex)}"></i>`:''}</span></div>`}).join('')}</div>`:`<p class="note">Design your rooms with Harry and we will bring the ideas to your visit.</p>`}
     ${me.verified?'':'<p class="note">Your number is not verified yet. Our executive will confirm it on the call.</p>'}
-  </div>`:`<div class="empty"><img class="hempty" src="img/mascot.webp" alt=""><h3>No request yet</h3><p>Plan your rooms with Harry, then ask for a free call back.</p><a class="btn" href="studio.html">Start with Harry</a></div>`}`;
+  </div>`:`<div class="empty"><img class="hempty" src="img/mascot.webp" alt=""><h3>No request yet</h3><p>Plan your painting with Harry, step by step.</p><a class="btn" href="harry.html">Start with Harry</a></div>`}`;
 }
 
 drawWho();initSite();route();initData();

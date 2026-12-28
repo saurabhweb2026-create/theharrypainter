@@ -942,7 +942,7 @@ function initSite(){
   // a fresh visit to the studio from the 'Talk to Harry' buttons keeps any design in progress
   document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(a&&!IS_STUDIO){saveS()}});
   if(Q('#guide')){guideInit();return}
-  if(Q('#live')){Q('#hLogo').innerHTML='<img src="img/logo-paint-sm.webp" alt="The Harry Painter">';Q('#fLogo').innerHTML='<img src="img/logo-light.webp" alt="The Harry Painter">';liveInit();cityList();visitForm();return}
+  if(Q('#home')){Q('#hLogo').innerHTML='<img src="img/logo-paint-sm.webp" alt="The Harry Painter">';Q('#fLogo').innerHTML='<img src="img/logo-light.webp" alt="The Harry Painter">';homeInit();cityList();return}
   loadMascot();harryHero();harryGuide();paintRun();heroVideo();askHarry();cityList();visitForm();studioQuery();
   Q('#hLogo').innerHTML=`<img src="img/${IS_STUDIO?'logo-light':'logo-paint-sm'}.webp" alt="The Harry Painter">`;Q('#fLogo').innerHTML='<img src="img/logo-light.webp" alt="The Harry Painter">';
   const big=Q('#bigLogo');if(big){const rp=()=>replay(big,'b'+Date.now());big.onclick=rp;big.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rp()}}}
@@ -1849,6 +1849,22 @@ function liveInit(){
   setTimeout(()=>['explorer','living','master'].forEach(stockMask),2500);
 }
 
+/* ---------- home page: Harry greets, the first step starts the planner ---------- */
+function homeInit(){
+  if(!Q('#home'))return;
+  const lang=()=>ls.get('hp_glang')||'hn';
+  const sayText=()=>({hn:GSAY.need.hn,hi:GSAY.need.hi,en:GSAY.need.en}[lang()]||GSAY.need.hn);
+  const drawNeeds=()=>{const L=lang();Q('#hNeeds').innerHTML=GNEED.map(o=>`<a class="card2" href="harry.html?need=${o.k}"><img src="img/${o.img}.jpg" alt="" loading="lazy"><span class="t"><b>${esc(L==='hi'?o.hi:o.en)}</b><small>${esc(L==='hi'?o.s.hi:o.s.en)}</small></span></a>`).join('');
+    QA('.hlangs [data-hl]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hl===L));Q('#hSay').textContent=sayText()};
+  drawNeeds();
+  Q('.hlangs').onclick=e=>{const b=e.target.closest('[data-hl]');if(!b)return;ls.set('hp_glang',b.dataset.hl);G.lang=b.dataset.hl;drawNeeds();audioCtx();G.sound=true;harryTalk(true);gSpeak(sayText()).then(()=>harryTalk(false))};
+  const v=Q('#hVid');if(v){v.src='img/harry-talk.mp4';v.addEventListener('loadeddata',()=>{v.hidden=false;Q('#hStill').hidden=true},{once:true});v.load()}
+  drawGallery();QA('#gGrid [data-try]').forEach(b=>b.remove());
+  Q('#gTabs').onclick=e=>{const b=e.target.closest('[data-gcat]');if(b){drawGallery(b.dataset.gcat);QA('#gGrid [data-try]').forEach(x=>x.remove())}};
+  splash().then(voice=>{G.lang=lang();if(voice){G.sound=true;harryTalk(true);gSpeak(sayText()).then(()=>harryTalk(false))}else{harryTalk(true);setTimeout(()=>harryTalk(false),5000)}});
+  setTimeout(()=>['living','master','explorer'].forEach(stockMask),3000);
+}
+
 /* ---------- Harry's window: a guided, visual painting planner ---------- */
 const G={lang:ls.get('hp_glang')||'hn',step:0,a:{need:null,prop:null,size:null,rooms:[],cond:[],col:{},tier:null,brand:null,finish:null},croom:null,sound:true,last:'',busy:false};
 const T=(o)=>o?(o[G.lang]||(G.lang==='hi'?o.hi:null)||(['hn','en'].includes(G.lang)?o.en:o.en)||''):'';
@@ -2103,7 +2119,7 @@ function guideInit(){
     if(t&&t.trim())gListen(t);else Q('#gSay').textContent=keep};
   // the first tap anywhere unlocks Harry's voice in the browser
   const unlock=()=>{audioCtx();try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{}removeEventListener('pointerdown',unlock,true)};addEventListener('pointerdown',unlock,true);
-  try{const q=new URLSearchParams(location.search).get('need');if(q&&GNEED.some(x=>x.k===q)){G.a.need=q;G.step=1}}catch{}
+  try{const sp=new URLSearchParams(location.search);const q=sp.get('need');const lg=sp.get('lang');if(lg&&GLC[lg]){G.lang=lg;ls.set('hp_glang',lg);sel.value=lg}if(q&&GNEED.some(x=>x.k===q)){G.a.need=q;G.step=1}}catch{}
   gDraw();
   setTimeout(()=>['living','master','explorer','kitchen'].forEach(stockMask),1500);
 }
@@ -2202,13 +2218,13 @@ addEventListener('hashchange',()=>{route();if(location.hash==='#account')scrollT
 const ASTEPS=[['new','Request received'],['called','Our executive calls you'],['visit','Free site visit'],['won','Work begins']];
 function drawAccount(){
   const l=AUTH.lead,p=l?.plan;const n=Math.max(0,ASTEPS.findIndex(s=>s[0]===(l?.status||'new')));
-  Q('#appIn').innerHTML=`<div class="apphead"><div><p class="muted" style="margin:0">My requests</p><h2>Hi ${esc(me.name)}</h2></div><a class="btn" href="studio.html">Open the design studio</a></div>
+  Q('#appIn').innerHTML=`<div class="apphead"><div><p class="muted" style="margin:0">My requests</p><h2>Hi ${esc(me.name)}</h2></div><a class="btn" href="harry.html">Plan with Harry</a></div>
   ${l?`<div class="card acc"><h3>${l.request?'Your free call back is booked':'We have your details'}</h3>
     <p>Our design executive will call you on <b>${esc(me.phone)}</b>${l.date?` to confirm your visit on <b>${esc(l.date)}</b>`:''}. There is nothing to pay to plan with us.</p>
     <ol class="asteps">${ASTEPS.map((s,i)=>`<li class="${i<=n?'on':''}">${esc(s[1])}</li>`).join('')}</ol>
     ${p&&Array.isArray(p.rooms)&&p.rooms.length?`<h4>Your design</h4><div class="aplan">${p.rooms.map(r=>{const v=VIBES.find(x=>x.k===r.vibe);const ph=(r.photos||[])[0];return `<div><img src="${esc(ph&&src(ph.preview)||'img/'+(v?.img||'living')+'.jpg')}" alt="" loading="lazy"><b>${esc(r.n)}</b><span>${esc(v?.n||'')}${r.hex?` <i style="background:${esc(r.hex)}"></i>`:''}</span></div>`}).join('')}</div>`:`<p class="note">Design your rooms with Harry and we will bring the ideas to your visit.</p>`}
     ${me.verified?'':'<p class="note">Your number is not verified yet. Our executive will confirm it on the call.</p>'}
-  </div>`:`<div class="empty"><img class="hempty" src="img/mascot.webp" alt=""><h3>No request yet</h3><p>Plan your rooms with Harry, then ask for a free call back.</p><a class="btn" href="studio.html">Start with Harry</a></div>`}`;
+  </div>`:`<div class="empty"><img class="hempty" src="img/mascot.webp" alt=""><h3>No request yet</h3><p>Plan your painting with Harry, step by step.</p><a class="btn" href="harry.html">Start with Harry</a></div>`}`;
 }
 
 drawWho();initSite();route();initData();
