@@ -121,6 +121,9 @@ nav.main .mOut{display:none;background:none;color:var(--coral);padding:13px 0;te
 .splash .ghost{color:#fff}
 .splash .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--sun);width:0;transition:width .25s linear}
 @media(max-width:760px){.splash{grid-template-columns:minmax(0,1fr)}.splash .vid{position:absolute;inset:0;max-width:none;width:100%;aspect-ratio:auto}
+.splash{align-items:end}.splash .spIn{z-index:2;width:100%;max-width:none;padding:90px 20px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(rgba(14,24,48,0),rgba(14,24,48,.88) 45%,rgba(14,24,48,.96))}
+.splash .spIn img{width:150px;margin-bottom:12px}.splash h1{font-size:26px;margin-bottom:16px}.splash p{display:none}
+.splash .row{flex-wrap:nowrap}.splash .row button{flex:1;min-height:52px;font-size:16px}.splash .bar{z-index:3}
  .splash .spIn{align-self:end;padding:0 22px 34px;background:linear-gradient(transparent,rgba(14,24,48,.92) 38%);padding-top:120px}.splash .spIn img{width:180px;margin-bottom:16px}.splash p{font-size:16px;margin-bottom:20px}}
 @media(prefers-reduced-motion:reduce){.splash{transition:none}}
 /* Harry Live */
@@ -1850,11 +1853,18 @@ function splash(){
   s.hidden=false;document.body.style.overflow='hidden';
   const v=Q('#spV'),bar=Q('#spBar');
   return new Promise(res=>{
-    const done=withVoice=>{try{sessionStorage.setItem('hp_splash','1')}catch{}s.classList.add('out');document.body.style.overflow='';setTimeout(()=>{s.hidden=true;try{v.pause()}catch{}},650);res(withVoice)};
+    let done=withVoice=>{try{sessionStorage.setItem('hp_splash','1')}catch{}s.classList.add('out');document.body.style.overflow='';setTimeout(()=>{s.hidden=true;try{v.pause()}catch{}},650);res(withVoice)};
     Q('#spGo').onclick=()=>{audioCtx();try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{}VO.speak=true;ls.set('hp_speak',true);done(true)};
     Q('#spSkip').onclick=()=>done(false);
     s.addEventListener('keydown',e=>{if(e.key==='Escape')done(false)});
-    if(v){v.addEventListener('ended',()=>Q('#spGo').focus());v.addEventListener('timeupdate',()=>{if(v.duration)bar.style.width=(100*v.currentTime/v.duration)+'%'});v.play().catch(()=>{})}
+    // never trap anyone: carry on by itself after the clip (or after 9s if the clip is slow on mobile data)
+    let auto=setTimeout(()=>done(false),9000);
+    const stopAuto=()=>{clearTimeout(auto);auto=null};
+    let fin=false;const done0=done;done=w=>{if(fin)return;fin=true;stopAuto();done0(w)};
+    Q('#spGo').onclick=()=>{audioCtx();try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{}VO.speak=true;ls.set('hp_speak',true);done(true)};
+    Q('#spSkip').onclick=e=>{e.stopPropagation();done(false)};
+    s.addEventListener('click',e=>{if(!e.target.closest('button'))Q('#spGo').click()});
+    if(v){v.addEventListener('ended',()=>{stopAuto();auto=setTimeout(()=>done(false),2500)});v.addEventListener('timeupdate',()=>{if(v.duration)bar.style.width=(100*v.currentTime/v.duration)+'%'});v.play().catch(()=>{})}
     Q('#spGo').focus();
   });
 }
