@@ -63,6 +63,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 .card{background:var(--card);border-radius:18px;padding:20px}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.team{grid-template-columns:minmax(0,1fr)}.top .nm,.top .pt{display:none}.top img.logo{height:32px}table{font-size:14px}}
 </style>
+<link rel="manifest" href="/staff.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1b2340">
 </head>
 <body>
 <header class="top"><div class="in"><a href="/"><img class="logo" src="img/logo-light.webp" alt="The Harry Painter"></a><b class="pt" style="font-family:Jakarta;font-size:18px">Employee portal</b><div class="who" id="who"></div></div></header>
@@ -110,6 +111,25 @@ async function load(){try{
     if('Notification' in window&&Notification.permission==='granted')msgs.slice(0,3).forEach(m=>{try{new Notification('The Harry Painter',{body:m,icon:'img/mascot-avatar.jpg',tag:m})}catch{}})}}
   leads=list;mark=Math.max(mark||Date.now(),...leads.map(act));localStorage.setItem('hp_staff_mark',mark);
   document.title=(fresh.size?`(${fresh.size}) `:'')+'Employee portal · The Harry Painter';draw()}catch(e){if(e.status===401)logout()}}
+/* phone alerts that arrive even when this page is closed */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent),STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const canPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function pushState(){
+  if(localStorage.getItem('hp_push_on')==='1'&&'Notification' in window&&Notification.permission==='granted')return '<span class="on">✓ Phone alerts are on. You get a notification for every new lead, call back request and login, even when this page is closed.</span><button class="small ghost" id="pushTest">Send a test alert</button>';
+  if(IOS&&!STANDALONE)return '<b>Get phone alerts for every lead</b><span style="font-size:14px">On iPhone: tap the Share button, choose <b>Add to Home Screen</b>, open <b>Harry Staff</b> from your home screen, sign in, then tap Turn on phone alerts here.</span>';
+  if(!canPush())return '<b>Get an alert for every lead and login</b><button class="small" id="alertsOn">Turn on alerts</button><span style="font-size:13px">This browser can only alert you while this page is open. For phone alerts use Chrome on Android or Safari on iPhone.</span>';
+  return '<b>Get a phone alert for every lead, even when this page is closed</b><button class="small" id="pushOn">Turn on phone alerts</button>';
+}
+async function pushOn(){
+  try{chime();const p=await Notification.requestPermission();if(p!=='granted'){alert('Notifications are blocked. Allow notifications for theharrypainter.com in your browser settings, then try again.');return}
+    let k=localStorage.getItem('hp_push_k');if(!k){k=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('hp_push_k',k)}
+    const reg=await navigator.serviceWorker.register('/staff-sw.js?k='+k,{scope:'/'});await navigator.serviceWorker.ready;
+    const {key}=await api('push/key');const raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'=='.slice(0,(4-key.length%4)%4)),c=>c.charCodeAt(0));
+    let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});
+    await api('staff/push',{method:'POST',body:JSON.stringify({sub:sub.toJSON(),k})});localStorage.setItem('hp_push_on','1');draw();
+    try{await api('staff/push/test',{method:'POST'})}catch{}
+  }catch(x){alert('Could not turn on phone alerts: '+(x.message||x))}
+}
 async function start(){drawWho();Q('#main').innerHTML='<div class="empty">Loading leads…</div>';await load();clearInterval(poll);poll=setInterval(()=>{if(!document.querySelector('.addn input:focus'))load()},20000)}
 const stOf=l=>STN[l.status]?l.status:'new';
 function draw(){
@@ -118,13 +138,15 @@ function draw(){
   const q=view.q.toLowerCase();
   const list=leads.filter(l=>(view.tab==='all'||stOf(l)===view.tab||(view.tab==='mine'&&l.pro?.id===me.id))&&(!q||[l.name,l.phone,l.city,l.email].join(' ').toLowerCase().includes(q)));
   Q('#main').innerHTML=`<div class="bar" style="justify-content:space-between;margin-bottom:12px"><h1 style="margin:0">Leads</h1>${me.admin?'<button class="ghost small" id="toTeam">Manage employees</button>':''}</div>
-  <div class="alerts">${'Notification' in window&&Notification.permission==='granted'?'<span class="on">✓ Alerts are on. Keep this page open and you hear a chime and see a pop-up for every new lead and login.</span>':'<b>Get an alert for every lead and login</b><button class="small" id="alertsOn">Turn on alerts</button>'}</div>
+  <div class="alerts">${pushState()}</div>
   ${feed.length?`<div class="feed"><b>Just now</b><ul>${feed.map(m=>`<li>${esc(m)}</li>`).join('')}</ul><button class="small ghost" id="feedOk" style="margin-top:8px">Mark as seen</button></div>`:''}
   <div class="tabs">${ST.map(([k,n])=>`<button data-tab="${k}" aria-pressed="${view.tab===k}">${n} <span class="n">${cnt[k]}</span></button>`).join('')}<button data-tab="mine" aria-pressed="${view.tab==='mine'}">Mine</button><button data-tab="all" aria-pressed="${view.tab==='all'}">All <span class="n">${leads.length}</span></button></div>
   <div class="tools"><input id="q" type="search" placeholder="Search name, mobile, city" value="${esc(view.q)}"></div>
   ${list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty"><img src="img/mascot.webp" alt=""><p>No leads here yet.</p></div>`}`;
   Q('#q').oninput=e=>{view.q=e.target.value;const p=e.target.selectionStart;draw();const n=Q('#q');n.focus();n.setSelectionRange(p,p)};
   Q('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){view.tab=b.dataset.tab;draw()}};
+  if(Q('#pushOn'))Q('#pushOn').onclick=pushOn;
+  if(Q('#pushTest'))Q('#pushTest').onclick=async()=>{try{await api('staff/push/test',{method:'POST'});Q('#pushTest').textContent='Test sent ✓'}catch(x){alert(x.message)}};
   if(Q('#alertsOn'))Q('#alertsOn').onclick=async()=>{chime();if('Notification' in window){try{await Notification.requestPermission()}catch{}}draw();if(Notification.permission!=='granted')alert('Pop-ups are blocked in this browser. You will still hear a chime while this page is open.')};
   if(Q('#feedOk'))Q('#feedOk').onclick=()=>{feed=[];fresh.clear();document.title='Employee portal · The Harry Painter';draw()};
   if(Q('#toTeam'))Q('#toTeam').onclick=()=>{view.page='team';draw()};

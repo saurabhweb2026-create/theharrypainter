@@ -32,7 +32,25 @@ async function sendMail(env,to,subject,text){
   return false;
 }
 const codeMail=(name,code)=>`Hi ${name||'there'},\n\nYour The Harry Painter login code is ${code}.\nIt works for 10 minutes. If you did not ask for it, ignore this email.\n\nHarry`;
-async function notifyOwner(env,l,kind='New lead'){if(!env.OWNER_EMAIL)return;const p=l.plan||{};
+/* phone alerts (Web Push): keys are made once by the site and kept in KV */
+const b64u=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function vapid(env){
+  let v=await env.FILES.get('vapid:keys',{type:'json'});
+  if(!v){const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+    v={priv:await crypto.subtle.exportKey('jwk',k.privateKey),pub:b64u(await crypto.subtle.exportKey('raw',k.publicKey))};await env.FILES.put('vapid:keys',JSON.stringify(v))}
+  return v}
+async function pushAll(env,text){
+  try{await env.FILES.put('push:last',JSON.stringify({t:Date.now(),text}),{expirationTtl:7*86400});
+    const v=await vapid(env);const key=await crypto.subtle.importKey('jwk',v.priv,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+    const {keys}=await env.FILES.list({prefix:'push:sub:'});const enc=o=>b64u(new TextEncoder().encode(JSON.stringify(o)));
+    await Promise.all(keys.map(async k=>{const rec=await env.FILES.get(k.name,{type:'json'});if(!rec)return;
+      const u=new URL(rec.sub.endpoint);const head=enc({typ:'JWT',alg:'ES256'}),body=enc({aud:u.origin,exp:Math.floor(Date.now()/1000)+43200,sub:'mailto:hello@theharrypainter.com'});
+      const sig=b64u(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,new TextEncoder().encode(head+'.'+body)));
+      const r=await fetch(rec.sub.endpoint,{method:'POST',headers:{authorization:`vapid t=${head}.${body}.${sig}, k=${v.pub}`,ttl:'86400',urgency:'high','content-length':'0'}}).catch(()=>null);
+      if(r&&(r.status===404||r.status===410))await env.FILES.delete(k.name)}));
+  }catch(e){}
+}
+async function notifyOwner(env,l,kind='New lead'){await pushAll(env,`${kind}: ${l.name||'Someone'} · ${l.phone||''}${l.city?' · '+l.city:''}`);if(!env.OWNER_EMAIL)return;const p=l.plan||{};
   await sendMail(env,env.OWNER_EMAIL,`${kind}: ${l.name} (${l.phone})`,`${kind} on theharrypainter.com\n\nName: ${l.name}\nMobile: ${l.phone}${l.verified?' (verified)':' (not verified)'}\nEmail: ${l.email||'-'}\nCity: ${l.city||'-'}\nVisit date: ${l.date||'flexible'}\nNeeds: ${(p.services||[]).join(', ')||'-'}\nSpace: ${p.home||'-'}\nRooms: ${(p.rooms||[]).map(r=>r.n+(r.vibe?' ('+r.vibe+')':'')).join(', ')||'-'}\nNote: ${l.note||'-'}\n\nOpen the staff portal: https://theharrypainter.com/staff`)}
 
 /* sessions live in KV for 30 days */
@@ -152,11 +170,19 @@ export async function onRequest({request:req,env,params}){
       const e=await env.DB.prepare('SELECT * FROM employees WHERE id=? AND active=1').bind(o.emp).first();if(!e)return J({error:'Not allowed'},403);
       const tok=await newSession(env,{role:'staff',emp:empOut(e)});return J({token:tok,me:{role:'staff',...empOut(e)}});
     }
+    if(a==='push'&&b==='key'&&m==='GET')return J({key:(await vapid(env)).pub});
+    if(a==='push'&&b==='last'&&m==='GET'){const k=str(new URL(req.url).searchParams.get('k'),40);if(!/^[a-z0-9]{16,40}$/.test(k)||!await env.FILES.get('push:id:'+k))return J({text:'New activity on theharrypainter.com'});
+      return J(await env.FILES.get('push:last',{type:'json'})||{text:'New activity on theharrypainter.com'})}
     if(a==='staff'){
       const s=await session(req,env);if(!s||s.role!=='staff')return J({error:'Employees only'},401);
       const e=await env.DB.prepare('SELECT * FROM employees WHERE id=? AND active=1').bind(s.emp.id).first();if(!e){await env.FILES.delete('s:'+s.tok);return J({error:'Employees only'},401)}
       const me=empOut(e);
       if(b==='me'&&m==='GET')return J({me:{role:'staff',...me}});
+      if(b==='push'&&m==='POST'){const q=await req.json().catch(()=>({}));const sub=q.sub,k=str(q.k,40);
+        if(!sub||!/^https:\/\//.test(sub.endpoint||'')||!/^[a-z0-9]{16,40}$/.test(k))return J({error:'Bad subscription'},400);
+        const id=(await sha(sub.endpoint)).slice(0,24);await env.FILES.put('push:sub:'+id,JSON.stringify({sub:{endpoint:sub.endpoint},k,emp:me.id,at:Date.now()}));await env.FILES.put('push:id:'+k,'1');
+        return J({ok:true})}
+      if(b==='push'&&c==='test'&&m==='POST'){await pushAll(env,'Test alert: phone alerts are working ✓');return J({ok:true})}
       if(b==='leads'&&!c&&m==='GET'){const {results}=await env.DB.prepare('SELECT data FROM leads ORDER BY updated DESC LIMIT 500').all();return J(results.map(r=>JSON.parse(r.data)))}
       if(b==='leads'&&c&&m==='PUT'){
         const row=await env.DB.prepare('SELECT data FROM leads WHERE id=?').bind(c).first();if(!row)return J({error:'Not found'},404);
