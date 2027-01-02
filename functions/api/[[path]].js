@@ -172,8 +172,6 @@ export async function onRequest({request:req,env,params}){
       const e=await env.DB.prepare('SELECT * FROM employees WHERE id=? AND active=1').bind(o.emp).first();if(!e)return J({error:'Not allowed'},403);
       const tok=await newSession(env,{role:'staff',emp:empOut(e)});return J({token:tok,me:{role:'staff',...empOut(e)}});
     }
-    if(a==='diag'&&b==='mail'&&(m==='POST'||m==='GET')){if(!await limit(env,'diagmail',1))return J({error:'Try again in an hour'},429);
-      if(!env.MAILER)return J({ok:false,error:'MAILER not bound'});const ok=await sendMail({...env,OWNER_EMAIL:'saurabh.web2026@gmail.com'},'saurabh.web2026@gmail.com','Test: lead alerts from theharrypainter.com','This is a test. From now on every new lead, call back request and login on theharrypainter.com arrives in this inbox.\n\nStaff portal: https://theharrypainter.com/staff');return J({ok,error:MAIL_ERR})}
     if(a==='push'&&b==='key'&&m==='GET')return J({key:(await vapid(env)).pub});
     if(a==='push'&&b==='last'&&m==='GET'){const k=str(new URL(req.url).searchParams.get('k'),40);if(!/^[a-z0-9]{16,40}$/.test(k)||!await env.FILES.get('push:id:'+k))return J({text:'New activity on theharrypainter.com'});
       return J(await env.FILES.get('push:last',{type:'json'})||{text:'New activity on theharrypainter.com'})}
