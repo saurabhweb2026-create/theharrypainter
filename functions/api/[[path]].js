@@ -24,6 +24,7 @@ const mailOn=env=>!!(env.EMAIL||(env.CF_EMAIL_TOKEN&&env.CF_ACCOUNT_ID));
 async function sendMail(env,to,subject,text){
   const from=env.MAIL_FROM||'Harry <hello@theharrypainter.com>';
   try{
+    if(env.MAILER&&to===env.OWNER_EMAIL){const r=await env.MAILER.fetch('https://mailer/send',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({subject,text})});const j=await r.json().catch(()=>({}));return !!j.ok}
     if(env.EMAIL){await env.EMAIL.send({to,from,subject,text});return true}
     if(env.CF_EMAIL_TOKEN&&env.CF_ACCOUNT_ID){
       const r=await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/email/sending/send`,{method:'POST',headers:{authorization:'Bearer '+env.CF_EMAIL_TOKEN,'content-type':'application/json'},body:JSON.stringify({to,from,subject,text})});
@@ -50,7 +51,7 @@ async function pushAll(env,text){
       if(r&&(r.status===404||r.status===410))await env.FILES.delete(k.name)}));
   }catch(e){}
 }
-async function notifyOwner(env,l,kind='New lead'){await pushAll(env,`${kind}: ${l.name||'Someone'} · ${l.phone||''}${l.city?' · '+l.city:''}`);if(!env.OWNER_EMAIL)return;const p=l.plan||{};
+async function notifyOwner(env,l,kind='New lead'){if(!env.OWNER_EMAIL&&env.MAILER)env={...env,OWNER_EMAIL:'saurabh.web2026@gmail.com'};await pushAll(env,`${kind}: ${l.name||'Someone'} · ${l.phone||''}${l.city?' · '+l.city:''}`);if(!env.OWNER_EMAIL)return;const p=l.plan||{};
   await sendMail(env,env.OWNER_EMAIL,`${kind}: ${l.name} (${l.phone})`,`${kind} on theharrypainter.com\n\nName: ${l.name}\nMobile: ${l.phone}${l.verified?' (verified)':' (not verified)'}\nEmail: ${l.email||'-'}\nCity: ${l.city||'-'}\nVisit date: ${l.date||'flexible'}\nNeeds: ${(p.services||[]).join(', ')||'-'}\nSpace: ${p.home||'-'}\nRooms: ${(p.rooms||[]).map(r=>r.n+(r.vibe?' ('+r.vibe+')':'')).join(', ')||'-'}\nNote: ${l.note||'-'}\n\nOpen the staff portal: https://theharrypainter.com/staff`)}
 
 /* sessions live in KV for 30 days */
@@ -183,6 +184,7 @@ export async function onRequest({request:req,env,params}){
         const id=(await sha(sub.endpoint)).slice(0,24);await env.FILES.put('push:sub:'+id,JSON.stringify({sub:{endpoint:sub.endpoint},k,emp:me.id,at:Date.now()}));await env.FILES.put('push:id:'+k,'1');
         return J({ok:true})}
       if(b==='push'&&c==='test'&&m==='POST'){await pushAll(env,'Test alert: phone alerts are working ✓');return J({ok:true})}
+      if(b==='mailtest'&&m==='POST'){const ok=await sendMail(env,'saurabh.web2026@gmail.com','Test: lead alerts are working','This is a test from theharrypainter.com. New leads will arrive here.');return J({ok})}
       if(b==='leads'&&!c&&m==='GET'){const {results}=await env.DB.prepare('SELECT data FROM leads ORDER BY updated DESC LIMIT 500').all();return J(results.map(r=>JSON.parse(r.data)))}
       if(b==='leads'&&c&&m==='PUT'){
         const row=await env.DB.prepare('SELECT data FROM leads WHERE id=?').bind(c).first();if(!row)return J({error:'Not found'},404);

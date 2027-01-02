@@ -1,0 +1,12 @@
+{
+  // Tiny helper that emails new-lead alerts to the owner's verified Gmail.
+  // Called only by the theharrypainter.com site through a service binding; it has no public URL.
+  "name": "harry-mailer",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_email": [
+    { "name": "EMAIL", "destination_address": "saurabh.web2026@gmail.com" }
+  ]
+}
