@@ -1,0 +1,11 @@
+{
+  // Pages project config: same bindings as the dashboard, plus the email helper.
+  // Secrets (SARVAM_KEY, STAFF_PASSWORD) stay in the Cloudflare dashboard.
+  "name": "theharrypainter",
+  "pages_build_output_dir": "./public",
+  "compatibility_date": "2026-12-01",
+  "kv_namespaces": [{ "binding": "FILES", "id": "d5bf9c4e22174ab2ae06c626537d2bf4" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "harrypainter", "database_id": "387c4385-434d-47f2-b3ff-e18bdd0a8a1b" }],
+  "ai": { "binding": "AI" },
+  "services": [{ "binding": "MAILER", "service": "harry-mailer" }]
+}
